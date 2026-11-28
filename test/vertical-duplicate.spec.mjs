@@ -80,6 +80,8 @@ test('duplicating a melody in separate selections continues the existing second 
   await page.keyboard.press('ControlOrMeta+ArrowDown');
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
   const before = await page.evaluate(() => structuredClone(window.scoreEditor.score.rows[0][0]));
+  // El menú de la selección queda sobre las notas más cercanas: se cierra antes de elegir otra.
+  await page.keyboard.press('Escape');
   await page.locator('[id="e0-4"] .notehead').click();
   await page.keyboard.press('ControlOrMeta+ArrowDown');
   const expected = [...before, { d: 'e', n: 32, v: 2, at: 60 }];

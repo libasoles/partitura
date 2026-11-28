@@ -1450,58 +1450,119 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // El espaciado se aplica al SVG; las figuras conservan su tamano y las plicas anclan los haces.
   let naturalLayout = [];
+  // Reparto del ancho de un renglon: `original` son los compases tal como los dibuja Verovio ({ left, width } en sus unidades),
+  // `first` el indice del primero y `doc` la partitura (anchos propios y densidad). Devuelve donde queda cada uno y la funcion
+  // que lleva una x del dibujo original a la final. La usan `applyMeasureWidths` y la sonda de `clickTime`.
+  function rowLayout(original, first, doc) {
+    const total = original.reduce((sum, m) => sum + m.width, 0);
+    const weights = original.map((m, i) => doc.measureWidths?.[first + i]);
+    const assigned = weights.reduce((sum, w) => sum + (w || 0), 0);
+    const free = original.reduce((sum, m, i) => sum + (weights[i] ? 0 : m.width), 0);
+    const share = Math.max(0.1, 1 - assigned) * total / (free || total);
+    // Verovio da mas ancho al compas con mas columnas (cada nota o hueco suma una) y menos a uno con un hueco largo: escribir
+    // una nota ensanchaba o achicaba compases aunque sobrara lugar. Los compases poco densos (a lo sumo una figura por
+    // pulso y sin exceder su duracion) y sin ancho propio se reparten por igual lo que Verovio les asigna entre todos;
+    // solo los densos conservan su ancho natural.
+    const over = new Set(M.problems(doc).map((p) => p.mi));
+    const sparse = original.map((m, i) => {
+      const index = first + i;
+      if (weights[i] || over.has(index)) return false;
+      const beats = M.capacity(doc, index) / 24;
+      return Array.from({ length: M.stavesOf(doc) }, (_, staff) => new Set(M.onsets(M.measures(doc, staff)[index] || [])).size).every((count) => count <= beats);
+    });
+    const sparseCount = sparse.filter(Boolean).length;
+    const pool = original.reduce((sum, m, i) => sum + (sparse[i] ? m.width * share : 0), 0);
+    const desired0 = original.map((m, i) => weights[i] ? weights[i] * total : sparse[i] ? pool / sparseCount : m.width * share);
+    const squeezed = original.map((m, i) => Math.max(desired0[i], (m.lead || 0) + 0.25 * (m.width - (m.lead || 0))));
+    const desired = squeezed;
+    const sum = desired.reduce((a, b) => a + b, 0);
+    const fit = sum > total ? total / sum : 1;
+    let left = original[0].left;
+    const positions = desired.map((width) => {
+      const position = { left, width: width * fit };
+      left += position.width;
+      return position;
+    });
+    const mapX = (x) => {
+      let index = original.findIndex((m) => x <= m.left + m.width);
+      if (index < 0) index = original.length - 1;
+      // La zona de la clave (`lead`) conserva su tamano; solo se escala lo que viene despues.
+      const lead = original[index].lead || 0;
+      const offset = x - original[index].left;
+      if (offset <= lead) return positions[index].left + offset;
+      return positions[index].left + lead + (offset - lead) * (positions[index].width - lead) / (original[index].width - lead);
+    };
+    return { positions, mapX };
+  }
+
   function applyMeasureWidths() {
     const nodes = [...stage.querySelectorAll('g.measure')];
     naturalLayout = nodes.map((node) => {
       const staff = node.querySelector(':scope > g.staff > path');
       const box = staff.getBBox();
-      return { left: box.x, width: box.width, pixels: staff.getBoundingClientRect().width };
+      // `lead`: lo que ocupan al inicio la clave, la armadura y el compas; no se escala (conservan su tamano) y asi la primera
+      // nota no se acerca a ellos cuando el compas se achica.
+      const lead = Math.max(0, ...[...node.querySelectorAll('g.clef, g.keySig, g.meterSig')].map((glyph) => {
+        const g = glyph.getBBox();
+        return g.x - box.x < box.width * 0.35 ? g.x + g.width - box.x : 0;
+      }));
+      return { left: box.x, width: box.width, lead, pixels: staff.getBoundingClientRect().width };
     });
     M.rowStarts(score).forEach((first, row) => {
       const count = score.rows[row].length;
       const original = naturalLayout.slice(first, first + count);
-      const total = original.reduce((sum, m) => sum + m.width, 0);
-      const weights = original.map((m, i) => score.measureWidths?.[first + i]);
-      const assigned = weights.reduce((sum, w) => sum + (w || 0), 0);
-      const free = original.reduce((sum, m, i) => sum + (weights[i] ? 0 : m.width), 0);
-      const desired = original.map((m, i) => weights[i] ? weights[i] * total : m.width * Math.max(0.1, 1 - assigned) * total / (free || total));
-      const sum = desired.reduce((a, b) => a + b, 0);
-      const fit = sum > total ? total / sum : 1;
-      let left = original[0].left;
-      const positions = desired.map((width) => {
-        const position = { left, width: width * fit };
-        left += position.width;
-        return position;
-      });
-      const mapX = (x) => {
-        let index = original.findIndex((m) => x <= m.left + m.width);
-        if (index < 0) index = original.length - 1;
-        return positions[index].left + (x - original[index].left) * positions[index].width / original[index].width;
+      const { positions, mapX } = rowLayout(original, first, score);
+      // Cada nota conserva su tamano al escalar el compas: su ancla (la plica, o su borde si no tiene) es lo que se mueve. Una
+      // ligadura que termina en la cabeza tiene que moverse igual, no escalarse, o queda montada sobre ella.
+      const topLevel = (glyph) => !glyph.parentElement.closest('.chord, .note, .rest, .clef, .keySig, .meterSig, .barLine, .repeatMark, .accid, .dots, .dynam, text');
+      const anchors = nodes.slice(first, first + count).flatMap((node) => [...node.querySelectorAll('g.chord, g.note')].filter(topLevel).map((glyph) => {
+        const stem = glyph.querySelector('.stem path');
+        const box = glyph.getBBox();
+        return { x: stem ? stem.getBBox().x : box.x, left: box.x, right: box.x + box.width };
+      }));
+      const mapSpanX = (x) => {
+        let near = null, distance = 80; // unidades de Verovio: lo que se aleja un extremo de ligadura de su cabeza
+        anchors.forEach((a) => {
+          const d = x < a.left ? a.left - x : x > a.right ? x - a.right : 0;
+          if (d < distance || (d === distance && near && Math.abs(x - a.x) < Math.abs(x - near.x))) { near = a; distance = d; }
+        });
+        return near ? mapX(near.x) + (x - near.x) : mapX(x);
       };
       original.forEach((m, i) => {
         const node = nodes[first + i];
         const width = positions[i].width;
         const left = positions[i].left;
-        const scale = width / m.width;
+        const lead = m.lead || 0;
+        // Escala solo lo que sigue a la clave, la armadura y el compas: `a` es esa escala y `b` el desplazamiento, de modo que
+        // el final de la zona de la clave queda a la misma distancia del inicio del compas que antes.
+        const scale = (width - lead) / (m.width - lead);
+        const shift = left + lead - scale * (m.left + lead);
         if (Math.abs(scale - 1) > 0.00001 || Math.abs(left - m.left) > 0.01) {
-          node.setAttribute('transform', `translate(${left - scale * m.left} 0) scale(${scale} 1)`);
+          node.setAttribute('transform', `translate(${shift} 0) scale(${scale} 1)`);
+          // Las lineas del pentagrama empiezan donde empieza el compas, no donde las llevaria la escala.
+          node.querySelectorAll(':scope > g.staff > path').forEach((line) => {
+            const d = line.getAttribute('d') || '';
+            line.setAttribute('d', d.replace(/^M\s*-?\d*\.?\d+/, 'M' + (left - shift) / scale));
+          });
           node.querySelectorAll('g.chord, g.note, g.rest, g.clef, g.keySig, g.meterSig, g.barLine, g.repeatMark, g.accid, g.dots, g.dynam, text').forEach((glyph) => {
             if (glyph.parentElement.closest('.chord, .note, .rest, .clef, .keySig, .meterSig, .barLine, .repeatMark, .accid, .dots, .dynam, text')) return;
             const stem = glyph.querySelector('.stem path');
             const box = glyph.getBBox();
             const x = stem ? stem.getBBox().x : box.x;
             const transform = glyph.getAttribute('transform') || '';
-            glyph.setAttribute('transform', `translate(${x} 0) scale(${1 / scale} 1) translate(${-x} 0) ${transform}`);
+            // La clave, la armadura y el compas se quedan donde estaban respecto del inicio del compas.
+            const hold = lead && glyph.matches('.clef, .keySig, .meterSig') && x - m.left < lead ? (left + (x - m.left) - (scale * x + shift)) / scale : 0;
+            glyph.setAttribute('transform', `translate(${hold} 0) translate(${x} 0) scale(${1 / scale} 1) translate(${-x} 0) ${transform}`);
           });
         }
         // Las ligaduras, cejillas y reguladores pueden terminar en otro compas, con una escala diferente.
         node.querySelectorAll('g.tie, g.slur, g.bracketSpan, g.hairpin').forEach((span) => {
-          span.setAttribute('transform', `translate(${(scale * m.left - left) / scale} 0) scale(${1 / scale} 1)`);
+          span.setAttribute('transform', `translate(${-shift / scale} 0) scale(${1 / scale} 1)`);
           span.querySelectorAll('path').forEach((path) => {
             const d = path.getAttribute('d');
             if (!d || (d.match(/[a-z]/gi) || []).some((command) => !['M', 'L', 'C', 'Q', 'Z'].includes(command))) return;
             let coordinate = 0;
-            path.setAttribute('d', d.replace(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi, (number) => coordinate++ % 2 ? number : mapX(Number(number))));
+            path.setAttribute('d', d.replace(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi, (number) => coordinate++ % 2 ? number : (span.matches('g.tie, g.slur') ? mapSpanX : mapX)(Number(number))));
           });
           // Los reguladores son polilineas: "x,y x,y x,y".
           span.querySelectorAll('polyline').forEach((line) => {
@@ -1606,12 +1667,12 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function liftBarreMarks(svg) {
     svg.querySelectorAll('g.measure g.dir, g.measure g.bracketSpan').forEach((node) => {
       if (isIntervalDir(node)) return;
-      const scale = node.getScreenCTM() && node.getScreenCTM().a;
+      const scale = node.getScreenCTM() && node.getScreenCTM().d;
       if (scale) node.setAttribute('transform', 'translate(0 ' + (-BARRE_LIFT / scale) + ') ' + (node.getAttribute('transform') || ''));
     });
     // Reguladores y dinamicas van bajo el pentagrama: se bajan para no quedar pegados a el.
     svg.querySelectorAll('g.measure g.hairpin, g.measure g.dynam').forEach((node) => {
-      const scale = node.getScreenCTM() && node.getScreenCTM().a;
+      const scale = node.getScreenCTM() && node.getScreenCTM().d;
       if (scale) node.setAttribute('transform', 'translate(0 ' + (DYNAMIC_DROP / scale) + ') ' + (node.getAttribute('transform') || ''));
     });
     // Las dinamicas se achican (sobre su centro) y se apartan del regulador que acompanan.
@@ -2318,7 +2379,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       groups.set(key, group);
     });
     groups.forEach((group) => group.items.forEach(({ dir, bottom }) => {
-      const scale = dir.getScreenCTM() && dir.getScreenCTM().a;
+      const scale = dir.getScreenCTM() && dir.getScreenCTM().d;
       if (scale) dir.setAttribute('transform', 'translate(0 ' + (group.goal - bottom) / scale + ') ' + (dir.getAttribute('transform') || ''));
     }));
   }
@@ -2365,7 +2426,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       rows.set(key, row);
     });
     rows.forEach((row) => row.items.forEach(({ dir, bottom }) => {
-      const scale = dir.getScreenCTM() && dir.getScreenCTM().a;
+      const scale = dir.getScreenCTM() && dir.getScreenCTM().d;
       if (scale) dir.setAttribute('transform', 'translate(0 ' + (row.goal - bottom) / scale + ') ' + (dir.getAttribute('transform') || ''));
     }));
   }
@@ -2602,7 +2663,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     // Mismo tamano y misma linea que la silaba dibujada por Verovio (su tspan interno, en unidades del SVG).
     const verse = node.querySelector('g.verse') || stage.querySelector('g.verse');
     const unit = verse && verse.querySelector('tspan[font-size]');
-    const size = unit ? parseFloat(unit.getAttribute('font-size')) * verse.getScreenCTM().a : line.space * 2.25;
+    const size = unit ? parseFloat(unit.getAttribute('font-size')) * verse.getScreenCTM().d : line.space * 2.25;
     const own = node.querySelector('g.verse');
     const box = own && own.getBoundingClientRect();
     input.style.fontSize = size + 'px';
@@ -2750,7 +2811,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         if (!dir) return;
         used.add(dir);
         // Verovio lo pega al pentagrama: se sube a la linea donde se escribio, sobre el mismo lugar que mostro la zona.
-        const scale = dir.getScreenCTM() && dir.getScreenCTM().a;
+        const scale = dir.getScreenCTM() && dir.getScreenCTM().d;
         let lift = chordLineY(chordBand(mi)) - 5 + origin.top - dir.getBoundingClientRect().bottom;
         // Los nombres de acordes van siempre sobre las etiquetas de intervalos.
         const own = dir.getBoundingClientRect();
@@ -3699,21 +3760,31 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   let probeToolkit = null;
 
   // x (en pixeles del escenario) donde se dibuja el centro de la figura `index` del compas `mi`, tal como quedaria con `trial`.
-  // Verovio da las posiciones en sus unidades, con el origen en el inicio del renglon; la escala sale del dibujo actual.
+  // Verovio da las posiciones en sus unidades, con el origen en el inicio del renglon; la escala sale del dibujo actual. Aplica el
+  // mismo reparto de anchos que `applyMeasureWidths` y, como las notas no se escalan, deja la cabeza a su ancla (la plica).
   function drawnX(trial, staff, mi, index, ev) {
     probeToolkit = probeToolkit || newToolkit();
     probeToolkit.setOptions(currentLayoutOptions(stage.clientWidth));
     probeToolkit.loadData(M.toMusicXml(M.transposedForDisplay(trial)));
     const svg = new DOMParser().parseFromString(probeToolkit.renderToSVG(1), 'image/svg+xml');
-    const first = M.rowOf(trial, mi).first;
-    const head = svg.querySelector('[id="' + M.ID_PREFIX[staff] + mi + '-' + index + '"] .notehead use');
-    const line = svg.querySelector('[id="m' + first + '"] > g.staff > path');
+    const { first, last } = M.rowOf(trial, mi);
+    const original = [];
+    for (let k = first; k <= last; k += 1) {
+      const line = svg.querySelector('[id="m' + k + '"] > g.staff > path');
+      const edges = [...((line && line.getAttribute('d')) || '').matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => +m[0]);
+      if (edges.length < 4 || !(edges[2] > edges[0])) return null;
+      original.push({ left: edges[0], width: edges[2] - edges[0], lead: (naturalLayout[k] && naturalLayout[k].lead) || 0 });
+    }
+    const note = svg.querySelector('[id="' + M.ID_PREFIX[staff] + mi + '-' + index + '"]');
+    const head = note && note.querySelector('.notehead use');
     const x = /translate\(\s*(-?[\d.]+)/.exec(head && head.getAttribute('transform'));
-    const edge = /-?\d+(?:\.\d+)?/.exec((line && line.getAttribute('d')) || '');
+    const stem = /-?\d+(?:\.\d+)?/.exec((note && note.querySelector('.stem path') && note.querySelector('.stem path').getAttribute('d')) || '');
     const natural = naturalLayout[mi];
-    if (!x || !edge || !natural || !(natural.width > 0) || !layout[first]) return null;
+    if (!x || !natural || !(natural.width > 0) || !layout[first]) return null;
+    const anchor = stem ? +stem[0] : +x[1];
     // La cabeza se dibuja desde su borde izquierdo: sumar la mitad de su ancho (en unidades de Verovio) da el centro.
-    return layout[first].left + (+x[1] + (ev.d === 'w' ? 150 : 106) - +edge[0]) * natural.pixels / natural.width;
+    const units = rowLayout(original, first, trial).mapX(anchor) + (+x[1] + (ev.d === 'w' ? 150 : 106) - anchor);
+    return layout[first].left + (units - original[0].left) * natural.pixels / natural.width;
   }
 
   function clickTime(target, measure, ev) {

@@ -27,7 +27,7 @@ async function drag(page, id, dx) {
 
 test('dropping the last note further right inside the bar keeps it where it was dropped, with no rest drawn in the gap', async ({ page }) => {
   await open(page, [{ d: 'e', n: 40, v: 1, at: 0 }, { d: 'q', n: 38, v: 1, at: 12 }]);
-  const bar = await drag(page, 'e0-1', 120);
+  const bar = await drag(page, 'e0-1', 70);
   expect(bar.map(e => e.d)).toContain('q');
   expect(bar.some(e => e.rest)).toBe(false);
   const last = bar[bar.length - 1];

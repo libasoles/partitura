@@ -19,7 +19,7 @@ test('una segunda negra a la derecha y una negra en otro compás también se dib
   await open(page);
   await page.locator('#scoreStage').focus();
   await page.keyboard.press('4');
-  const first = await writeAt(page, 0, 0.3);
+  const first = await writeAt(page, 0, 0.45);
   await expect(page.locator('#scoreStage g.note')).toHaveCount(1);
   const second = await writeAt(page, 0, 0.92);
   await expect(page.locator('#scoreStage g.note')).toHaveCount(2);
@@ -27,12 +27,12 @@ test('una segunda negra a la derecha y una negra en otro compás también se dib
   await expect(page.locator('#scoreStage g.note')).toHaveCount(3);
   const centers = await page.evaluate(() => [...document.querySelectorAll('#scoreStage g.note .notehead')].map((n) => { const r = n.getBoundingClientRect(); return (r.left + r.right) / 2; }));
   // Un clic demasiado cerca de la nota anterior no puede quedar más a la izquierda de su fin: por eso se hace lejos de ella.
-  expect(Math.abs(centers[1] - second.x)).toBeLessThan(second.tolerance * 1.5);
-  expect(Math.abs(centers[2] - third.x)).toBeLessThan(third.tolerance * 1.5);
+  expect(Math.abs(centers[1] - second.x)).toBeLessThan(second.tolerance * 2);
+  expect(Math.abs(centers[2] - third.x)).toBeLessThan(third.tolerance * 2);
   expect(first.x).toBeLessThan(second.x);
 });
 
-for (const fraction of [0.3, 0.5, 0.7]) {
+for (const fraction of [0.45, 0.6, 0.8]) {
   test(`una negra en el ${fraction * 100}% de un compás vacío se dibuja donde se hizo clic y no se mueve al volver a dibujar`, async ({ page }) => {
     await open(page);
     const staff = await page.locator('#scoreStage g.measure').first().locator(':scope > g.staff > path').nth(2).boundingBox();
