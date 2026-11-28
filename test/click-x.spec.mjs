@@ -21,7 +21,7 @@ test('una segunda negra a la derecha y una negra en otro compás también se dib
   await page.keyboard.press('4');
   const first = await writeAt(page, 0, 0.45);
   await expect(page.locator('#scoreStage g.note')).toHaveCount(1);
-  const second = await writeAt(page, 0, 0.92);
+  const second = await writeAt(page, 0, 0.7);
   await expect(page.locator('#scoreStage g.note')).toHaveCount(2);
   const third = await writeAt(page, 1, 0.5);
   await expect(page.locator('#scoreStage g.note')).toHaveCount(3);
