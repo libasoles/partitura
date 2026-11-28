@@ -104,9 +104,10 @@ test('with the lyric tool active, a marquee over notes selects them and offers m
   await page.locator('[data-tool="lyric"]').click({ position: { x: 5, y: 5 } });
   const a = await page.locator('[id="e0-0"] .notehead').boundingBox();
   const b = await page.locator('[id="e0-1"] .notehead').boundingBox();
-  await page.mouse.move(a.x - 10, a.y - 25);
+  // El marco se arrastra de derecha a izquierda: a la izquierda de la primera nota solo hay lugar para el botón del compás.
+  await page.mouse.move(b.x + b.width + 12, a.y + 25);
   await page.mouse.down();
-  await page.mouse.move(b.x + b.width + 12, a.y + 25, { steps: 10 });
+  await page.mouse.move(a.x - 10, a.y - 25, { steps: 10 });
   await page.mouse.up();
   const action = page.locator('.score-selection-action[data-action="mergeLyrics"]');
   await expect(action).toBeVisible();

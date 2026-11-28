@@ -20,7 +20,7 @@ test('dragging a quarter into a bar with room for an eighth splits it across the
   const a = await page.locator('[id="e1-0"] .notehead').boundingBox();
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
   await page.mouse.down();
-  await page.mouse.move(last.x + last.width + 40, a.y + a.height / 2, { steps: 10 });
+  await page.mouse.move(last.x + last.width + 14, a.y + a.height / 2, { steps: 10 });
   await page.mouse.up();
   const rows = await page.evaluate(() => window.lastSavedScore.scores[0].rows[0]);
   expect(rows[0].map(e => e.d)).toEqual(['q', 'q', 'q', 'e', 'e']);
