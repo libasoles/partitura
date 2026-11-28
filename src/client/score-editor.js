@@ -1448,6 +1448,30 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     removeRow.hidden = score.rows.length <= M.MIN_ROWS;
   }
 
+  // Margen (en unidades de Verovio) entre el fin de la clave/armadura/compas y el centro de una figura en el tiempo 0, y entre
+  // el centro de lo que seria el tiempo final y la barra.
+  const PROPORTIONAL_PAD = 240;
+  // Compases dibujados en proporcion al tiempo: indice -> { lead, pad } en unidades de Verovio (se llena en `applyMeasureWidths`).
+  const proportionalFrames = new Map();
+
+  // El contenido del compas se puede colocar por tiempo sin romper nada anclado a las figuras: solo negras o mas largas, sin
+  // tresillos, ligaduras (tampoco una que llegue del compas anterior), acordes, letra de acordes, dinamicas, reguladores ni
+  // etiquetas de intervalos. Esas marcas las dibuja Verovio junto a la figura y no se mueven con ella.
+  function isProportionalContent(doc, index) {
+    if (intervalDocuments.has(doc)) return false;
+    const marked = (name, i) => doc[name]?.[i]?.length;
+    if (marked('dynamics', index) || marked('chords', index) || marked('barres', index)) return false;
+    const reaches = Object.keys(doc.hairpins || {}).some((key) => (doc.hairpins[key] || []).some((h) => +key <= index && index <= +key + (h.span || 0)));
+    if (reaches) return false;
+    const plain = (ev) => !ev.tie && !ev.slur && !ev.tp && ['w', 'h', 'q'].includes(ev.d);
+    for (let staff = 0; staff < M.stavesOf(doc); staff += 1) {
+      const rows = M.measures(doc, staff);
+      if (!(rows[index] || []).every(plain)) return false;
+      if (index > 0 && (rows[index - 1] || []).some((ev) => ev.tie || ev.slur)) return false;
+    }
+    return true;
+  }
+
   // El espaciado se aplica al SVG; las figuras conservan su tamano y las plicas anclan los haces.
   let naturalLayout = [];
   // Reparto del ancho de un renglon: `original` son los compases tal como los dibuja Verovio ({ left, width } en sus unidades),
@@ -1470,6 +1494,9 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const beats = M.capacity(doc, index) / 24;
       return Array.from({ length: M.stavesOf(doc) }, (_, staff) => new Set(M.onsets(M.measures(doc, staff)[index] || [])).size).every((count) => count <= beats);
     });
+    // En un compas poco denso y simple cada figura se dibuja en x proporcional a su tiempo (`placeProportionally`): la posicion
+    // depende solo de `at`, no de las demas figuras, asi que agregar una nota no mueve las que ya estaban.
+    const proportional = sparse.map((ok, i) => ok && isProportionalContent(doc, first + i));
     const sparseCount = sparse.filter(Boolean).length;
     const pool = original.reduce((sum, m, i) => sum + (sparse[i] ? m.width * share : 0), 0);
     const desired0 = original.map((m, i) => weights[i] ? weights[i] * total : sparse[i] ? pool / sparseCount : m.width * share);
@@ -1492,7 +1519,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       if (offset <= lead) return positions[index].left + offset;
       return positions[index].left + lead + (offset - lead) * (positions[index].width - lead) / (original[index].width - lead);
     };
-    return { positions, mapX };
+    return { positions, mapX, proportional };
   }
 
   function applyMeasureWidths() {
@@ -1508,10 +1535,11 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       }));
       return { left: box.x, width: box.width, lead, pixels: staff.getBoundingClientRect().width };
     });
+    proportionalFrames.clear();
     M.rowStarts(score).forEach((first, row) => {
       const count = score.rows[row].length;
       const original = naturalLayout.slice(first, first + count);
-      const { positions, mapX } = rowLayout(original, first, score);
+      const { positions, mapX, proportional } = rowLayout(original, first, score);
       // Cada nota conserva su tamano al escalar el compas: su ancla (la plica, o su borde si no tiene) es lo que se mueve. Una
       // ligadura que termina en la cabeza tiene que moverse igual, no escalarse, o queda montada sobre ella.
       const topLevel = (glyph) => !glyph.parentElement.closest('.chord, .note, .rest, .clef, .keySig, .meterSig, .barLine, .repeatMark, .accid, .dots, .dynam, text');
@@ -1555,6 +1583,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
             glyph.setAttribute('transform', `translate(${hold} 0) translate(${x} 0) scale(${1 / scale} 1) translate(${-x} 0) ${transform}`);
           });
         }
+        if (proportional[i]) {
+          proportionalFrames.set(first + i, { lead, pad: PROPORTIONAL_PAD });
+          placeProportionally(node, first + i, { left, width, lead, scale, shift });
+        }
         // Las ligaduras, cejillas y reguladores pueden terminar en otro compas, con una escala diferente.
         node.querySelectorAll('g.tie, g.slur, g.bracketSpan, g.hairpin').forEach((span) => {
           span.setAttribute('transform', `translate(${-shift / scale} 0) scale(${1 / scale} 1)`);
@@ -1589,6 +1621,46 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
             (number) => coordinate++ % 2 ? number : bracketX(Number(number))));
         });
         bracket.querySelectorAll('text[x]').forEach((text) => text.setAttribute('x', left + Number(text.getAttribute('x')) - box.x));
+      });
+    });
+  }
+
+  // Lleva el centro de cada figura del compas `index` a x = inicio + tiempo / capacidad * ancho (unidades de Verovio, ya con la
+  // escala del compas). `frame` es donde quedo el compas: su borde, ancho, `lead`, escala y desplazamiento. Se mueven la figura
+  // y sus lineas adicionales (que Verovio dibuja aparte, en el pentagrama).
+  function placeProportionally(node, index, frame) {
+    const span = frame.width - frame.lead - 2 * PROPORTIONAL_PAD;
+    const cap = M.capacity(score, index);
+    if (!(span > 0) || !(cap > 0)) return;
+    const target = (t) => frame.left + frame.lead + PROPORTIONAL_PAD + span * t / cap;
+    node.querySelectorAll(':scope > g.staff').forEach((staffNode) => {
+      const placed = [];
+      staffNode.querySelectorAll('g.note, g.chord, g.rest').forEach((glyph) => {
+        if (glyph.parentElement.closest('.chord, .note, .rest')) return;
+        const id = /^([a-z])(\d+)-(\d+)$/.exec(glyph.id || '');
+        const staff = id ? M.ID_PREFIX.indexOf(id[1]) : -1;
+        const ev = staff >= 0 ? (M.measures(score, staff)[index] || [])[+id[3]] : null;
+        if (!ev) return;
+        const start = M.onsets(M.measures(score, staff)[index])[+id[3]];
+        const head = glyph.querySelector('.notehead use');
+        const stem = glyph.querySelector('.stem path');
+        const box = glyph.getBBox();
+        const anchor = stem ? stem.getBBox().x : box.x;
+        const headX = /translate\(\s*(-?[\d.]+)/.exec((head && head.getAttribute('transform')) || '');
+        const center = headX ? +headX[1] + (ev.d === 'w' ? 150 : 106) : box.x + box.width / 2;
+        const goal = target(start);
+        const dx = (goal - (frame.scale * anchor + frame.shift + (center - anchor))) / frame.scale;
+        glyph.setAttribute('transform', `translate(${dx} 0) ${glyph.getAttribute('transform') || ''}`);
+        placed.push({ center, goal });
+      });
+      if (!placed.length) return;
+      staffNode.querySelectorAll('g.ledgerLines path').forEach((line) => {
+        const [x1, , x2] = [...(line.getAttribute('d') || '').matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => +m[0]);
+        if (![x1, x2].every(Number.isFinite)) return;
+        const c = (x1 + x2) / 2;
+        const near = placed.reduce((best, p) => (Math.abs(p.center - c) < Math.abs(best.center - c) ? p : best));
+        const dx = (near.goal - (frame.scale * c + frame.shift)) / frame.scale;
+        line.setAttribute('transform', `translate(${dx} 0) translate(${c} 0) scale(${1 / frame.scale} 1) translate(${-c} 0)`);
       });
     });
   }
@@ -3739,7 +3811,23 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   }
 
   // Tiempo (en divisiones) que le corresponde a una x dentro del compas, interpolando entre las figuras ya dibujadas.
+  // En un compas dibujado en proporcion al tiempo (`placeProportionally`) la x da el tiempo directamente: x = inicio + t / capacidad * ancho.
+  function proportionalTime(mi, x) {
+    const frame = proportionalFrames.get(mi);
+    const m = layout[mi];
+    const natural = naturalLayout[mi];
+    if (!frame || !m || !natural || !(natural.width > 0)) return null;
+    const unit = natural.pixels / natural.width;
+    const origin = m.left + (frame.lead + frame.pad) * unit;
+    const span = m.right - m.left - (frame.lead + 2 * frame.pad) * unit;
+    if (!(span > 0)) return null;
+    const cap = M.capacity(score, mi);
+    return Math.max(0, Math.min(cap, (x - origin) / span * cap));
+  }
+
   function timeAt(x, m, starts, centers) {
+    const exact = proportionalTime(layout.indexOf(m), x);
+    if (exact !== null) return exact;
     const anchors = [{ x: m.start, t: 0 }, { x: m.right, t: M.capacity(score, layout.indexOf(m)) }];
     centers.forEach((c, i) => anchors.push({ x: c, t: starts[i] }));
     anchors.sort((p, q) => p.x - q.x || p.t - q.t);
@@ -3790,6 +3878,12 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function clickTime(target, measure, ev) {
     const m = layout[target.mi];
     if (!target.free || !toolkit || !m || !(m.right > m.left) || !Number.isFinite(target.rawX)) return target.t;
+    // Dibujo proporcional: el tiempo del clic es el de su x (a la cuadricula), sin sondear a Verovio.
+    const exact = proportionalTime(target.mi, target.rawX);
+    if (exact !== null) {
+      const grid = M.gridOf([ev]);
+      return Math.max(0, Math.round(exact / grid) * grid);
+    }
     try {
       const goal = target.rawX;
       const grid = M.gridOf([ev]);
