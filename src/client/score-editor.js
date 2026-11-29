@@ -1450,7 +1450,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // Margen (en unidades de Verovio) entre el fin de la clave/armadura/compas y el centro de una figura en el tiempo 0, y entre
   // el centro de lo que seria el tiempo final y la barra.
-  const PROPORTIONAL_PAD = 240;
+  const PROPORTIONAL_PAD = 420;
   // Compases dibujados en proporcion al tiempo: indice -> { lead, pad } en unidades de Verovio (se llena en `applyMeasureWidths`).
   const proportionalFrames = new Map();
 
