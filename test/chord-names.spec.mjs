@@ -23,12 +23,13 @@ test('chord names sit above the intervals and list the other possibilities in a 
   await expect(chords).toHaveAttribute('aria-pressed', 'true');
   const dir = page.locator('#scoreStage g.dir');
   await expect(dir).toHaveCount(1);
-  await expect(dir.locator('title')).toHaveText('También podría ser: Am7/C');
-  expect(await dir.evaluate((node) => [...node.querySelectorAll('tspan.text')].map((span) => span.textContent).join('').replace(/\s/g, ''))).toBe('C6');
+  // C E G A alone: the m7 on the sixth degree (Am7/C) beats the sixth chord with the same notes (docs/armonia-contexto.md, W.sixth).
+  await expect(dir.locator('title')).toHaveText('También podría ser: C6');
+  expect(await dir.evaluate((node) => [...node.querySelectorAll('tspan.text')].map((span) => span.textContent).join('').replace(/\s/g, ''))).toBe('Am7/C');
   await intervals.click();
   await expect(page.locator('#scoreStage g.dir')).toHaveCount(2);
   const boxes = await page.locator('#scoreStage g.dir').evaluateAll((nodes) => nodes.map((node) => ({ text: [...node.querySelectorAll('tspan.text')].map((span) => span.textContent).join('').replace(/\s/g, ''), bottom: node.getBoundingClientRect().bottom, top: node.getBoundingClientRect().top })));
-  const name = boxes.find((box) => box.text.startsWith('C6'));
+  const name = boxes.find((box) => box.text.startsWith('Am7'));
   const labels = boxes.find((box) => /^[IVX]+$/.test(box.text));
   expect(name.bottom).toBeLessThanOrEqual(labels.top);
   await page.screenshot({ path: '/tmp/partitura-chord-names.png' });
