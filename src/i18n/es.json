@@ -239,6 +239,7 @@
     "noteInfoSemitone": "1 semitono",
     "noteInfoSemitones": "{n} semitonos",
     "noteInfoContext": "Según el contexto: {before} → {this} → {after}",
+    "noteInfoSolfege": "Nombres de las notas en español (do, re, mi)",
     "play": "Reproducir",
     "pause": "Pausar",
     "playbackLoading": "Cargando sonidos…",

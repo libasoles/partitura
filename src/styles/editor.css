@@ -2966,6 +2966,48 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   max-width: min(22rem, calc(100vw - 1rem));
 }
 
+/* Switch sin texto (arriba a la derecha): nombres en solfeo (do, re, mi) o en letras. */
+.score-note-info-switch {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2rem;
+  height: 1.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink-soft);
+  opacity: 0.45;
+  cursor: pointer;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+
+.score-note-info-switch::after {
+  content: '';
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--paper);
+  transition: transform 0.15s;
+}
+
+.score-note-info-switch[aria-checked="true"] {
+  background: var(--accent);
+  opacity: 1;
+}
+
+.score-note-info-switch[aria-checked="true"]::after {
+  transform: translateX(0.9rem);
+}
+
+.score-note-info-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .score-note-info h3 {
   margin: 0 0 0.2rem;
   font-size: 0.7rem;
@@ -3001,6 +3043,12 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Una linea separa los bloques de intervalos (abajo los de notas contiguas). */
+.score-note-info-block + .score-note-info-block {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--rule);
 }
 
 .score-note-info-intervals li {

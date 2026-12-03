@@ -77,5 +77,27 @@ test('I with several notes lists every interval between them', async ({ page }) 
   await expect(popup.locator('h3')).toHaveText(['Notas', 'Intervalos', 'Acorde']);
   // C3 E3 G3 (the repeated E is one pitch): three pairs.
   await expect(popup.locator('.score-note-info-intervals li')).toHaveCount(3);
-  await expect(popup.locator('.score-note-info-intervals strong')).toHaveText(['3ª menor', '3ª mayor', '5ª justa']);
+  await expect(popup.locator('.score-note-info-intervals strong')).toHaveText(['5ª justa', '3ª menor', '3ª mayor']);
+});
+
+test('the switch shows solfège names and stays on for the next popups', async ({ page }) => {
+  await seed(page, 'piano', arpeggio);
+  await page.goto('/es/?banner=hide');
+  await selectAll(page);
+  await page.keyboard.press('i');
+  const popup = page.locator('#scoreNoteInfo');
+  const toggle = popup.getByRole('switch');
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(popup.locator('.score-note-info-notes')).toHaveText('C3  E3  G3');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await expect(popup.locator('.score-note-info-notes')).toHaveText('do3  mi3  sol3');
+  await expect(popup.locator('.score-note-info-between').first()).toHaveText('do3 – sol3');
+  // Bottom block: the adjacent notes (fundamental intervals); a line separates it from the one above.
+  await expect(popup.locator('.score-note-info-block').last().locator('.score-note-info-between')).toHaveText(['mi3 – sol3', 'do3 – mi3']);
+  await page.reload();
+  await selectAll(page);
+  await page.keyboard.press('i');
+  await expect(popup.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+  await expect(popup.locator('.score-note-info-notes')).toHaveText('do3  mi3  sol3');
 });
