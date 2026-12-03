@@ -243,6 +243,7 @@
     "noteInfoSemitone": "1 semitom",
     "noteInfoSemitones": "{n} semitons",
     "noteInfoContext": "Pelo contexto: {before} → {this} → {after}",
+    "noteInfoSolfege": "Nomes das notas em solfejo (dó, ré, mi)",
     "play": "Reproduzir",
     "pause": "Pausar",
     "playbackLoading": "Carregando sons…",

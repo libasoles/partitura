@@ -10,7 +10,7 @@ import { chordMarks, hasIntervals, neighbourChords, parseTonic, scoreKey, spellT
 import { isPro } from './pro.js';
 import { lyricSyllables } from './lyrics-text.js';
 import { measurePitches, pitchMidi } from './score-notes.js';
-import { allIntervals, intervalBlocks, lookupNames, noteInfo, rankByContext } from './note-info.js';
+import { allIntervals, intervalBlocks, lookupNames, noteInfo, noteLabel, rankByContext } from './note-info.js';
 import { applyUrlDefaults } from './url-defaults.js';
 import { createScoresDrawer } from './score-drawer.js';
 import { createTabLayout } from './score-tab-layout.js';
@@ -3110,6 +3110,38 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   let noteInfoPopup = null;
   let noteInfoNodes = [];
   let noteInfoToken = 0;
+  // Nombres en solfeo (do, re, mi) o en letras (C, D, E): preferencia global de estos popups, no de cada partitura.
+  let noteInfoSolfege = getSetting('noteInfoSolfege', false) === true;
+
+  // Un nombre de nota que el switch puede reescribir sin volver a calcular el popup.
+  function noteInfoLabel(note) {
+    const label = document.createElement('span');
+    label.className = 'score-note-info-label';
+    label.dataset.n = note.n;
+    label.dataset.alter = note.alter;
+    label.textContent = noteLabel(note, noteInfoSolfege);
+    return label;
+  }
+
+  function noteInfoSwitch() {
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'score-note-info-switch';
+    toggle.setAttribute('role', 'switch');
+    toggle.setAttribute('aria-checked', String(noteInfoSolfege));
+    toggle.setAttribute('aria-label', t.noteInfoSolfege);
+    toggle.title = t.noteInfoSolfege;
+    toggle.addEventListener('click', () => {
+      noteInfoSolfege = !noteInfoSolfege;
+      setSetting('noteInfoSolfege', noteInfoSolfege);
+      toggle.setAttribute('aria-checked', String(noteInfoSolfege));
+      noteInfoPopup.querySelectorAll('.score-note-info-label').forEach((label) => {
+        label.textContent = noteLabel({ n: Number(label.dataset.n), alter: Number(label.dataset.alter) }, noteInfoSolfege);
+      });
+      placeNoteInfo();
+    });
+    return toggle;
+  }
 
   function buildNoteInfoPopup() {
     noteInfoPopup = document.createElement('div');
@@ -3169,8 +3201,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
     const names = document.createElement('p');
     names.className = 'score-note-info-notes';
-    names.textContent = info.notes.map((note) => note.label).join('  ');
-    const sections = [noteInfoSection(t.noteInfoNotes, names)];
+    info.notes.forEach((note, k) => names.append(...(k ? ['  '] : []), noteInfoLabel(note)));
+    const sections = [noteInfoSwitch(), noteInfoSection(t.noteInfoNotes, names)];
 
     // Con dos o mas notas: todos los intervalos entre ellas (con dos, uno solo y sus semitonos).
     if (info.notes.length >= 2) {
@@ -3184,7 +3216,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
           const item = document.createElement('li');
           const between = document.createElement('span');
           between.className = 'score-note-info-between';
-          between.textContent = pair.low.label + ' – ' + pair.high.label;
+          between.append(noteInfoLabel(pair.low), ' – ', noteInfoLabel(pair.high));
           const name = document.createElement('strong');
           name.textContent = intervalName(pair);
           item.append(between, name);
