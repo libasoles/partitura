@@ -547,8 +547,9 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const before = M.clone(score);
     M.pruneLower(before);
     if (mutate() === false) return false;
-    // `at` queda siempre igual al tiempo que se ve (sin huecos): asi los clics y arrastres siguientes se ubican en el orden.
+    // `at` queda siempre igual al tiempo que se ve: asi los clics y arrastres siguientes se ubican en el orden.
     M.everyMeasure(score).forEach(M.settle);
+    M.fitMeasures(score);
     M.pruneLower(score);
     M.restoreTabReferences(score, tabRefs, window.ScoreFingering.complete);
     recordChange(before);
