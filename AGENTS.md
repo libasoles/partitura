@@ -219,7 +219,7 @@ No es una PWA: no hay manifest ni service worker.
   borra esa clave. Las claves antiguas de una sola partitura (`scoreEditor.v1` / `v2`) se siguen leyendo una vez.
 - **Respaldo**: si IndexedDB no está disponible (modo privado, bloqueado), las partituras vuelven a guardarse en
   localStorage.
-- **Las demos son volátiles**: una partitura abierta desde una demo (`demo: true`) nunca se escribe en IndexedDB ni en el respaldo (`save()` la filtra); `loadAll` descarta las que dejó una versión anterior. Al volver al índice no aparece entre los archivos del usuario: solo se accede por su URL, que la abre de nuevo.
+- **Las demos son volátiles**: una partitura abierta desde una demo (`demo: true`) nunca se escribe en IndexedDB ni en el respaldo (`save()` la filtra); `loadAll` descarta las que dejó una versión anterior. Al volver al índice no aparece entre los archivos del usuario: solo se accede por su URL, que la abre de nuevo. Lo único que se recuerda es el tempo elegido en cada demo (`demoTempos` en las opciones de localStorage, id → tempo; se olvida al volver al original). Test: `test/demo-tempo.spec.mjs`.
 - **Feedback de autoguardado**: `#saveStatus` (esquina inferior derecha, `.autosave-status`, textos `saveSaving` / `saveSaved` en `src/i18n`) muestra «Guardando…» al llamar `ScoreStore.save` y «Guardado» cuando la escritura termina (`showStatus` en `storage.js`). Sin ese elemento (otros hosts) no hace nada.
 - Ninguno es una copia de seguridad: limpiar los datos del sitio borra todo.
 
