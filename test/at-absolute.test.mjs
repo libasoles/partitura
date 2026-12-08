@@ -163,3 +163,20 @@ test('antes de la primera columna con hueco delante, la nota queda donde se solt
   assert.equal(byPitch[37], 48);
   assert.ok(byPitch[39] < 24);
 });
+
+// Seis corcheas en 6/8 con un hueco invisible: pegadas o guardadas asi, se acomodan en vez de avisar que se pasa.
+const gapped = () => [[0, 41], [12, 43], [42], [54, 41], [66, 43], [78]]
+  .map(([when, n]) => ({ d: 'e', ...(n ? { n } : { rest: true }), at: when, v: 1 }));
+
+test('un compás excedido solo por un hueco se cierra al cargarlo', () => {
+  const loaded = M.sanitize({ meter: '6/8', rows: [[gapped()]] });
+  assert.deepEqual(at(loaded.rows[0][0]), [0, 12, 24, 36, 48, 60]);
+  assert.deepEqual(M.problems(loaded), []);
+});
+
+test('un compás excedido solo por un hueco se cierra al editar', () => {
+  const s = { meter: '6/8', clef: 'treble', fifths: 0, rows: [[gapped()]] };
+  M.fitMeasures(s);
+  assert.deepEqual(at(s.rows[0][0]), [0, 12, 24, 36, 48, 60]);
+  assert.deepEqual(M.problems(s), []);
+});
