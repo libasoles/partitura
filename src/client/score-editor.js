@@ -44,8 +44,28 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   const stored = loadAll();
   const docs = stored.scores; // una partitura por pestana
   const folders = stored.folders; // carpetas de la lista de partituras (Pro): { id, name, collapsed? }
+  // Demos are never stored, but the tempo chosen for each one is remembered in localStorage (`demoTempos`: id → tempo,
+  // null for "no indication") and comes back the next time it opens. `demoBaseTempo` keeps its own tempo to compare.
+  const demoBaseTempo = new WeakMap();
+  function restoreDemoTempo(doc) {
+    demoBaseTempo.set(doc, doc.tempo ?? null);
+    const saved = getSetting('demoTempos', {})[doc.demoId];
+    if (saved !== undefined) M.setTempo(doc, saved);
+  }
+  function rememberDemoTempo(doc) {
+    if (!demoBaseTempo.has(doc) || !doc.demoId) return;
+    const tempos = { ...getSetting('demoTempos', {}) };
+    const tempo = doc.tempo ?? null;
+    if (tempo === demoBaseTempo.get(doc)) {
+      if (!(doc.demoId in tempos)) return;
+      delete tempos[doc.demoId];
+    } else if (tempos[doc.demoId] === tempo) return;
+    else tempos[doc.demoId] = tempo;
+    setSetting('demoTempos', tempos);
+  }
   if (initialDemo) {
     docs.push(Object.assign(M.sanitize(initialDemo.score), { demo: true, demoId: initialDemo.id }));
+    restoreDemoTempo(docs[docs.length - 1]);
     stored.active = docs.length - 1;
   }
   // `?score=<uid>` names one stored score; its settings travel in the same URL, so they must not overwrite the others.
@@ -153,6 +173,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     M.pruneLower(score);
     docs[active] = score;
     syncUrl();
+    if (score.demo) rememberDemoTempo(score);
     // Demos live only in this session; they are never written to storage.
     const kept = docs.filter((one) => !one.demo);
     if (!kept.length) return;
@@ -7183,6 +7204,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (demo) {
       loaded.demo = true;
       if (demoId) loaded.demoId = demoId;
+      if (loaded.demoId) restoreDemoTempo(loaded);
       intervalDocuments.add(loaded);
       document.documentElement.classList.add('banner-closed');
     }
