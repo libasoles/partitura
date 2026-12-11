@@ -737,7 +737,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
   // Prepara todo antes de escribir: un pegado que no entra no cambia la partitura.
   function pasteSelection(score, fragment, mi, { preserveSignatures = true, staff: target, at: start = 0 } = {}) {
     if (fragment?.type !== 'guitar-score-selection' || fragment.version !== 1 ||
-      !Number.isInteger(mi) || mi < 0 || mi >= measures(score).length ||
+      !Number.isInteger(mi) || mi < 0 || mi > measures(score).length ||
       !Array.isArray(fragment.measures) || !fragment.measures.length ||
       !fragment.measures.every(Array.isArray)) return null;
     const meterContext = { meter: fragment.meter, meters: Object.fromEntries((Array.isArray(fragment.signatures) ? fragment.signatures : []).map((signature, i) => [i, signature?.meter])) };

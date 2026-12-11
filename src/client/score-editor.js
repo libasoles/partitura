@@ -4484,8 +4484,11 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   document.addEventListener('paste', (event) => {
     // Destino: el compas elegido o, si no hay, el del cursor (la linea roja de un clic en una zona neutra), desde su tiempo.
     const atCursor = playbackHint && playbackHintPosition?.document === score && playbackActivityDocument === score && playbackActivityMeasure !== null;
-    if (editingText(event) || (selectedMeasure === null && !atCursor) || !event.clipboardData) return;
-    const destinationMeasure = selectedMeasure ?? playbackActivityMeasure;
+    // El titulo de la pestaña queda enfocado al crearla: unas notas pegadas ahi van a la partitura, no al nombre.
+    const editing = editingText(event);
+    if (!event.clipboardData || (editing && !editing.matches('.score-doc-tab-input'))) return;
+    // Sin compas elegido ni cursor, se pega despues de lo ya escrito (al principio si la partitura esta vacia).
+    const destinationMeasure = selectedMeasure ?? (atCursor ? playbackActivityMeasure : firstFreeMeasure());
     const destinationStaff = selectedMeasure !== null ? selectedMeasureStaff : 0;
     const cursorAt = atCursor && (selectedMeasure === null || selectedMeasure === playbackActivityMeasure) ? playbackActivityAt : 0;
     let fragment;
@@ -4498,6 +4501,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     M.restoreTabReferences(trial, M.captureTabReferences(score, score.showTabs ? tabColumns : score.tabs));
     const refs = M.pasteSelection(trial, fragment, destinationMeasure, { preserveSignatures: !pasteWithoutSignatures, staff: destinationStaff, at: cursorAt });
     if (!refs) return say('');
+    if (editing) editing.blur();
     change(() => {
       Object.assign(score, trial);
       selected = refs[refs.length - 1];
@@ -4505,6 +4509,13 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     }, M.captureTabReferences(trial));
     stage.focus({ preventScroll: true });
   });
+
+  function firstFreeMeasure() {
+    const lanes = [M.measures(score, 0), M.measures(score, 1)];
+    let free = lanes[0].length;
+    while (free > 0 && !lanes.some((lane) => lane?.[free - 1]?.length)) free -= 1;
+    return free;
+  }
 
   const tuningName = tuning => tuning.id === 'standard' ? t.standardTuning : tuning.name;
   const tuningPopup = document.createElement('div');
