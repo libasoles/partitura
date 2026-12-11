@@ -3956,7 +3956,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         known.set(i, value);
         return value;
       };
-      let low = 0, high = last, best = null;
+      // Un clic a la derecha de la ultima figura solo puede escribir despues de ella (`target.t` ya es su fin): sin este piso la
+      // biseccion arranca por la mitad, ve que insertar ahi dibuja la nota mas a la derecha del clic y descarta el final del
+      // compas, donde `closeGaps` compacta los huecos para que la nota entre despues.
+      let low = target.afterLast ? Math.ceil(target.t / grid) : 0, high = last, best = null;
       for (let step = 0; step < PROBES && low <= high; step += 1) {
         const middle = (low + high) >> 1;
         const value = fraction(middle);
@@ -4003,7 +4006,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const isOwn = (i) => skip && [].concat(skip).some((s) => staffOf(s) === staff && s.mi === mi && s.i === i);
     // A la derecha de la ultima columna el tiempo interpolado cae dentro de esa figura: la nueva empieza donde termina.
     const others = measure.map((o, i) => i).filter((i) => !isOwn(i));
-    if (others.length && x > Math.max(...others.map((i) => centers[i]))) {
+    const afterLast = others.length > 0 && x > Math.max(...others.map((i) => centers[i]));
+    if (afterLast) {
       const last = Math.max(...others.map((i) => starts[i]));
       at = Math.max(at, ...others.map((i) => starts[i] === last ? last + M.length(measure[i]) : 0));
     }
@@ -4021,7 +4025,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     }
     const next = near ? null : others.filter(i => centers[i] > x).sort((a, b) => centers[a] - centers[b])[0];
     return {
-      mi, staff, n, space, rawT, rawX, free: !near,
+      mi, staff, n, space, rawT, rawX, free: !near, afterLast: afterLast && !near,
       beforeAt: next == null ? null : starts[next],
       beforeFirst: others.length > 0 && x < Math.min(...others.map((i) => centers[i])) - space * 0.8,
       onNote: !!near && !measure[near.i].rest,
