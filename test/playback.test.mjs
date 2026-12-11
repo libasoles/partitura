@@ -116,3 +116,10 @@ test('a tie into the next bar keeps sounding as one note when the bar is not ful
   s.rows[0][1] = [{ d: 'h', n: 35 }];
   assert.equal(soundingNotes(M.sanitize(s), M).length, 1);
 });
+
+test('a tie into the next bar does not attack again when the next note starts after a gap', () => {
+  const M2 = createScoreModel({});
+  const s = M2.emptyScore();
+  s.rows = [[[{ d: 'q', n: 35, tie: true, at: 72 }], [{ d: 'q', n: 35, at: 24 }]]];
+  assert.equal(soundingNotes(s, M2, null).length, 1);
+});

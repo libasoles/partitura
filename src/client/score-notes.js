@@ -45,8 +45,8 @@ export function soundingNotes(score, M, selectedVoices, voiceCount = 4) {
         const start = origin + starts[i];
         const size = M.length(ev);
         let note = tied.get(midi);
-        // Una ligadura sigue en el compas siguiente aunque este no estuviera lleno: ese resto vacio no la corta.
-        if (note && (note.end === start || (note.end <= start && start === barEnds.get(note)))) note.end = start + size;
+        // Una ligadura sigue en el compas siguiente aunque este no estuviera lleno o la nota no empiece justo en la barra (hueco): no vuelve a atacar.
+        if (note && note.end <= start && (note.end === start || start === barEnds.get(note) || start - barEnds.get(note) < M.capacity(score, mi))) note.end = start + size;
         else sounding.push(note = { midi, start, end: start + size, channel: staff });
         if (ev.tie) {
           barEnds.set(note, origin + M.capacity(score, mi));
