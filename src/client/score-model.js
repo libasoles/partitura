@@ -1646,10 +1646,22 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
     // Anacrusa implícita: omitir el relleno anterior a la primera nota y el espacio sin escribir al final.
     // Se calcula sobre todos los pentagramas, antes del filtro de voces, sin cambiar la partitura guardada.
     const pickup = Number.isFinite(firstNote) && firstEnd <= capacity(score, 0);
+    // Compás final incompleto: el hueco antes de su primera figura suena como "nada" (no se oye un silencio ni se
+    // re-ataca una nota ligada que llega del compás anterior), igual que en la anacrusa. Solo cambia lo que suena.
+    let tailStart = Infinity, tailEnd = 0;
+    if (last > 0) for (let staff = 0; staff < stavesOf(score); staff += 1) {
+      const measure = measures(score, staff)[last];
+      if (!measure || !measure.length) continue;
+      const starts = onsets(measure);
+      tailEnd = Math.max(tailEnd, measureLength(measure));
+      starts.forEach((at) => { tailStart = Math.min(tailStart, at); });
+    }
+    const tail = last > 0 && Number.isFinite(tailStart) && tailStart > 0 && tailEnd <= capacity(score, last);
     let start = 0;
     return playOrder(score, last + 1).map((mi) => {
       const slot = { mi, start, end: start + (mi === 0 && pickup ? firstEnd - firstNote : capacity(score, mi)) };
       if (mi === 0 && pickup && firstNote) slot.offset = firstNote;
+      else if (mi === last && tail) { slot.offset = tailStart; slot.end = start + tailEnd - tailStart; }
       start = slot.end;
       return slot;
     });

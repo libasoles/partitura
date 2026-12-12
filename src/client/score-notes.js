@@ -61,7 +61,7 @@ export function soundingNotes(score, M, selectedVoices, voiceCount = 4) {
 
 // Ajusta la anacrusa y repite las notas segun el orden de los compases (repeticiones, casas, saltos).
 export function expandRepeats(score, M, notes, slots) {
-  if (slots.every((slot, k) => slot.mi === k)) {
+  if (slots.every((slot, k) => slot.mi === k && (k === 0 || (!slot.offset && slot.end - slot.start === M.capacity(score, slot.mi))))) {
     const first = slots[0];
     if (!first) return notes;
     const capacity = M.capacity(score, 0), offset = first.offset || 0;

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createScoreModel } from '../src/client/score-model.js';
-import { soundingNotes } from '../src/client/score-notes.js';
+import { expandRepeats, soundingNotes } from '../src/client/score-notes.js';
 
 const M = createScoreModel({ grandStaff: true });
 
@@ -117,9 +117,19 @@ test('a tie into the next bar keeps sounding as one note when the bar is not ful
   assert.equal(soundingNotes(M.sanitize(s), M).length, 1);
 });
 
-test('a tie into the next bar does not attack again when the next note starts after a gap', () => {
+test('an incomplete last bar plays as if its leading gap were not there, so a tie from the previous bar is one note', () => {
   const M2 = createScoreModel({});
   const s = M2.emptyScore();
-  s.rows = [[[{ d: 'q', n: 35, tie: true, at: 72 }], [{ d: 'q', n: 35, at: 24 }]]];
-  assert.equal(soundingNotes(s, M2, null).length, 1);
+  M2.setMeter(s, 0, 6, 8);
+  s.fifths = 3;
+  s.rows = [[
+    [{ d: 'e', rest: true, at: 0 }, { d: 'e', n: 34, at: 12 }, { d: 'e', n: 35, at: 24 }, { d: 'e', n: 36, at: 36 }, { d: 'q', n: 35, at: 48, tie: true }],
+    [{ d: 'q', n: 35, at: 30 }],
+  ]];
+  const slots = M2.playSlots(s);
+  const heard = expandRepeats(s, M2, soundingNotes(s, M2, null), slots);
+  const last = heard.filter((note) => note.midi === heard.at(-1).midi).at(-1);
+  assert.equal(heard.length, 4);
+  assert.equal(last.end - last.start, 2 * M2.DIVISIONS);
+  assert.equal(slots.at(-1).end, last.end);
 });

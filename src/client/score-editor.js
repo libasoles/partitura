@@ -5719,7 +5719,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function playbackOffset(mi, at = 0) {
     // Con repeticiones, un compás suena más de una vez: se usa su primera aparición.
     const slot = M.playSlots(score).find((s) => s.mi === mi);
-    const pickup = mi === 0 && slot && slot.end - slot.start < M.capacity(score, mi);
+    const pickup = slot && slot.end - slot.start < M.capacity(score, mi);
     const local = pickup ? Math.max(0, Math.min(slot.end - slot.start, at - (slot.offset || 0))) : at;
     return ((slot ? slot.start : measureOffset(0, mi)) + local) * 60 / (score.tempo || 120) / M.DIVISIONS;
   }
