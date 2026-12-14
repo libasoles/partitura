@@ -613,6 +613,7 @@
         "steps": [
           "Clique numa figura para selecioná-la. Com <kbd>Shift</kbd>, <kbd>Ctrl</kbd> ou <kbd>Cmd</kbd> você soma mais. Arrastando a partir de um ponto vazio da pauta, você as cerca com um retângulo. Pressione <kbd>Cmd</kbd> + <kbd>A</kbd> no macOS ou <kbd>Ctrl</kbd> + <kbd>A</kbd> no Linux e Windows para selecionar todas as notas e pausas da partitura. Se houver vozes escolhidas na barra lateral e a ferramenta Vozes estiver ativa, apenas essas vozes serão selecionadas.",
           "<kbd>↑</kbd> e <kbd>↓</kbd> sobem ou descem a seleção um passo da pauta; <kbd>←</kbd> e <kbd>→</kbd> passam para a figura ao lado. Também dá para arrastar as figuras para outro lugar.",
+          "Com notas selecionadas, <kbd>Option</kbd> + <kbd>↑</kbd> direciona as hastes para cima e <kbd>Option</kbd> + <kbd>↓</kbd> para baixo (<kbd>Alt</kbd> no Linux e no Windows). A altura não muda; num acorde vale para a haste inteira.",
           "Use <kbd>Shift</kbd> + <kbd>←</kbd>/<kbd>→</kbd> para ampliar a seleção às figuras vizinhas. <kbd>Cmd</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> cria uma cópia em outra voz, uma terça diatônica acima ou abaixo no mesmo tempo; as cópias ficam selecionadas.",
           "<kbd>Delete</kbd> ou <kbd>Backspace</kbd> apaga. <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> desfaz a última alteração e <kbd>Esc</kbd> solta a seleção."
         ]
@@ -979,6 +980,7 @@
       "A cópia fica selecionada; use <kbd>↑</kbd> e <kbd>↓</kbd> para ajustar sua altura.",
       "Com duas notas selecionadas, pressione <kbd>(</kbd> ou <kbd>)</kbd> para adicionar ou remover a ligadura, se as notas puderem ser ligadas. É a mesma ação do botão contextual de ligadura. O atalho reconhece o caractere: use a combinação que escreve o parêntese no seu teclado, em qualquer sistema operacional.",
       "<kbd>←</kbd> e <kbd>→</kbd> passam para a figura vizinha; <kbd>Shift</kbd> + <kbd>←</kbd> ou <kbd>Shift</kbd> + <kbd>→</kbd> ampliam a seleção. <kbd>↑</kbd> e <kbd>↓</kbd> sobem ou descem a seleção um passo.",
+      "Com notas selecionadas, <kbd>Option</kbd> + <kbd>↑</kbd> direciona as hastes para cima e <kbd>Option</kbd> + <kbd>↓</kbd> para baixo (<kbd>Alt</kbd> no Linux e no Windows). A altura não muda; num acorde vale para a haste inteira.",
       "<kbd>Delete</kbd> ou <kbd>Backspace</kbd> apagam as figuras selecionadas, ou o compasso ou a barra escolhidos. <kbd>Esc</kbd> solta a seleção.",
       "<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> desfaz a última alteração.",
       "<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>C</kbd> copia as figuras selecionadas; clique no compasso de destino e cole com <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>V</kbd>. Com <kbd>Shift</kbd> pressionada ao colar, compasso, clave e armadura não são copiados.",
