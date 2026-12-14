@@ -66,6 +66,13 @@
 - `src/client/score-export.js` — importar/exportar (MusicXML, MIDI, PDF): chunk que se pide la primera vez que se usa el menú del sitio.
 - **Importar por arrastre**: `site-actions.js` muestra `#scoreDropzone` al arrastrar archivos sobre la página: borde punteado y fondo translúcido, verde para MusicXML/MIDI y naranja para otros tipos. Comparte los formatos del selector (`score-file-types.js`); si el navegador oculta el nombre durante el arrastre, usa el MIME y valida la extensión al soltar. Un MIME vacío se acepta (el sistema no suele registrar uno para `.musicxml`); solo se rechaza un MIME conocido que no sea de partitura. Cada archivo aceptado abre una pestaña nueva, conservando título y autor de MusicXML y el nombre de secuencia/pista de MIDI; sin título usa el nombre del archivo.
 
+### Partitura enviada desde guitar-chords (`#import=`)
+
+- El banner de partitura.com.ar en guitar-chords (`/partitura`) lleva la partitura abierta en el fragmento: `https://partitura.com.ar/<idioma>/?utm_source=guitar-chords&utm_medium=banner#import=<datos>`. `<datos>` es el JSON `{ v: 1, score, cut? }` comprimido con `deflate-raw` (`CompressionStream`) en base64url (`src/client/score-handoff.js`). El fragmento no llega al servidor: no hay backend (el sitio es estático en Netlify, un POST no tendría quién lo lea) y la partitura no queda en logs.
+- **Tope de 36 compases** (`HANDOFF_MEASURES`), para que la dirección no crezca: se quitan los del final con `removeMeasureAt` sobre una copia (se lleva también sus acordes, cejillas, tabs, etc.) y `cut: true` hace que partitura avise (`handoffCut`). Una partitura sin notas no se envía (queda el enlace sin fragmento).
+- El consumidor arma el enlace con la acción compartida `handoffUrl(base)` de `bindActions` (asíncrona). Lo actualiza al pasar el mouse, enfocar o presionar el enlace, así funciona también al abrirlo en otra pestaña.
+- **Al aterrizar** (`readHandoff` en `main.js`): se decodifica antes de arrancar el editor, se limpia el fragmento (se conserva `pro`) para que recargar no la importe de nuevo y se envía el evento GA4 `score_handoff_import` (`source` = `utm_source`, `cut`). El editor (`handoff` en `start`) la pasa por `sanitize`, le quita el `uid`, fija guitarra (`setInstrument`), enciende Voces, Reproducción e Intervalos (`score.tools`), elige las voces 1 y 2 de la leyenda y la abre en una pestaña nueva; en una primera visita reemplaza a la partitura vacía. Tests: `test/handoff.test.mjs` y `test/handoff.spec.mjs`.
+
 ### Debugger interno (`/debugger/`)
 
 - Página de uso interno, **no indexable**: `noindex, nofollow`, fuera del sitemap (`filter` en `astro.config.mjs`), sin Analytics ni `Base.astro`, y sin enlaces desde el sitio.

@@ -20,7 +20,7 @@ Se conserva el formato y las claves de los datos guardados. Los sitios mantienen
 
 El adaptador del consumidor importa `startEditor` de `partitura/editor` y lo llama después de que exista el HTML del editor. La estructura del pentagrama, paletas y pestañas conserva los identificadores `score*` de `EditorPage.astro`; la API no es todavía un componente que pueda montarse varias veces en una página.
 
-`bindActions` recibe `loadFile(file)`, `exportMusicXml()`, `exportMidi()`, `exportPdf(button)` y `warm()`. La lógica compartida carga el exportador cuando se necesita y muestra los errores traducidos. El sitio controla sus menús y eventos.
+`bindActions` recibe `loadFile(file)`, `exportMusicXml()`, `exportMidi()`, `exportPdf(button)`, `warm()` y `handoffUrl(base)` (promesa con `base` más la partitura abierta en `#import=`, hasta 36 compases, para abrirla en partitura.com.ar; ver `AGENTS.md`). La lógica compartida carga el exportador cuando se necesita y muestra los errores traducidos. El sitio controla sus menús y eventos.
 
 Durante el build:
 

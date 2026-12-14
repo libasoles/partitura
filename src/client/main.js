@@ -14,7 +14,20 @@ async function start() {
   const demo = document.getElementById('editor')?.dataset.demoId;
   const urlDefaults = readUrlDefaults(demo ? '?tools=voices,play,intervals&sound=uh' : new URLSearchParams(location.search).has('score') ? '' : location.search);
   const initialDemo = document.getElementById('demoScore');
-  await startEditor({ bindActions: (actions) => { bindSiteActions(actions); siteActions = actions; }, settings: true, chords: true, lyrics: true, patterns: true, urlDefaults, initialDemo: initialDemo ? JSON.parse(initialDemo.textContent) : undefined });
+  const handoff = await readHandoff();
+  await startEditor({ bindActions: (actions) => { bindSiteActions(actions); siteActions = actions; }, settings: true, chords: true, lyrics: true, patterns: true, urlDefaults, initialDemo: initialDemo ? JSON.parse(initialDemo.textContent) : undefined, handoff });
+}
+
+// A score sent by guitar-chords in the fragment (`#import=…`, see score-handoff.js). The fragment is cleared before the
+// editor starts (keeping `pro`), so a reload does not import it again.
+async function readHandoff() {
+  if (!/(^#|&)import=/.test(location.hash)) return undefined;
+  const { decodeHandoff, fragmentWithoutHandoff } = await import('./score-handoff.js');
+  const handoff = await decodeHandoff(location.hash);
+  const rest = fragmentWithoutHandoff(location.hash);
+  window.history.replaceState(window.history.state, '', location.pathname + location.search + (rest ? '#' + rest : ''));
+  try { if (handoff && window.gtag) window.gtag('event', 'score_handoff_import', { source: new URLSearchParams(location.search).get('utm_source') || 'unknown', cut: handoff.cut }); } catch (e) {}
+  return handoff || undefined;
 }
 
 if (desktop.matches) start();
