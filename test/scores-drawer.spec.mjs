@@ -59,3 +59,17 @@ test('Pro: the menu lists 7 scores and a drawer holds them all, in folders moved
   await expect(drawer).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test('closing the scores drawer restores page interaction', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await open(page, '/es/#pro');
+  await page.locator('#siteMenuToggle').click();
+  await page.locator('#menuScoresMore').click();
+  await page.waitForTimeout(500);
+  await page.locator('.scores-drawer-close').click();
+  await expect(page.locator('.scores-drawer')).toBeHidden({ timeout: 2000 });
+  await page.locator('#siteMenuToggle').click({ timeout: 2000 });
+  await expect(page.locator('#siteMenuToggle')).toHaveAttribute('aria-expanded', 'true');
+  expect(errors).toEqual([]);
+});
