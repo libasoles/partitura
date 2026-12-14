@@ -12,12 +12,13 @@ import { lyricSyllables } from './lyrics-text.js';
 import { measurePitches, pitchMidi } from './score-notes.js';
 import { allIntervals, intervalBlocks, lookupNames, noteInfo, noteLabel, rankByContext } from './note-info.js';
 import { applyUrlDefaults } from './url-defaults.js';
+import { HANDOFF_MEASURES, handoffUrl } from './score-handoff.js';
 import { createScoresDrawer } from './score-drawer.js';
 import { createTabLayout } from './score-tab-layout.js';
 import { DEMOS, demoLink } from './demos.js';
 import { FIGURE_GLYPHS } from './figure-glyphs.js';
 
-export default function start({ vendorBase = '/vendor/', bindActions = () => {}, settings = false, tools = {}, chords = false, lyrics = false, patterns = false, urlDefaults = {}, initialDemo, discardOnClose = false } = {}) {
+export default function start({ vendorBase = '/vendor/', bindActions = () => {}, settings = false, tools = {}, chords = false, lyrics = false, patterns = false, urlDefaults = {}, initialDemo, handoff, discardOnClose = false } = {}) {
 
   const M = window.ScoreModel;
   const STORAGE_KEY = 'scoreEditor.v2';
@@ -71,6 +72,20 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   // `?score=<uid>` names one stored score; its settings travel in the same URL, so they must not overwrite the others.
   const sharedUid = new URLSearchParams(location.search).get('score');
   if (!sharedUid) docs.forEach((one) => applyUrlDefaults(one, urlDefaults, M));
+  // A score handed over by guitar-chords (main.js, score-handoff.js) opens in a new tab, as guitar with Voces, playback and
+  // intervals on; voices 1 and 2 start chosen in the legend (below).
+  let handoffDoc = null;
+  if (handoff) {
+    handoffDoc = M.sanitize(handoff.score);
+    delete handoffDoc.uid;
+    if (typeof handoffDoc.title !== 'string' || !handoffDoc.title.trim()) handoffDoc.title = tabsBar.dataset.defaultTitle;
+    M.setInstrument(handoffDoc, 'guitar');
+    // A first visit has only the blank score made for it: the handed-over one takes its place.
+    if (!window.ScoreStore.stored && docs.length === 1 && !docs[0].demo) docs.pop();
+    handoffDoc.tools = { ...handoffDoc.tools, voices: true, playback: true, intervals: true };
+    docs.push(handoffDoc);
+    stored.active = docs.length - 1;
+  }
   const histories = docs.map(() => []);
   let active = stored.active;
   const sharedIndex = sharedUid ? docs.findIndex((one) => one.uid === sharedUid) : -1;
@@ -6031,7 +6046,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // The analysis toggle is a view preference for each open document.
   const intervalDocuments = new WeakSet();
-  if (score.demo) intervalDocuments.add(score);
+  if (score.demo || score === handoffDoc) intervalDocuments.add(score);
   const intervalButton = document.createElement('button');
   intervalButton.id = 'scoreIntervals';
   intervalButton.className = 'score-palette-item score-interval-toggle tooltip';
@@ -6274,7 +6289,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   voiceLegend.className = 'score-voice-legend';
   voiceLegend.setAttribute('aria-label', t.toolsVoices);
   // Voces elegidas en la leyenda: solo esas se colorean; con ninguna, la partitura se ve sin color. Nunca se oculta una figura.
-  const shownVoices = new Set();
+  const shownVoices = new Set(score === handoffDoc ? [1, 2] : []);
   const voiceButtons = [];
   for (let n = 1; n <= VOICE_COUNT; n++) {
     const item = document.createElement('li');
@@ -7168,6 +7183,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   renderTabs();
   applyLibrary();
   syncUrl();
+  if (handoffDoc) {
+    save();
+    if (handoff.cut) say(t.handoffCut.replace('{n}', HANDOFF_MEASURES));
+  }
 
   document.getElementById('scoreClear').addEventListener('click', async (event) => {
     if (score.demo) return;
@@ -7270,6 +7289,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     exportMidi: withExporter((tools) => tools.exportMidi(), t.loadError),
     exportPdf: withExporter((tools, button) => tools.exportPdf(button), t.pdfError || t.loadError),
     warm: () => exporter().catch(() => { exporterReady = null; }),
+    // `base` with the open score in its fragment, for Partitura to open it (score-handoff.js); `base` alone without notes.
+    handoffUrl: (base) => handoffUrl(base, score, M),
   };
 
   // ---- arranque -----------------------------------------------------------

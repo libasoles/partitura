@@ -359,6 +359,7 @@
     "keepVoiceTiming": "Ese movimiento desplazaría otra voz.",
     "loadError": "No se pudo cargar el motor de notación.",
     "importFailed": "No se pudo leer el archivo. Probá con un MusicXML (.musicxml, .xml) o un MIDI (.mid).",
+    "handoffCut": "Se trajeron los primeros {n} compases de la partitura.",
     "dropAccepted": "Soltá para abrir en una nueva partitura",
     "dropRejected": "Formato no compatible",
     "importDone": "Partitura cargada.",
