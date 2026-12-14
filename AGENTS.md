@@ -129,6 +129,10 @@ Con voces elegidas en la leyenda y la herramienta Voces activa, play reproduce s
 
 - Un doble click sobre una nota, sin herramienta activa, cicla el puntillo: uno, doble y ninguno (`applyModifier`, `kind: 'dot'`; si el doble no entra, vuelve a ninguno). Un click simple no puntúa; los silencios no se puntúan con doble click. La tecla <kbd>P</kbd> sigue aplicándolo con la herramienta.
 
+### Dirección de las plicas
+
+- Con notas elegidas, <kbd>Option</kbd>/<kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> fija sus plicas hacia arriba o abajo (`M.setStems`; campo `stem: 'up' | 'down'` por nota, solo notas, lo conserva `sanitize`; se deshace). No cambia la altura (las flechas solas siguen moviéndola). Al exportar, `<stem>` de la nota manda sobre la convención por voz y sobre `score.stems`; en un acorde vale la dirección elegida en cualquiera de sus notas. No hay atajo para volver a la dirección automática. Tests: `test/stems.test.mjs` y `test/stems.spec.mjs`.
+
 ### Biblioteca de patrones
 
 - **Activación Pro**: casilla "Biblioteca de patrones" en los ajustes (una opción más de Herramientas); `runtime.js` la ofrece con `startEditor({ patterns: true })` solo si la URL tiene `#pro`. Sin Pro se conservan los patrones y la preferencia guardados, pero la biblioteca y su atajo quedan inactivos. Solo la activación es del usuario (`getSetting('patterns')`). Los patrones son por partitura: viven en `score.patterns` (tope 60, `patternsOf`/`cleanPattern` en `sanitize`), viajan con el documento, se copian al duplicarla y no se deshacen. La biblioteca global anterior (`patternItems` en settings) migra a la partitura activa la primera vez y se borra. Con `?tools` empieza apagada y puede activarse desde ajustes, conservando la preferencia guardada hasta que el usuario la cambie. `.score-page.has-library` abre una columna a la izquierda del editor con `.score-library` ("PATRONES", vacía: "No hay patrones guardados").

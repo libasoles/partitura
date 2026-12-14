@@ -609,6 +609,7 @@
         "steps": [
           "Hacé clic en una figura para seleccionarla. Con <kbd>Mayús</kbd>, <kbd>Ctrl</kbd> o <kbd>Cmd</kbd> sumás más. Arrastrando desde un lugar vacío del pentagrama las encerrás con un rectángulo. Con <kbd>Cmd</kbd> + <kbd>A</kbd> en macOS o <kbd>Ctrl</kbd> + <kbd>A</kbd> en Linux y Windows seleccionás todas las notas y silencios de la partitura. Si hay voces elegidas en la barra lateral y la herramienta Voces está activa, se seleccionan solo esas voces.",
           "<kbd>↑</kbd> y <kbd>↓</kbd> suben o bajan la selección un paso del pentagrama; <kbd>←</kbd> y <kbd>→</kbd> pasan a la figura de al lado. También podés arrastrar las figuras a otro lugar.",
+          "Con notas seleccionadas, <kbd>Option</kbd> + <kbd>↑</kbd> dirige sus plicas hacia arriba y <kbd>Option</kbd> + <kbd>↓</kbd> hacia abajo (<kbd>Alt</kbd> en Linux y Windows). No cambia la altura; en un acorde vale para toda la plica.",
           "Con <kbd>Mayús</kbd> + <kbd>←</kbd>/<kbd>→</kbd> ampliás la selección a las figuras vecinas. Con <kbd>Cmd</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> creás una copia en otra voz, una tercera diatónica arriba o abajo y en el mismo tiempo; las copias quedan seleccionadas.",
           "<kbd>Delete</kbd> o <kbd>Retroceso</kbd> las borra. <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> deshace el último cambio y <kbd>Esc</kbd> suelta la selección."
         ]
@@ -976,6 +977,7 @@
       "La copia queda seleccionada; usá <kbd>↑</kbd> y <kbd>↓</kbd> para ajustar su altura.",
       "Con dos notas seleccionadas, presioná <kbd>(</kbd> o <kbd>)</kbd> para agregar o quitar la ligadura, si se pueden ligar. Es la misma acción que el botón contextual de ligadura. El atajo reconoce el carácter: usá la combinación que escriba el paréntesis en tu teclado, en cualquier sistema operativo.",
       "<kbd>←</kbd> y <kbd>→</kbd> pasan a la figura de al lado; <kbd>Mayús</kbd> + <kbd>←</kbd> o <kbd>Mayús</kbd> + <kbd>→</kbd> amplían la selección. <kbd>↑</kbd> y <kbd>↓</kbd> suben o bajan lo seleccionado un paso.",
+      "Con notas seleccionadas, <kbd>Option</kbd> + <kbd>↑</kbd> dirige sus plicas hacia arriba y <kbd>Option</kbd> + <kbd>↓</kbd> hacia abajo (<kbd>Alt</kbd> en Linux y Windows). No cambia la altura; en un acorde vale para toda la plica.",
       "<kbd>Delete</kbd> o <kbd>Retroceso</kbd> borran las figuras seleccionadas, o el compás o la barra elegidos. <kbd>Esc</kbd> suelta la selección.",
       "<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> deshace el último cambio.",
       "<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>C</kbd> copia las figuras seleccionadas; hacé clic en el compás de destino y pegá con <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>V</kbd>. Con <kbd>Mayús</kbd> apretada al pegar no se copian compás, clave ni armadura.",

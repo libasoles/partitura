@@ -23,6 +23,8 @@ import { ARCHIVE_CHOIRS } from './choir-sounds.js';
      Opcional: sin `v` se infiere por continuidad melodica (ver docs/voice-leading.md).
    - `acc` (# b n), `tie`, `slur`, `beam` ('join' | 'break'): alteracion, ligaduras y barrado manual.
    - `dead`: nota muerta (cabeza en X); solo en notas, no en silencios.
+   - `stem` ('up' | 'down'): direccion de plica elegida por el usuario (Option/Alt + flechas); manda sobre la
+     convencion por voz y sobre `score.stems`. Sin `stem` la decide la voz (o Verovio). Solo en notas.
 
    Gran pentagrama (piano, si el sitio lo activa con `grandStaff`): las figuras del pentagrama de abajo estan en
    `score.lower` (compas plano -> figuras), con su clave en `lowerClef` / `lowerClefs`. Compases, armadura, metrica,
@@ -2010,6 +2012,16 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
     return chosen.length >= 2 ? { staff, spots, entries, chosen } : null;
   }
 
+  // Fija la direccion de plica ('up' | 'down') de las notas elegidas (los silencios no tienen plica).
+  // Devuelve false si no hay notas o si todas ya tenian esa direccion, para no ensuciar el historial.
+  function setStems(score, sel, dir) {
+    if (dir !== 'up' && dir !== 'down') return false;
+    const notes = (sel || []).map((ref) => measures(score, staffOf(ref))[ref.mi]?.[ref.i]).filter((ev) => ev && !ev.rest);
+    if (!notes.length || notes.every((ev) => ev.stem === dir)) return false;
+    notes.forEach((ev) => { ev.stem = dir; });
+    return true;
+  }
+
   // Une las silabas elegidas en la primera ("Can" + "to" = "Can to") y corre las siguientes a la izquierda para ocupar los lugares
   // que quedaron libres. Falla si el texto resultante es demasiado largo.
   function mergeLyrics(score, sel) {
@@ -2797,6 +2809,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
         else if (raw.dot && raw.d !== 'w' && raw.d !== 's' && raw.d !== 'f') ev.dot = raw.dot === 2 && DOUBLE_DOTTABLE.includes(raw.d) ? 2 : true;
         if (!ev.rest && ACCIDENTALS[raw.acc]) ev.acc = raw.acc;
         if (!ev.rest && raw.dead === true) ev.dead = true;
+        if (!ev.rest && (raw.stem === 'up' || raw.stem === 'down')) ev.stem = raw.stem;
         if (!ev.rest && raw.tie === true) ev.tie = true;
         else if (!ev.rest && raw.slur === true) ev.slur = true;
         if (Number.isInteger(raw.v) && raw.v >= 1 && raw.v <= MAX_VOICE) ev.v = raw.v;
@@ -3751,6 +3764,8 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
           voice.groups.forEach((group, gi) => {
             hidden(cursor, group.at);
             const span = tuplets.get(measure[group.indices[0]].tp);
+            // Un acorde tiene una sola plica: vale la direccion elegida en cualquiera de sus notas.
+            const chosenStem = group.indices.map((i) => !measure[i].rest && measure[i].stem).find(Boolean);
             group.indices.forEach((i, ci) => {
               const own = roles.get(staff + ':' + mi + '-' + i) || {};
               const tuplet = ci === 0 && span && (span.first === span.last ? 'both' : gi === span.first ? 'start' : gi === span.last ? 'stop' : undefined);
@@ -3758,7 +3773,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
               const key = mi + ':' + group.at;
               const lyric = ci === 0 && !measure[i].rest && lyricMaps[staff] && lyricMaps[staff].get(key);
               if (lyric) lyricMaps[staff].delete(key);
-              xml += noteXml(measure[i], `${ID_PREFIX[staff]}${mi}-${i}`, beams[index++], ci > 0, voiceBase + vi + 1, alters[i], Object.assign({}, own, { tuplet }), stemOf(vi, all.length, staff ? null : score.stems), mult, staff, lyric);
+              xml += noteXml(measure[i], `${ID_PREFIX[staff]}${mi}-${i}`, beams[index++], ci > 0, voiceBase + vi + 1, alters[i], Object.assign({}, own, { tuplet }), chosenStem || stemOf(vi, all.length, staff ? null : score.stems), mult, staff, lyric);
             });
             cursor = group.at + group.size;
           });
@@ -3844,7 +3859,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
     voicesText, TUPLETS, tupletSize, DIVISIONS, MEASURE, METERS, CLEFS, GRID, PER_ROW, MIN_ROWS, MAX_VOICE, BOTTOM_LINE, LOWEST, HIGHEST, VALUES, ACCIDENTALS,
     captureTabReferences, restoreTabReferences, copySelection, pasteSelection, patternFrom, patternFromMeasure, applyPattern, cleanPattern, patternDegrees, duplicateVertical, duplicateVoice, fillGaps, voiceNumbers, duplicateSelection, pickupLength, length, dropBrokenTuplets, gridOf, hints, onsets, settle, placement, fillWithRests, insertAt, insertMany, placeRest, placeBefore, prependFigure, closeGaps, fitMeasures, insertNote, restPitch, settleVoices, mergeVoices, recalculateVoices, voices, measureLength, clampPitch, emptyRow, emptyScore, clone, measures, rowStarts, rowOf, moveMeasure, addMeasure, insertMeasure, removeMeasure, removeMeasureAt, fits, problems, canDot, dotStart, dotPlan,
     CLEF_KEYS, LANE_KEYS, stavesOf, partsOf, guitarPartsOf, setGuitarParts, voicePerStaff, legendOf, legendsOf, selectedEvents, restructurable, canJoinStaves, joinStaves, splitStaff, registerOf, soundOf, setSound, CHOIR_SOUNDS, intervalModeOf, setIntervalMode, tonicOf, setTonic, setParts, setRegister, REGISTERS, NO_REGISTER, DEFAULT_REGISTERS, MIN_PARTS, MAX_PARTS, ID_PREFIX, get choir() { return choir; }, enableChoir() { choir = true; }, everyMeasure, pruneLower, staffOf, refOf, sameRef, LOWER_CLEF,
-    TUNINGS, INSTRUMENTS, refineTempo, MIN_TEMPO, MAX_TEMPO, instrumentOf, setInstrument, setTool, setTempo, setTranspose, transposeOf, transposedForDisplay, MAX_TRANSPOSE, tuningOf, tuningLabels, meterOf, meterAt, setMeterAt, clefOf, clefAt, setClef, fifthsOf, bottomLine, keyAt, setKey, pruneKeys, keyAlter, capacity, setMeter, setNavigation, removeNavigation, navigationEndings, playOrder, playSlots, setBarline, removeBarline, setBarre, removeBarre, chordAt, setChord, removeChord, moveChord, MAX_CHORD_NAME, lyricAt, setLyric, moveLyric, mergeLyrics, tiedLyricSpots, removeLyric, nextLyricSpot, lyricSpots, distributeLyrics, lyricStaves, parseLyric, MAX_LYRIC, MAX_CHORD_VARIANTS, HAIRPINS, DYNAMICS, setDynamic, hairpinFits, findHairpin, setHairpin, removeHairpin, setHairpinDynamic, MAX_FRET, sanitize, sanitizeTabs, attacks, toMusicXml,
+    TUNINGS, INSTRUMENTS, refineTempo, MIN_TEMPO, MAX_TEMPO, instrumentOf, setInstrument, setTool, setTempo, setTranspose, transposeOf, transposedForDisplay, MAX_TRANSPOSE, tuningOf, tuningLabels, meterOf, meterAt, setMeterAt, clefOf, clefAt, setClef, fifthsOf, bottomLine, keyAt, setKey, pruneKeys, keyAlter, capacity, setMeter, setNavigation, removeNavigation, navigationEndings, playOrder, playSlots, setBarline, removeBarline, setBarre, removeBarre, chordAt, setChord, removeChord, moveChord, MAX_CHORD_NAME, lyricAt, setLyric, moveLyric, setStems, mergeLyrics, tiedLyricSpots, removeLyric, nextLyricSpot, lyricSpots, distributeLyrics, lyricStaves, parseLyric, MAX_LYRIC, MAX_CHORD_VARIANTS, HAIRPINS, DYNAMICS, setDynamic, hairpinFits, findHairpin, setHairpin, removeHairpin, setHairpinDynamic, MAX_FRET, sanitize, sanitizeTabs, attacks, toMusicXml,
     links, selectionActions, applySelection, sequence,
   };
 }

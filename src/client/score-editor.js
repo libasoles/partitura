@@ -1272,6 +1272,11 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     auditionColumn(list);
   }
 
+  function stemSelected(dir) {
+    const list = picks().filter((p) => eventAt(p));
+    if (list.length) change(() => M.setStems(score, list, dir));
+  }
+
   // After moving notes with the arrows: the first column of the selection sounds at its new pitch, as when dragging.
   function auditionColumn(list) {
     const refs = list.filter((ref) => { const ev = eventAt(ref); return ev && !ev.rest; });
@@ -4635,6 +4640,11 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (event.target !== stage) return;
     const cmd = event.metaKey || event.ctrlKey;
     if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); removeSelected(); }
+    // Option/Alt + flecha arriba o abajo: direccion de las plicas de las notas elegidas (no cambia la altura).
+    else if (event.altKey && !cmd && !event.shiftKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault();
+      if (!event.repeat) stemSelected(event.key === 'ArrowUp' ? 'up' : 'down');
+    }
     else if (event.key === 'ArrowUp') { event.preventDefault(); if (!cmd || !event.repeat) shiftSelected(1, cmd); }
     else if (event.key === 'ArrowDown') { event.preventDefault(); if (!cmd || !event.repeat) shiftSelected(-1, cmd); }
     else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
