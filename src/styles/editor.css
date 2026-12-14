@@ -2849,10 +2849,12 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .scores-drawer[hidden] { display: none; }
 .scores-drawer-backdrop { position: absolute; inset: 0; background: rgba(20, 22, 28, 0.35); animation: scores-drawer-fade 0.2s ease-out; }
 .scores-drawer-panel { animation: scores-drawer-slide 0.22s ease-out; }
-.scores-drawer.is-closing .scores-drawer-backdrop { animation: scores-drawer-fade 0.18s ease-in reverse forwards; }
-.scores-drawer.is-closing .scores-drawer-panel { animation: scores-drawer-slide 0.18s ease-in reverse forwards; }
+.scores-drawer.is-closing .scores-drawer-backdrop { animation: scores-drawer-fade-out 0.18s ease-in forwards; }
+.scores-drawer.is-closing .scores-drawer-panel { animation: scores-drawer-slide-out 0.18s ease-in forwards; }
 @keyframes scores-drawer-slide { from { transform: translateX(-100%); } to { transform: none; } }
 @keyframes scores-drawer-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scores-drawer-slide-out { from { transform: none; } to { transform: translateX(-100%); } }
+@keyframes scores-drawer-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .scores-drawer-backdrop, .scores-drawer-panel { animation: none; } }
 .scores-drawer-panel { position: relative; display: flex; flex-direction: column; width: min(24rem, 100vw); height: 100%; background: var(--paper); border-right: 1px solid var(--rule); box-shadow: 0 0 2rem rgba(0, 0, 0, 0.15); }
 .scores-drawer-head { display: flex; align-items: center; gap: 0.4rem; padding: 0.8rem 0.8rem 0.4rem 1rem; }
