@@ -922,6 +922,15 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         const measure = laneOf(here[0].ref)[here[0].ref.mi];
         M.settle(measure);
         const groups = new Set(here.map((e) => laneOf(e.ref)[e.ref.mi][e.ref.i].tp).filter(Boolean));
+        // La nota mas aguda de un acorde que pasa a silencio conserva su voz: el resto del acorde no puede
+        // compartir el tiempo con el silencio en esa voz, asi que vuelve a inferirse (si no, el silencio bajaba de voz).
+        const edited = new Set(here.map((e) => e.ref.i));
+        here.forEach(({ ref, replacement }) => {
+          const ev = measure[ref.i];
+          if (!replacement.rest || ev.rest || !Number.isInteger(ev.v)) return;
+          const mates = measure.filter((o, j) => !edited.has(j) && !o.rest && o.v === ev.v && o.at === ev.at && M.length(o) === M.length(ev));
+          if (mates.length && mates.every((o) => o.n <= ev.n)) mates.forEach((o) => { delete o.v; });
+        });
         here.forEach((e) => place(measure, e));
         M.dropBrokenTuplets(measure, groups);
         M.settle(measure);
