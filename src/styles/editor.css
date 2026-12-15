@@ -3118,3 +3118,96 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   font-size: 0.75rem;
   color: var(--ink-soft);
 }
+
+/* Pro, Edicion de pentagrama: asa, duplicar y borrar, apilados y chicos a la izquierda de cada renglon. */
+.score-staff-edit {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(-50%);
+  opacity: 0.55;
+  transition: opacity 0.12s;
+}
+
+.score-staff-edit:hover,
+.score-staff-edit:focus-within,
+.score-staff-edit.is-dragging {
+  opacity: 1;
+}
+
+.score-staff-edit-tool {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.score-staff-edit-tool[data-action="move"] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.is-moving-row,
+.is-moving-row .score-staff-edit-tool {
+  cursor: grabbing;
+}
+
+.score-staff-edit-tool .lucide {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.score-staff-edit-tool:hover {
+  color: var(--blue-france);
+}
+
+.score-staff-edit-tool[data-action="remove"]:hover {
+  color: #c0392b;
+}
+
+.score-staff-edit-tool[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.score-staff-edit-tool[aria-disabled="true"] .lucide {
+  opacity: 0.35;
+}
+
+.score-staff-edit-tool[aria-disabled="true"]:hover {
+  color: var(--ink);
+}
+
+/* Tooltip a la derecha: a la izquierda esta el borde de la pagina. */
+.score-staff-edit-tool.tooltip::after {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: calc(100% + 0.5rem);
+  transform: translateY(-50%);
+}
+
+.score-staff-edit-tool.tooltip::before {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: calc(100% + 0.2rem);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.score-row-drop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: var(--blue-france);
+  pointer-events: none;
+}
