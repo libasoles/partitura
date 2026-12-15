@@ -178,6 +178,7 @@
     "settingsTempo": "Tempo",
     "tempoNone": "Sin indicación",
     "tempoUnit": "negras por minuto",
+    "tempoButton": "Tempo: negra = {n}. Cambiar el tempo",
     "settingsTranspose": "Transposición",
     "transposeUnit": "semitonos",
     "settingsTools": "Herramientas",

@@ -492,7 +492,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function newTab() {
     docs[active] = score;
     histories[active] = history;
-    docs.push(applyUrlDefaults(Object.assign(M.emptyScore(), { title: defaultTitle }), urlDefaults, M));
+    // Una partitura nueva arranca con la indicacion de tempo visible (120), donde se puede cambiar con un clic.
+    docs.push(applyUrlDefaults(Object.assign(M.emptyScore(), { title: defaultTitle }, settings ? { tempo: 120 } : {}), urlDefaults, M));
     histories.push([]);
     enteringTab = docs.length - 1;
     switchTo(docs.length - 1);
@@ -1474,6 +1475,18 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     mountMeasureNumbers();
     mountBarreInputs();
     mountChords();
+    placeTempo();
+    mountTempoButton();
+    // La figura del tempo usa una fuente que puede llegar despues del primer dibujo y cambia su caja.
+    if (document.fonts && document.fonts.status !== 'loaded') {
+      const drawn = stage.querySelector('svg');
+      document.fonts.ready.then(() => {
+        if (!drawn || !drawn.isConnected) return;
+        placeTempo();
+        stage.querySelector('.score-tempo-trigger')?.remove();
+        mountTempoButton();
+      });
+    }
     mountLyrics();
     mountTabs();
     document.getElementById('scoreTabToggle')?.setAttribute('aria-pressed', String(!!score.showTabs));
@@ -4194,7 +4207,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const raw = hoverPoint;
     const point = raw && aimed(raw);
     const over = point && document.elementFromPoint(point.clientX, point.clientY);
-    const overStage = over && stage.contains(over) && !over.closest('.score-barline-trigger, .score-insert-measure, .score-barre-field, .score-barre-span, .score-chord-trigger, .score-chord-draft, .score-hairpin-ui, .score-selection-menu');
+    const overStage = over && stage.contains(over) && !over.closest('.score-barline-trigger, .score-insert-measure, .score-barre-field, .score-barre-span, .score-chord-trigger, .score-tempo-trigger, .score-chord-draft, .score-hairpin-ui, .score-selection-menu');
     const hit = activeItem && !shiftMeasures && !measureDrag && !drag && overStage && locate(point.clientX, point.clientY);
     if (!hit) { clearHoverGhost(); return; }
     if (!hoverGhost) {
@@ -4343,7 +4356,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       selectNavigation(navigation, event);
       return;
     }
-    if (event.target.closest('.score-meter-trigger, .score-clef-trigger, .score-key-trigger, .score-barline-trigger, .score-insert-measure, .score-barre-field, .score-barre-span, .score-chord-trigger, .score-chord-draft, .score-lyric-trigger, .score-lyric-draft, .score-hairpin-ui, .score-selection-menu, .score-playback, .score-interval-toggle, .score-chord-names-toggle, .score-voice-legend')) return;
+    if (event.target.closest('.score-meter-trigger, .score-clef-trigger, .score-key-trigger, .score-barline-trigger, .score-insert-measure, .score-barre-field, .score-barre-span, .score-chord-trigger, .score-tempo-trigger, .score-chord-draft, .score-lyric-trigger, .score-lyric-draft, .score-hairpin-ui, .score-selection-menu, .score-playback, .score-interval-toggle, .score-chord-names-toggle, .score-voice-legend')) return;
     const link = event.target.closest('g.tie, g.slur');
     if (link && !activeItem && linkRefs.has(link)) {
       event.preventDefault();
@@ -5243,6 +5256,137 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     });
   }
 
+  // ---- indicacion metronomica: se aparta de lo que tiene encima y abre un popup con el tempo ----
+
+  const TEMPO_GAP = 4; // separacion minima (px) entre el tempo y lo que tiene debajo o al lado
+
+  // `refineTempo` la sube a una altura fija; despues los acordes, sus nombres o los intervalos pueden quedar en el mismo
+  // lugar. Primero se corre a la izquierda (sobre la clave y la armadura, sin salir del pentagrama); si no alcanza, se sube
+  // por encima de lo que la pisa. La caja del texto incluye las metricas enormes de la fuente de la figura: el borde de abajo
+  // se toma de los numeros, que es donde termina lo que se ve.
+  function placeTempo() {
+    const tempo = stage.querySelector('g.tempo');
+    if (!tempo) return;
+    const ctm = tempo.getScreenCTM();
+    if (!ctm || !ctm.a || !ctm.d) return;
+    const system = tempo.closest('g.system') || stage;
+    const others = [...system.querySelectorAll('g.dir, g.harm, g.dynam, g.hairpin')].filter((node) => !tempo.contains(node) && !node.contains(tempo))
+      .concat([...stage.querySelectorAll('.score-register-trigger:not(.is-empty)')]);
+    const staffLine = system.querySelector('g.staff > path');
+    const start = staffLine ? staffLine.getBoundingClientRect().left : -Infinity;
+    const boxOf = () => {
+      const all = tempo.getBoundingClientRect();
+      const digits = [...tempo.querySelectorAll('tspan[font-size]:not([font-family])')].map((node) => node.getBoundingClientRect()).filter((r) => r.height);
+      return { left: all.left, right: all.right, top: all.top, bottom: digits.length ? Math.max(...digits.map((r) => r.bottom)) : all.bottom };
+    };
+    const hits = (box) => others.map((node) => node.getBoundingClientRect())
+      .filter((r) => r.height && r.right > box.left - TEMPO_GAP && r.left < box.right + TEMPO_GAP && r.top < box.bottom + TEMPO_GAP && r.bottom > box.top - TEMPO_GAP);
+    const move = (dx, dy) => tempo.setAttribute('transform', 'translate(' + dx / ctm.a + ' ' + dy / ctm.d + ') ' + (tempo.getAttribute('transform') || ''));
+    let box = boxOf();
+    let hit = hits(box);
+    if (!hit.length) return;
+    const shift = Math.min(...hit.map((r) => r.left)) - TEMPO_GAP - box.right;
+    if (box.left + shift >= start) {
+      move(shift, 0);
+      box = boxOf();
+      hit = hits(box);
+    }
+    for (let pass = 0; hit.length && pass < 6; pass += 1) {
+      move(0, Math.min(...hit.map((r) => r.top)) - TEMPO_GAP - box.bottom);
+      box = boxOf();
+      hit = hits(box);
+    }
+  }
+
+  const tempoPopup = document.createElement('div');
+  tempoPopup.id = 'scoreTempoPopup';
+  tempoPopup.className = 'score-meter-popup score-tempo-popup';
+  tempoPopup.setAttribute('popover', 'auto');
+  tempoPopup.setAttribute('role', 'dialog');
+  tempoPopup.setAttribute('aria-label', t.settingsTempo);
+  const tempoPopupSlider = document.createElement('input');
+  tempoPopupSlider.type = 'range';
+  tempoPopupSlider.className = 'score-settings-slider';
+  tempoPopupSlider.min = String(M.MIN_TEMPO);
+  tempoPopupSlider.max = String(M.MAX_TEMPO);
+  tempoPopupSlider.step = '1';
+  tempoPopupSlider.setAttribute('aria-label', t.settingsTempo + ' (' + t.tempoUnit + ')');
+  const tempoPopupValue = document.createElement('output');
+  tempoPopupValue.className = 'score-tempo-popup-value';
+  const tempoPopupLine = document.createElement('div');
+  tempoPopupLine.className = 'score-settings-slider-line';
+  tempoPopupLine.append(tempoPopupSlider, tempoPopupValue);
+  tempoPopup.append(tempoPopupLine);
+  document.querySelector('.score-page').appendChild(tempoPopup);
+  const showPopupTempo = () => { tempoPopupValue.textContent = '♩ = ' + tempoPopupSlider.value; };
+  // Igual que en Ajustes: durante la reproduccion se aplica mientras se arrastra; el deshacer queda en una sola entrada al soltar.
+  let popupTempoBefore = null;
+  tempoPopupSlider.addEventListener('input', () => {
+    showPopupTempo();
+    if (playbackState === 'idle') return;
+    if (!popupTempoBefore) { popupTempoBefore = M.clone(score); M.pruneLower(popupTempoBefore); }
+    if (M.setTempo(score, Number(tempoPopupSlider.value))) render();
+  });
+  tempoPopupSlider.addEventListener('change', () => {
+    const before = popupTempoBefore;
+    popupTempoBefore = null;
+    if (before) {
+      if (before.tempo !== score.tempo) recordChange(before);
+    } else change(() => M.setTempo(score, Number(tempoPopupSlider.value)));
+  });
+
+  // El popup sigue a la indicacion (el boton se vuelve a crear en cada render).
+  function placeTempoPopup() {
+    const anchor = stage.querySelector('.score-tempo-trigger');
+    if (!anchor || !tempoPopup.matches(':popover-open')) return;
+    const box = anchor.getBoundingClientRect();
+    const own = tempoPopup.getBoundingClientRect();
+    tempoPopup.style.left = Math.max(8, Math.min(box.left + box.width / 2 - own.width / 2, window.innerWidth - own.width - 8)) + 'px';
+    tempoPopup.style.top = Math.max(8, Math.min(box.bottom + 6, window.innerHeight - own.height - 8)) + 'px';
+  }
+  window.addEventListener('scroll', placeTempoPopup, { passive: true, capture: true });
+  window.addEventListener('resize', placeTempoPopup);
+  tempoPopup.addEventListener('toggle', (event) => {
+    stage.querySelector('.score-tempo-trigger')?.setAttribute('aria-expanded', String(event.newState === 'open'));
+  });
+
+  function mountTempoButton() {
+    const tempo = stage.querySelector('g.tempo');
+    if (!settings || !tempo) {
+      if (tempoPopup.matches(':popover-open')) tempoPopup.hidePopover();
+      return;
+    }
+    const box = tempo.getBoundingClientRect();
+    const origin = stage.getBoundingClientRect();
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'score-tempo-trigger';
+    button.style.left = (box.left - origin.left - stage.clientLeft - 4) + 'px';
+    button.style.top = (box.top - origin.top - stage.clientTop - 2) + 'px';
+    button.style.width = box.width + 8 + 'px';
+    button.style.height = box.height + 4 + 'px';
+    button.setAttribute('aria-label', t.tempoButton.replace('{n}', score.tempo || 120));
+    button.setAttribute('aria-controls', tempoPopup.id);
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-expanded', String(tempoPopup.matches(':popover-open')));
+    let wasOpen = false;
+    // Un clic con el popup abierto lo cierra: el pointerdown ya lo descarto antes de que llegue el clic.
+    button.addEventListener('pointerdown', () => { wasOpen = tempoPopup.matches(':popover-open'); });
+    button.addEventListener('click', () => {
+      if (wasOpen || tempoPopup.matches(':popover-open')) { wasOpen = false; tempoPopup.hidePopover(); return; }
+      tempoPopupSlider.value = String(score.tempo || 120);
+      showPopupTempo();
+      tempoPopup.showPopover();
+      placeTempoPopup();
+    });
+    hoverGlyph(button, tempo);
+    stage.appendChild(button);
+    if (tempoPopup.matches(':popover-open')) {
+      if (!popupTempoBefore && document.activeElement !== tempoPopupSlider) tempoPopupSlider.value = String(score.tempo || 120), showPopupTempo();
+      placeTempoPopup();
+    }
+  }
+
   // ---- registros del coro (Voces) ----
 
   const registerPopup = document.createElement('div');
@@ -5816,7 +5960,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // Record the gesture even when it clears a selection or revisits the same measure.
   stage.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || event.target.closest('.score-playback, .score-interval-toggle, .score-chord-names-toggle, .score-voice-legend, .score-selection-menu, .score-insert-measure')) return;
+    if (event.button !== 0 || event.target.closest('.score-playback, .score-interval-toggle, .score-chord-names-toggle, .score-voice-legend, .score-selection-menu, .score-insert-measure, .score-tempo-trigger')) return;
     const mi = playbackMeasureAt(event);
     if (!Number.isInteger(mi) || mi < 0 || mi >= M.measures(score).length) return;
     clearPlaybackHint();

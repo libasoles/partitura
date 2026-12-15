@@ -182,6 +182,7 @@
     "settingsTempo": "Andamento",
     "tempoNone": "Sem indicação",
     "tempoUnit": "semínimas por minuto",
+    "tempoButton": "Andamento: semínima = {n}. Mudar o andamento",
     "settingsTranspose": "Transposição",
     "transposeUnit": "semitons",
     "settingsTools": "Ferramentas",
