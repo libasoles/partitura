@@ -1480,6 +1480,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     mountBarlineButtons();
     markMeasureBars();
     mountRowTools();
+    mountStaffEdit();
     mountMeasureNumbers();
     mountBarreInputs();
     mountChords();
@@ -2158,6 +2159,90 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const bottom = mounted[mounted.length - 1].tabs.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
       stage.style.minHeight = Math.ceil(bottom + 24) + 'px';
     });
+  }
+
+  // Pro, "Edicion de pentagrama": a la izquierda de cada renglon, apilados, un asa para reordenarlo arrastrando,
+  // duplicarlo (la copia queda justo debajo) y borrarlo (con confirmacion).
+  function mountStaffEdit() {
+    if (!isPro() || !toolOn('staffEdit', false) || score.demo) return;
+    const starts = M.rowStarts(score);
+    const only = score.rows.length <= 1;
+    starts.forEach((first, row) => {
+      const head = layout[first];
+      if (!head || !head.lines.length) return;
+      const tools = document.createElement('div');
+      tools.className = 'score-staff-edit';
+      tools.dataset.row = row;
+      tools.style.left = Math.max(0, head.left - 30) + 'px';
+      tools.style.top = ((head.top + head.bottom) / 2) + 'px';
+      const make = (action, icon, label) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'score-staff-edit-tool tooltip';
+        button.dataset.action = action;
+        button.dataset.tooltip = label;
+        button.setAttribute('aria-label', label);
+        button.innerHTML = lucide(icon);
+        ['pointerdown', 'mousedown', 'click'].forEach((type) => button.addEventListener(type, (event) => event.stopPropagation()));
+        tools.appendChild(button);
+        return button;
+      };
+      const grip = make('move', 'grip-vertical', t.staffEditMove);
+      grip.addEventListener('pointerdown', (event) => beginRowDrag(event, row, grip));
+      make('duplicate', 'copy', t.staffEditDuplicate).addEventListener('click', () => {
+        change(() => { selected = null; return M.duplicateRow(score, row); });
+      });
+      const remove = make('remove', 'trash', only ? t.staffEditRemoveLast : t.staffEditRemove);
+      if (only) remove.setAttribute('aria-disabled', 'true');
+      remove.addEventListener('click', async () => {
+        if (only) return;
+        const confirmed = await window.ScoreConfirm.ask({
+          title: t.staffEditRemoveTitle, description: t.staffEditRemoveDescription, confirm: t.staffEditRemoveConfirm, cancel: t.clearCancel,
+        });
+        if (confirmed) change(() => { selected = null; return M.removeRow(score, row); });
+      });
+      stage.appendChild(tools);
+    });
+  }
+
+  // Arrastrar el asa: una linea marca entre que renglones caera; al soltar se reordena (Esc cancela).
+  function beginRowDrag(event, from, grip) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const starts = M.rowStarts(score);
+    const bounds = starts.map((first) => layout[first]);
+    const box = stage.getBoundingClientRect();
+    const line = document.createElement('div');
+    line.className = 'score-row-drop';
+    line.hidden = true;
+    stage.appendChild(line);
+    stage.classList.add('is-moving-row');
+    stage.querySelector('.score-staff-edit[data-row="' + from + '"]')?.classList.add('is-dragging');
+    let slot = from;
+    const move = (e) => {
+      const y = e.clientY - box.top;
+      slot = bounds.findIndex((b) => y < (b.top + b.bottom) / 2);
+      if (slot < 0) slot = bounds.length;
+      line.hidden = slot === from || slot === from + 1;
+      line.style.top = (slot < bounds.length ? bounds[slot].top - 12 : bounds[bounds.length - 1].bottom + 12) + 'px';
+    };
+    const finish = (apply) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('keydown', key, true);
+      line.remove();
+      stage.classList.remove('is-moving-row');
+      stage.querySelector('.score-staff-edit.is-dragging')?.classList.remove('is-dragging');
+      const to = slot - (from < slot ? 1 : 0);
+      if (apply && to !== from) change(() => { selected = null; return M.moveRow(score, from, to); });
+    };
+    const up = () => finish(true);
+    const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); } };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('keydown', key, true);
+    grip.setPointerCapture?.(event.pointerId);
+    move(event);
   }
 
   // Numero del primer compas de cada renglon, chico, sobre el pentagrama de arriba junto a la barra inicial.
@@ -6834,6 +6919,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       ['voices', t.toolsVoices, () => false, false],
       ['playback', t.toolsPlayback, () => false, false],
       ['intervals', t.toolsIntervals, () => false, false],
+      ...(isPro() ? [['staffEdit', t.toolsStaffEdit, () => false, false]] : []),
       ...(lyrics ? [['lyrics', t.toolsLyrics, (item) => item.kind === 'lyric']] : []),
     ];
     const toolsHeading = document.createElement('p');
@@ -6872,6 +6958,17 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
           swatch.dataset.voice = button.dataset.voice;
           swatch.textContent = button.textContent;
           icons.appendChild(swatch);
+        });
+      }
+      if (name === 'staffEdit') {
+        [['grip-vertical', t.staffEditMove], ['copy', t.staffEditDuplicate], ['trash', t.staffEditRemove]].forEach(([icon, label]) => {
+          const el = document.createElement('span');
+          el.className = 'score-settings-icon';
+          el.setAttribute('role', 'img');
+          el.setAttribute('aria-label', label);
+          el.title = label;
+          el.innerHTML = lucide(icon);
+          icons.appendChild(el);
         });
       }
       if (name === 'voices' && isPro()) {
@@ -7104,7 +7201,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       check.addEventListener('change', () => {
         M.setTool(score, name, check.checked);
         save();
-        if (name === 'voices' || name === 'intervals' || name === 'lyrics') render(); else { applyTools(); applyVoices(); }
+        if (name === 'voices' || name === 'intervals' || name === 'lyrics' || name === 'staffEdit') render(); else { applyTools(); applyVoices(); }
       });
       toolsGrid.appendChild(wrap);
       return [name, check, fallback];

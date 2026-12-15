@@ -1366,15 +1366,8 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
     return true;
   }
 
-  // Inserta un compas vacio en la posicion plana `at` (0..total): el que estaba ahi y todos los siguientes se corren.
-  // Queda en el renglon de `at` (o en el ultimo si `at` es el final). Si el renglon pasa de PER_ROW, su ultimo compas
-  // baja al renglon siguiente, y asi hasta que todo entra; un renglon que ya pasaba de PER_ROW no se vuelve a partir.
-  function insertMeasure(score, at) {
-    const total = measures(score).length;
-    if (!Number.isInteger(at) || at < 0 || at > total) return false;
-    const target = at === total ? score.rows.length - 1 : rowOf(score, at).row;
-    const limits = score.rows.map((row) => Math.max(PER_ROW, row.length));
-    // Una cejilla que cruza el punto de insercion termina antes del compas nuevo.
+  // Una cejilla o un regulador que cruza el punto de insercion `at` termina antes del compas nuevo.
+  function cutSpansAt(score, at) {
     Object.entries(score.barres || {}).forEach(([key, barre]) => {
       const m = +key;
       if (m < at && barreLast(barre, m) >= at) {
@@ -1390,6 +1383,17 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
         if (!h.span) delete h.span;
       }
     });
+  }
+
+  // Inserta un compas vacio en la posicion plana `at` (0..total): el que estaba ahi y todos los siguientes se corren.
+  // Queda en el renglon de `at` (o en el ultimo si `at` es el final). Si el renglon pasa de PER_ROW, su ultimo compas
+  // baja al renglon siguiente, y asi hasta que todo entra; un renglon que ya pasaba de PER_ROW no se vuelve a partir.
+  function insertMeasure(score, at) {
+    const total = measures(score).length;
+    if (!Number.isInteger(at) || at < 0 || at > total) return false;
+    const target = at === total ? score.rows.length - 1 : rowOf(score, at).row;
+    const limits = score.rows.map((row) => Math.max(PER_ROW, row.length));
+    cutSpansAt(score, at);
     BY_MEASURE.forEach((name) => {
       if (score[name]) score[name] = shiftKeys(score[name], at, 1);
     });
@@ -1451,27 +1455,10 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
     return true;
   }
 
-  // `before` is an insertion boundary in the original order. Interior drops keep
-  // row sizes; an append that fits transfers one slot from the source row.
-  function moveMeasure(score, from, before, appendRow) {
+  // Aplica una permutacion de compases: `order[nuevo] = viejo` y `counts` es el tamano de cada renglon resultante.
+  function reorderMeasures(score, order, counts) {
     const all = measures(score);
-    if (!Number.isInteger(from) || from < 0 || from >= all.length ||
-        !Number.isInteger(before) || before < 0 || before > all.length) return false;
-    const source = rowOf(score, from).row;
-    const append = Number.isInteger(appendRow) && appendRow >= 0 && appendRow < score.rows.length;
-    const counts = score.rows.map((row) => row.length);
-    if (append && before !== rowStarts(score)[appendRow] + counts[appendRow]) return false;
-    const target = before - (from < before ? 1 : 0);
-    if (target === from && (!append || source === appendRow)) return false;
-    if (append && source !== appendRow) {
-      // A row always has at least one measure, including otherwise empty rows.
-      if (counts[source] === 1) return false;
-      counts[source] -= 1;
-      counts[appendRow] += 1;
-    }
     const signatures = all.map((_, mi) => ({ meter: meterAt(score, mi), fifths: keyAt(score, mi), clef: clefAt(score, mi), lowerClef: clefAt(score, mi, 1), clef2: clefAt(score, mi, 2), clef3: clefAt(score, mi, 3) }));
-    const order = all.map((_, mi) => mi);
-    order.splice(target, 0, order.splice(from, 1)[0]);
     const positions = new Map(order.map((old, mi) => [old, mi]));
     // Una ligadura entre compases del segundo pentagrama tampoco sobrevive si dejan de ser vecinos.
     LANE_KEYS.forEach((name) => Object.entries(score[name] || {}).forEach(([mi, measure]) => {
@@ -1509,6 +1496,104 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
       if (Object.keys(changes).length) score[map] = changes;
       else delete score[map];
     });
+  }
+
+  // Mueve el renglon `from` para que quede en la posicion `to` (indice de renglon final). Los compases conservan su contenido y su armadura, metrica y claves.
+  function moveRow(score, from, to) {
+    const n = score.rows.length;
+    if (![from, to].every((v) => Number.isInteger(v) && v >= 0 && v < n) || from === to) return false;
+    const starts = rowStarts(score);
+    const blocks = score.rows.map((row, r) => ({ counts: row.length, ids: row.map((_, k) => starts[r] + k) }));
+    blocks.splice(to, 0, blocks.splice(from, 1)[0]);
+    reorderMeasures(score, blocks.flatMap((b) => b.ids), blocks.map((b) => b.counts));
+    return true;
+  }
+
+  // Quita el renglon `row` entero con sus compases. La partitura conserva siempre al menos un renglon.
+  function removeRow(score, row) {
+    if (!Number.isInteger(row) || row < 0 || row >= score.rows.length || score.rows.length <= 1) return false;
+    const first = rowStarts(score)[row];
+    for (let k = score.rows[row].length - 1; k >= 0; k -= 1) if (!removeMeasureAt(score, first + k)) return false;
+    return true;
+  }
+
+  // Copia el renglon `row` justo debajo (mismo contenido, armadura, metrica y claves). Las ligaduras que salian de su ultimo
+  // compas, la repeticion de navegacion (segno, coda, D.C.) y la barra final no se duplican.
+  function duplicateRow(score, row) {
+    if (!Number.isInteger(row) || row < 0 || row >= score.rows.length || !score.rows[row].length) return false;
+    const n = score.rows[row].length;
+    const first = rowStarts(score)[row];
+    const at = first + n;
+    const total = measures(score).length;
+    const clone = (value) => JSON.parse(JSON.stringify(value));
+    const signatures = [['meters', meterAt], ['keys', keyAt], ...CLEF_KEYS.map(([, map], staff) => [map, (sc, mi) => clefAt(sc, mi, staff)])];
+    const before = signatures.map(([, get]) => Array.from({ length: n + 1 }, (_, k) => (first + k < total ? get(score, first + k) : undefined)));
+    cutSpansAt(score, at);
+    const maps = BY_MEASURE.filter((name) => name !== 'navigation' && !signatures.some(([map]) => map === name));
+    BY_MEASURE.forEach((name) => { if (score[name]) score[name] = shiftKeys(score[name], at, n); });
+    if (score.tabs) score.tabs = Object.fromEntries(Object.entries(score.tabs).map(([key, value]) => {
+      const [mi, time] = key.split(':');
+      return [(+mi >= at ? +mi + n : +mi) + ':' + time, value];
+    }));
+    maps.forEach((name) => {
+      if (!score[name]) return;
+      for (let k = 0; k < n; k += 1) if (score[name][first + k] !== undefined) score[name][at + k] = clone(score[name][first + k]);
+    });
+    if (score.tabs) Object.entries(score.tabs).forEach(([key, value]) => {
+      const [mi, time] = key.split(':');
+      if (+mi >= first && +mi < at) score.tabs[(+mi + n) + ':' + time] = clone(value);
+    });
+    score.rows.splice(row + 1, 0, score.rows[row].map(clone));
+    // Un hueco de la copia no puede seguir cruzando al renglon de abajo.
+    for (let k = 0; k < n; k += 1) {
+      const mi = at + k;
+      const barre = score.barres && score.barres[mi];
+      if (barre && barreLast(barre, mi) > at + n - 1) { delete barre.span; delete barre.to; }
+      ((score.hairpins && score.hairpins[mi]) || []).forEach((h) => { if (hairpinLast(h, mi) > at + n - 1) { delete h.span; delete h.to; } });
+    }
+    [at - 1, at + n - 1].forEach((mi) => [measures(score)[mi], ...LANE_KEYS.map((key) => score[key] && score[key][mi])].forEach((measure) => {
+      if (measure) edge(measure, 'last').forEach((i) => { delete measure[i].tie; delete measure[i].slur; });
+    }));
+    if (at === total && score.barlines && score.barlines[at - 1] && score.barlines[at - 1].end) {
+      delete score.barlines[at - 1].end;
+      if (!Object.keys(score.barlines[at - 1]).length) delete score.barlines[at - 1];
+    }
+    // Armadura, metrica y claves: la copia repite las del renglon y el compas que sigue recupera las suyas.
+    signatures.forEach(([map, get], index) => {
+      score[map] = score[map] || {};
+      const put = (mi, value) => {
+        if (value === undefined) return;
+        if (value !== get(score, mi - 1)) score[map][mi] = value; else delete score[map][mi];
+      };
+      for (let k = 0; k < n; k += 1) put(at + k, before[index][k]);
+      put(at + n, before[index][n]);
+      if (!Object.keys(score[map]).length) delete score[map];
+    });
+    pruneKeys(score);
+    return true;
+  }
+
+  // `before` is an insertion boundary in the original order. Interior drops keep
+  // row sizes; an append that fits transfers one slot from the source row.
+  function moveMeasure(score, from, before, appendRow) {
+    const all = measures(score);
+    if (!Number.isInteger(from) || from < 0 || from >= all.length ||
+        !Number.isInteger(before) || before < 0 || before > all.length) return false;
+    const source = rowOf(score, from).row;
+    const append = Number.isInteger(appendRow) && appendRow >= 0 && appendRow < score.rows.length;
+    const counts = score.rows.map((row) => row.length);
+    if (append && before !== rowStarts(score)[appendRow] + counts[appendRow]) return false;
+    const target = before - (from < before ? 1 : 0);
+    if (target === from && (!append || source === appendRow)) return false;
+    if (append && source !== appendRow) {
+      // A row always has at least one measure, including otherwise empty rows.
+      if (counts[source] === 1) return false;
+      counts[source] -= 1;
+      counts[appendRow] += 1;
+    }
+    const order = all.map((_, mi) => mi);
+    order.splice(target, 0, order.splice(from, 1)[0]);
+    reorderMeasures(score, order, counts);
     return true;
   }
 
@@ -2291,7 +2376,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
 
   // Negras por minuto; sin valor no se escribe indicacion y suena a 120.
   // Que grupos de herramientas muestra cada partitura: solo se guardan los que el usuario fijo.
-  const TOOL_GROUPS = ['repeats', 'dynamics', 'voices', 'playback', 'intervals', 'lyrics'];
+  const TOOL_GROUPS = ['repeats', 'dynamics', 'voices', 'playback', 'intervals', 'lyrics', 'staffEdit'];
   function toolsOf(data) {
     const tools = {};
     if (data && data.tools && typeof data.tools === 'object') TOOL_GROUPS.forEach((name) => { if (typeof data.tools[name] === 'boolean') tools[name] = data.tools[name]; });
@@ -3857,7 +3942,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
 
   return {
     voicesText, TUPLETS, tupletSize, DIVISIONS, MEASURE, METERS, CLEFS, GRID, PER_ROW, MIN_ROWS, MAX_VOICE, BOTTOM_LINE, LOWEST, HIGHEST, VALUES, ACCIDENTALS,
-    captureTabReferences, restoreTabReferences, copySelection, pasteSelection, patternFrom, patternFromMeasure, applyPattern, cleanPattern, patternDegrees, duplicateVertical, duplicateVoice, fillGaps, voiceNumbers, duplicateSelection, pickupLength, length, dropBrokenTuplets, gridOf, hints, onsets, settle, placement, fillWithRests, insertAt, insertMany, placeRest, placeBefore, prependFigure, closeGaps, fitMeasures, insertNote, restPitch, settleVoices, mergeVoices, recalculateVoices, voices, measureLength, clampPitch, emptyRow, emptyScore, clone, measures, rowStarts, rowOf, moveMeasure, addMeasure, insertMeasure, removeMeasure, removeMeasureAt, fits, problems, canDot, dotStart, dotPlan,
+    captureTabReferences, restoreTabReferences, copySelection, pasteSelection, patternFrom, patternFromMeasure, applyPattern, cleanPattern, patternDegrees, duplicateVertical, duplicateVoice, fillGaps, voiceNumbers, duplicateSelection, pickupLength, length, dropBrokenTuplets, gridOf, hints, onsets, settle, placement, fillWithRests, insertAt, insertMany, placeRest, placeBefore, prependFigure, closeGaps, fitMeasures, insertNote, restPitch, settleVoices, mergeVoices, recalculateVoices, voices, measureLength, clampPitch, emptyRow, emptyScore, clone, measures, rowStarts, rowOf, moveRow, duplicateRow, removeRow, moveMeasure, addMeasure, insertMeasure, removeMeasure, removeMeasureAt, fits, problems, canDot, dotStart, dotPlan,
     CLEF_KEYS, LANE_KEYS, stavesOf, partsOf, guitarPartsOf, setGuitarParts, voicePerStaff, legendOf, legendsOf, selectedEvents, restructurable, canJoinStaves, joinStaves, splitStaff, registerOf, soundOf, setSound, CHOIR_SOUNDS, intervalModeOf, setIntervalMode, tonicOf, setTonic, setParts, setRegister, REGISTERS, NO_REGISTER, DEFAULT_REGISTERS, MIN_PARTS, MAX_PARTS, ID_PREFIX, get choir() { return choir; }, enableChoir() { choir = true; }, everyMeasure, pruneLower, staffOf, refOf, sameRef, LOWER_CLEF,
     TUNINGS, INSTRUMENTS, refineTempo, MIN_TEMPO, MAX_TEMPO, instrumentOf, setInstrument, setTool, setTempo, setTranspose, transposeOf, transposedForDisplay, MAX_TRANSPOSE, tuningOf, tuningLabels, meterOf, meterAt, setMeterAt, clefOf, clefAt, setClef, fifthsOf, bottomLine, keyAt, setKey, pruneKeys, keyAlter, capacity, setMeter, setNavigation, removeNavigation, navigationEndings, playOrder, playSlots, setBarline, removeBarline, setBarre, removeBarre, chordAt, setChord, removeChord, moveChord, MAX_CHORD_NAME, lyricAt, setLyric, moveLyric, setStems, mergeLyrics, tiedLyricSpots, removeLyric, nextLyricSpot, lyricSpots, distributeLyrics, lyricStaves, parseLyric, MAX_LYRIC, MAX_CHORD_VARIANTS, HAIRPINS, DYNAMICS, setDynamic, hairpinFits, findHairpin, setHairpin, removeHairpin, setHairpinDynamic, MAX_FRET, sanitize, sanitizeTabs, attacks, toMusicXml,
     links, selectionActions, applySelection, sequence,
