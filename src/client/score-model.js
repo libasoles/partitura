@@ -2650,13 +2650,19 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
     return true;
   }
 
-  // Compases cuyo contenido, contado en orden, supera su duracion: [{ mi, staff, extra }] con `extra` en divisiones.
-  // Todavia no se muestra: queda para un listado de problemas («en el compas 1 sobre una corchea»).
+  // Compases con mas musica que duracion: [{ mi, staff, extra }] con `extra` en divisiones. Cuenta lo que realmente suena en
+  // cada voz (la suma de sus figuras, un acorde una sola vez) y no el fin de la ultima figura: un hueco de tiempo silencioso
+  // no es un exceso, ya que quitandolo la voz entra. Asi un compas cuyas voces quedaron desfasadas por huecos que ninguna
+  // otra voz deja cerrar (`closeGaps`) no se marca si cada voz suma a lo sumo su duracion. Se recalcula en cada render.
+  function contentLength(measure) {
+    return Math.max(0, ...arrange(measure).lanes.map((voice) => voice.groups.reduce((sum, g) => sum + g.size, 0)));
+  }
+
   function problems(score) {
     const found = [];
     for (let staff = 0; staff < stavesOf(score); staff += 1) {
       measures(score, staff).forEach((measure, mi) => {
-        const extra = measureLength(measure) - capacity(score, mi);
+        const extra = tidy(contentLength(measure) - capacity(score, mi));
         if (extra > 0) found.push({ mi, staff, extra });
       });
     }
