@@ -182,6 +182,7 @@
     "settingsTempo": "Tempo",
     "tempoNone": "None",
     "tempoUnit": "quarter notes per minute",
+    "tempoButton": "Tempo: quarter = {n}. Change the tempo",
     "settingsTranspose": "Transpose",
     "transposeUnit": "semitones",
     "settingsTools": "Tools",

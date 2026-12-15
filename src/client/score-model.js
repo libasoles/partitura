@@ -3670,7 +3670,8 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
           `<time><beats>${beats}</beats><beat-type>${unit}</beat-type></time>` +
           (staves > 1 ? `<staves>${staves}</staves>` : '') + Array.from({ length: staves }, (_, staff) => clefXml(clefOf(score, staff), staff)).join('') + '</attributes>';
       }
-      if (mi === 0 && tempoValid(score.tempo)) xml += `<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${score.tempo}</per-minute></metronome></direction-type><sound tempo="${score.tempo}"/></direction>`;
+      // Con varios pentagramas y el compas vacio, Verovio no dibuja la indicacion si no dice a que pentagrama pertenece.
+      if (mi === 0 && tempoValid(score.tempo)) xml += `<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${score.tempo}</per-minute></metronome></direction-type>${staves > 1 ? '<staff>1</staff>' : ''}<sound tempo="${score.tempo}"/></direction>`;
       const clefChanges = Array.from({ length: staves }, (_, staff) => staff).filter((staff) => mi > 0 && clefAt(score, mi, staff) !== clefAt(score, mi - 1, staff));
       if (mi > 0 && (meterAt(score, mi) !== meterAt(score, mi - 1) || keyAt(score, mi) !== keyAt(score, mi - 1) || clefChanges.length)) {
         xml += '<attributes>' + (keyAt(score, mi) !== keyAt(score, mi - 1) ? `<key><fifths>${keyAt(score, mi)}</fifths></key>` : '') +
