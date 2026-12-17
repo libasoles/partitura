@@ -5949,7 +5949,14 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     auditionPitches(midis);
   }
 
-  // Space with figures selected sounds them (together or in sequence, as written) instead of toggling playback.
+  // The selected notes play asks for, as "staff:mi:i"; null plays the whole score.
+  function playbackSelection() {
+    if (lyricOnly || selectedChords.length) return null;
+    const refs = picks().filter((ref) => { const event = eventAt(ref); return event && !event.rest; });
+    return refs.length ? refs.map((ref) => M.staffOf(ref) + ':' + ref.mi + ':' + ref.i).sort() : null;
+  }
+
+  // Space with figures selected and Reproducción off sounds them (together or in sequence, as written).
   function playSelectedNotes() {
     const refs = picks().filter((ref) => { const event = eventAt(ref); return event && !event.rest; });
     if (!refs.length || lyricOnly || selectedChords.length) return false;
@@ -6062,7 +6069,9 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     rememberPlaybackMeasure(mi, at);
     // A new gesture during pause chooses a fresh start, including in the same measure.
     playbackSelectionPosition = null;
-    if (playbackState === 'playing') {
+    // Playing only the selection, a new gesture ends it: the next play follows what is selected then.
+    if (playbackTrack?.only && playbackState === 'playing') resetPlayback();
+    else if (playbackState === 'playing') {
       const from = playbackOffset(mi, at);
       player.play(playbackTrack, from);
       playbackSelectionPosition = from;
@@ -6159,19 +6168,19 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     return JSON.stringify(clean);
   }
   // Settings can change while samples load; prepare the latest sound and tempo.
-  async function preparePlaybackTrack(request) {
+  async function preparePlaybackTrack(request, only) {
     let sound, tempo, track;
     do {
       sound = M.soundOf(score);
       tempo = score.tempo || 120;
-      track = await player.prepare(M.clone(score), M, toolOn('voices', false) ? shownVoices : null, VOICE_COUNT);
+      track = await player.prepare(M.clone(score), M, toolOn('voices', false) ? shownVoices : null, VOICE_COUNT, only && new Set(only));
     } while (request === playbackRequest && (sound !== M.soundOf(score) || tempo !== (score.tempo || 120)));
-    return { ...track, sound, tempo, transpose: M.transposeOf(score) };
+    return { ...track, only, sound, tempo, transpose: M.transposeOf(score) };
   }
   async function refreshPlaybackTrack() {
     const request = ++playbackRequest;
     try {
-      const track = await preparePlaybackTrack(request);
+      const track = await preparePlaybackTrack(request, playbackTrack.only);
       if (request !== playbackRequest) return;
       // Keep playing while samples load, then preserve the musical position at the new tempo.
       const ratio = playbackTrack.tempo / track.tempo;
@@ -6194,8 +6203,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       syncPlayback();
       return;
     }
-    const from = activePlaybackPosition();
-    const restart = playbackState !== 'paused' || from !== playbackSelectionPosition;
+    const only = playbackSelection();
+    const sameNotes = String(only) === String(playbackTrack?.only ?? null);
+    // Resume a pause unless the selection changed or, playing the whole score, the start point did.
+    const restart = playbackState !== 'paused' || !sameNotes || (only ? playbackSelectionPosition === null : activePlaybackPosition() !== playbackSelectionPosition);
     const request = ++playbackRequest;
     playbackDocument = score;
     playbackSnapshot = playbackSnapshotOf(score);
@@ -6207,11 +6218,11 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const [{ createPlayer }] = await Promise.all([import('./score-playback.js'), audioContext.resume()]);
       if (request !== playbackRequest) return;
       player ||= createPlayer(audioContext, vendorUrl, resetPlayback);
-      const track = playbackTrack?.sound === M.soundOf(score) && playbackTrack.tempo === (score.tempo || 120) && playbackTrack.transpose === M.transposeOf(score) ? playbackTrack : await preparePlaybackTrack(request);
+      const track = sameNotes && playbackTrack?.sound === M.soundOf(score) && playbackTrack.tempo === (score.tempo || 120) && playbackTrack.transpose === M.transposeOf(score) ? playbackTrack : await preparePlaybackTrack(request, only);
       if (request !== playbackRequest) return;
       playbackTrack = track;
       playbackState = 'playing';
-      const start = activePlaybackPosition();
+      const start = only ? track.start : activePlaybackPosition();
       if (restart) playbackSelectionPosition = start;
       player.play(track, restart ? start : undefined);
       if (playbackState === 'playing') { measurePlayback(); animatePlayback(); }
@@ -6226,7 +6237,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (event.code !== 'Space' || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.defaultPrevented) return;
     if (event.target.closest('input, textarea, select, [contenteditable], ascii-tabs, [popover]:popover-open, [role="dialog"], button, a')) return;
     if (activeItem) return;
-    if (playbackState !== 'playing' && playbackState !== 'loading' && picks().length && !event.repeat) {
+    if (playButton.hidden && picks().length && !event.repeat) {
       event.preventDefault();
       if (playSelectedNotes()) return;
     }
@@ -6251,7 +6262,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     rememberPlaybackMeasure(0, 0);
     clearPlaybackHint();
     playbackSelectionPosition = null;
-    if (playbackState === 'playing') {
+    if (playbackState === 'playing' && !playbackTrack.only) {
       player.play(playbackTrack, 0);
       playbackSelectionPosition = 0;
       if (playbackState === 'playing') animatePlayback();

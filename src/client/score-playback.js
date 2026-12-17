@@ -119,16 +119,19 @@ export function createPlayer(context, vendorUrl, onEnded) {
 
   return {
     get position() { return playing ? Math.max(position, context.currentTime - origin) : position; },
-    async prepare(score, M, selectedVoices, voiceCount = 4) {
+    // `only` ("staff:mi:i") plays just those figures, once and without repeats, from the first to the last of them.
+    async prepare(score, M, selectedVoices, voiceCount = 4, only = null) {
       const seconds = 60 / (score.tempo || 120) / M.DIVISIONS;
       // The editor reserves blank rows for writing; finish at the last written measure, following repeats and jumps.
-      const slots = M.playSlots(score);
-      const notes = expandRepeats(score, M, soundingNotes(score, M, selectedVoices, voiceCount), slots).map((note) => ({ ...note, start: note.start * seconds, end: note.end * seconds }));
+      const slots = only ? null : M.playSlots(score);
+      const sounding = soundingNotes(score, M, only ? null : selectedVoices, voiceCount, only);
+      const notes = (only ? sounding : expandRepeats(score, M, sounding, slots)).map((note) => ({ ...note, start: note.start * seconds, end: note.end * seconds }));
       const { samples, shape } = await loadSamples(score, M, notes);
       // Un compás excedido (se permite) llega más allá de su capacidad: el reloj no debe cortar lo que sobra.
-      const written = (slots.at(-1)?.end ?? 0) * seconds;
+      const written = (slots?.at(-1)?.end ?? 0) * seconds;
       const duration = notes.reduce((end, note) => Math.max(end, note.end), written);
-      return { notes, samples, duration, shape, slots };
+      const start = only && notes.length ? Math.min(...notes.map((note) => note.start)) : 0;
+      return { notes, samples, duration, shape, slots, start };
     },
     play({ notes, samples, duration, shape }, from) {
       silence();
