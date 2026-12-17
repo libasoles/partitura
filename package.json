@@ -36,7 +36,7 @@
     "@playwright/test": "^1.64.1",
     "astro": "^7.4.1",
     "el-silbador": "github:libasoles/el-silbador#a535d7dcb3b625ad478e90a2f8ab08ba431c3bc1",
-    "guitar-chords": "github:libasoles/guitar-chords#74821f305e1f6b64d8284cf1171338c5a3e4fec4",
+    "guitar-chords": "github:libasoles/guitar-chords#7bdd986bdd8b7e872b59465ba09e6fea4df5c78d",
     "lighthouse": "^13.6.0",
     "linkedom": "^0.18.15",
     "sharp": "^0.35.5",
