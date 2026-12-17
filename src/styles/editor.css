@@ -2214,6 +2214,11 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   text-align: center;
 }
 
+.score-chord-draft.is-renaming {
+  transform: none;
+  text-align: left;
+}
+
 .score-lyric-draft {
   position: absolute;
   z-index: 2;

@@ -87,3 +87,36 @@ test('the palette button places a chord on a dropped note column and Escape canc
   await expect(draft).toHaveCount(0);
   expect(await page.evaluate(() => window.scoreEditor.score.chords)).toBeUndefined();
 });
+
+test('renaming a chord writes over the drawn name without any shift', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('scoreEditor.tabs.v1', JSON.stringify({ active: 0, scores: [{
+      instrument: 'guitar', meter: '4/4', clef: 'treble', fifths: 0,
+      rows: [[[{ d: 'w', n: 32, v: 1, at: 0 }]]], chords: { 0: [{ at: 0, name: 'Bb6' }] },
+    }] }));
+  });
+  await page.goto('/es/');
+  await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
+  const dir = page.locator('#scoreStage g.dir').first();
+  const before = await dir.boundingBox();
+  await page.screenshot({ path: 'test-results/chord-rename-before.png', clip: { x: before.x - 30, y: before.y - 20, width: 110, height: 60 } });
+
+  await page.locator('.score-chord-trigger').dblclick();
+  const draft = page.locator('.score-chord-draft');
+  await expect(draft).toBeFocused();
+  await expect(dir).toBeHidden();
+  await draft.press('End');
+  await page.screenshot({ path: 'test-results/chord-rename-during.png', clip: { x: before.x - 30, y: before.y - 20, width: 110, height: 60 } });
+  // El campo cubre el nombre dibujado: mismo inicio y misma altura, y sin popup encima.
+  const gap = await page.evaluate(() => {
+    const box = document.querySelector('#scoreStage g.dir').getBoundingClientRect();
+    const input = document.querySelector('.score-chord-draft'), style = getComputedStyle(input), rect = input.getBoundingClientRect();
+    return { x: rect.x + parseFloat(style.paddingLeft) - box.x, y: rect.y + parseFloat(style.lineHeight) / 2 - (box.y + box.height / 2), popup: document.querySelector('#scoreChordPopup').matches(':popover-open') };
+  });
+  expect(Math.abs(gap.x)).toBeLessThan(1);
+  expect(Math.abs(gap.y)).toBeLessThan(1);
+  expect(gap.popup).toBe(false);
+
+  await draft.press('Escape');
+  await expect(dir).toBeVisible();
+});
