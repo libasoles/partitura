@@ -181,6 +181,8 @@ for (const staff of ['e', 'l']) {
     });
     await enable(page);
     await page.locator(`[id="${staff}1-1"] .notehead`).click();
+    // With the note still selected play would sound just that one; deselecting keeps its onset as the start.
+    await page.keyboard.press('Escape');
     const button = page.locator('#scorePlayback');
     await button.click();
     const cursor = page.locator('.score-playback-cursor');
@@ -196,6 +198,7 @@ for (const staff of ['e', 'l']) {
     expect(timing.notes).toBe(6);
     await button.click();
     await page.locator(`[id="${staff}2-0"] .notehead`).click({ force: true });
+    await page.keyboard.press('Escape');
     await button.click();
     await expect(cursor).toHaveAttribute('data-measure', '2');
     expect(Number(await cursor.getAttribute('data-time'))).toBeGreaterThanOrEqual(192);

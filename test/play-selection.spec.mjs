@@ -1,0 +1,49 @@
+import { test, expect } from '@playwright/test';
+
+async function open(page) {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('selectFixture')) localStorage.setItem('scoreEditor.tabs.v1', JSON.stringify({ active: 0, scores: [{
+      instrument: 'piano', tools: { playback: true }, meter: '4/4', clef: 'treble', fifths: 0, tempo: 120,
+      rows: [[[{ d: 'q', n: 35 }, { d: 'q', n: 37 }, { d: 'h', n: 39 }]]],
+    }] }));
+    sessionStorage.setItem('selectFixture', '1');
+    const NativeAudioContext = window.AudioContext;
+    window.audioStarts = [];
+    window.AudioContext = class extends NativeAudioContext {
+      createBufferSource() {
+        const source = super.createBufferSource();
+        const start = source.start.bind(source);
+        source.start = (...args) => { window.audioStarts.push(args); start(...args); };
+        return source;
+      }
+    };
+  });
+  await page.goto('/es/');
+  await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
+}
+
+const heard = (page) => page.evaluate(() => window.audioStarts.length);
+
+// Starts of one playback: the preview of the click is let finish first.
+async function playedBy(page, action) {
+  await page.waitForTimeout(1800);
+  const before = await heard(page);
+  await action();
+  await page.waitForTimeout(800);
+  return (await heard(page)) - before;
+}
+
+test('play and Space sound only the selected notes', async ({ page }) => {
+  await open(page);
+  const play = page.locator('#scorePlayback');
+  await page.locator('[id="e0-1"] .notehead').click();
+  expect(await playedBy(page, () => play.click())).toBe(1);
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#scoreStage').focus();
+  expect(await playedBy(page, () => page.keyboard.press('Space'))).toBe(1);
+});
+
+test('without a selection play sounds the whole score', async ({ page }) => {
+  await open(page);
+  expect(await playedBy(page, () => page.locator('#scorePlayback').click())).toBeGreaterThan(1);
+});

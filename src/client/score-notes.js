@@ -24,7 +24,7 @@ export function measurePitches(score, M, measure, mi) {
   return pitches;
 }
 
-export function soundingNotes(score, M, selectedVoices, voiceCount = 4) {
+export function soundingNotes(score, M, selectedVoices, voiceCount = 4, only = null) {
   const sounding = [];
   const barEnds = new Map(); // nota ligada -> fin del compas donde esta su ligadura
   const shift = M.transposeOf(score);
@@ -40,7 +40,7 @@ export function soundingNotes(score, M, selectedVoices, voiceCount = 4) {
       const included = M.selectedEvents(score, staff, measure, selectedVoices?.size ? selectedVoices : null);
       measure.map((_, i) => i).sort((a, b) => starts[a] - starts[b]).forEach((i) => {
         const ev = measure[i];
-        if (ev.rest || (included && !included.has(i))) return;
+        if (ev.rest || (included && !included.has(i)) || (only && !only.has(staff + ':' + mi + ':' + i))) return;
         const midi = pitches[i].midi + shift;
         const start = origin + starts[i];
         const size = M.length(ev);
