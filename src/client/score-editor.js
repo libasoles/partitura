@@ -2740,12 +2740,16 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     input.style.fontSize = band.space * 2.25 + 'px'; // el nombre dibujado mide 2,25 espacios del pentagrama
     input.style.left = column.x + 'px';
     input.style.top = chordLineY(band) + 'px';
+    // Al renombrar, el campo ocupa el lugar del nombre dibujado (alineado a la izquierda, como lo escribe Verovio) y lo oculta.
+    const drawn = stage.querySelector('.score-chord-trigger[data-measure="' + draft.mi + '"][data-at="' + draft.at + '"]');
+    const hide = (hidden) => { if (drawn) [drawn, drawn.chordDir].forEach((node) => { node.style.visibility = hidden ? 'hidden' : ''; }); };
     const finish = (save) => {
       // Un redibujado quita el campo sin terminar de escribir: el borrador sigue y se vuelve a montar.
       if (chordDraft !== draft || !input.isConnected) return;
       chordDraft = null;
       const name = input.value.trim();
       input.remove();
+      hide(false);
       if (save && name) {
         if (!change(() => M.setChord(score, draft.mi, draft.at, name))) say(t.chordName);
       }
@@ -2759,6 +2763,15 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     });
     input.addEventListener('blur', () => finish(true));
     stage.appendChild(input);
+    if (drawn) {
+      const origin = stage.getBoundingClientRect();
+      const text = drawn.chordDir.getBoundingClientRect();
+      const style = getComputedStyle(input);
+      input.classList.add('is-renaming');
+      input.style.left = text.left - origin.left - parseFloat(style.paddingLeft) + 'px';
+      input.style.top = text.top - origin.top + (text.height - parseFloat(style.lineHeight)) / 2 + 'px';
+      hide(true);
+    }
     input.focus({ preventScroll: true });
   }
 
@@ -3043,6 +3056,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'score-chord-trigger';
+        button.chordDir = dir;
         button.dataset.measure = mi;
         button.dataset.at = chord.at;
         button.setAttribute('aria-label', t.chord + ': ' + chord.name);
@@ -3093,7 +3107,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
           window.addEventListener('pointercancel', end);
         });
         // Doble clic renombra; Suprimir o Retroceso quitan el acorde.
-        button.addEventListener('dblclick', () => { if (chordPopup) chordPopup.hidePopover(); startChordDraft(mi, chord.at, chord.name); });
+        button.addEventListener('dblclick', () => { chordOpen = null; if (chordPopup) chordPopup.hidePopover(); startChordDraft(mi, chord.at, chord.name); });
         button.addEventListener('keydown', (event) => {
           if (event.key !== 'Delete' && event.key !== 'Backspace') return;
           event.preventDefault();
