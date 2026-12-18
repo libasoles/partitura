@@ -9,7 +9,7 @@ import { isPro } from './pro.js';
 // host offers, with or without Ajustes (see tool-state.js and docs/shared-editor.md).
 export async function startEditor({ defaultClef = 'treble', saveDelay = 300, ...options } = {}) {
   // The grand staff comes with the settings (instrument choice): a host that leaves them off keeps one staff.
-  window.ScoreModel = createScoreModel({ defaultClef, grandStaff: Boolean(options.settings), choir: Boolean(options.settings) });
+  window.ScoreModel = createScoreModel({ defaultClef, grandStaff: Boolean(options.settings), choir: Boolean(options.settings), maxParts: isPro() ? 4 : 2 });
   await initStorage({ saveDelay });
   if ((window.ScoreStore.stored && !options.initialDemo) || options.handoff) document.getElementById('scoreStage')?.classList.add('is-loading');
   // Letra y biblioteca de patrones son Pro: solo con #pro en la URL.

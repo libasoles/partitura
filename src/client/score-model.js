@@ -47,7 +47,7 @@ import { ARCHIVE_CHOIRS } from './choir-sounds.js';
    - `after` (transitorio, no se guarda): marca figuras que van despues de una nueva con su mismo `at` (ver `openTime`).
    - Partituras guardadas antes de contar en orden: si un compas con figuras sin `v` superpuestas por su `at` ya no
      entra contado en orden, `sanitize` le fija las voces de entonces (`legacyVoices`) en vez de perder figuras. */
-export function createScoreModel({ defaultClef = 'treble', grandStaff = false, choir = false, minRows = 3, initialMeasures = 4 } = {}) {
+export function createScoreModel({ defaultClef = 'treble', grandStaff = false, choir = false, maxParts = 4, minRows = 3, initialMeasures = 4 } = {}) {
 
   const DIVISIONS = 24;
   const MEASURE = 96; // valor por defecto: 4/4
@@ -1275,7 +1275,9 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
   }
 
   const partsValid = (parts) => Number.isInteger(parts) && parts >= MIN_PARTS && parts <= MAX_PARTS;
-  const partsOf = (score) => (score && partsValid(score.parts) ? score.parts : DEFAULT_PARTS);
+  // `maxParts` (del sitio: 2 sin Pro, 4 con Pro) limita lo visible del coro; lo guardado de mas se conserva oculto.
+  const partsCap = Math.min(MAX_PARTS, Math.max(MIN_PARTS, maxParts));
+  const partsOf = (score) => Math.min(partsCap, score && partsValid(score.parts) ? score.parts : DEFAULT_PARTS);
 
   // Registro del pentagrama `staff` del coro: el guardado, o el que le toca por orden (S, A, T, B).
   function registerOf(score, staff) {
@@ -1300,7 +1302,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
 
   // Cambiar la cantidad de voces solo cambia lo que se ve: las figuras de los pentagramas ocultos se conservan.
   function setParts(score, parts) {
-    if (!partsValid(parts)) return false;
+    if (!partsValid(parts) || parts > partsCap) return false;
     score.parts = parts;
     return true;
   }
@@ -3950,7 +3952,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
   return {
     voicesText, TUPLETS, tupletSize, DIVISIONS, MEASURE, METERS, CLEFS, GRID, PER_ROW, MIN_ROWS, MAX_VOICE, BOTTOM_LINE, LOWEST, HIGHEST, VALUES, ACCIDENTALS,
     captureTabReferences, restoreTabReferences, copySelection, pasteSelection, patternFrom, patternFromMeasure, applyPattern, cleanPattern, patternDegrees, duplicateVertical, duplicateVoice, fillGaps, voiceNumbers, duplicateSelection, pickupLength, length, dropBrokenTuplets, gridOf, hints, onsets, settle, placement, fillWithRests, insertAt, insertMany, placeRest, placeBefore, prependFigure, closeGaps, fitMeasures, insertNote, restPitch, settleVoices, mergeVoices, recalculateVoices, voices, measureLength, clampPitch, emptyRow, emptyScore, clone, measures, rowStarts, rowOf, moveRow, duplicateRow, removeRow, moveMeasure, addMeasure, insertMeasure, removeMeasure, removeMeasureAt, fits, problems, canDot, dotStart, dotPlan,
-    CLEF_KEYS, LANE_KEYS, stavesOf, partsOf, guitarPartsOf, setGuitarParts, voicePerStaff, legendOf, legendsOf, selectedEvents, restructurable, canJoinStaves, joinStaves, splitStaff, registerOf, soundOf, setSound, CHOIR_SOUNDS, intervalModeOf, setIntervalMode, tonicOf, setTonic, setParts, setRegister, REGISTERS, NO_REGISTER, DEFAULT_REGISTERS, MIN_PARTS, MAX_PARTS, ID_PREFIX, get choir() { return choir; }, enableChoir() { choir = true; }, everyMeasure, pruneLower, staffOf, refOf, sameRef, LOWER_CLEF,
+    CLEF_KEYS, LANE_KEYS, stavesOf, partsOf, guitarPartsOf, setGuitarParts, voicePerStaff, legendOf, legendsOf, selectedEvents, restructurable, canJoinStaves, joinStaves, splitStaff, registerOf, soundOf, setSound, CHOIR_SOUNDS, intervalModeOf, setIntervalMode, tonicOf, setTonic, setParts, setRegister, REGISTERS, NO_REGISTER, DEFAULT_REGISTERS, MIN_PARTS, MAX_PARTS, partsCap, ID_PREFIX, get choir() { return choir; }, enableChoir() { choir = true; }, everyMeasure, pruneLower, staffOf, refOf, sameRef, LOWER_CLEF,
     TUNINGS, INSTRUMENTS, refineTempo, MIN_TEMPO, MAX_TEMPO, instrumentOf, setInstrument, setTool, setTempo, setTranspose, transposeOf, transposedForDisplay, MAX_TRANSPOSE, tuningOf, tuningLabels, meterOf, meterAt, setMeterAt, clefOf, clefAt, setClef, fifthsOf, bottomLine, keyAt, setKey, pruneKeys, keyAlter, capacity, setMeter, setNavigation, removeNavigation, navigationEndings, playOrder, playSlots, setBarline, removeBarline, setBarre, removeBarre, chordAt, setChord, removeChord, moveChord, MAX_CHORD_NAME, lyricAt, setLyric, moveLyric, setStems, mergeLyrics, tiedLyricSpots, removeLyric, nextLyricSpot, lyricSpots, distributeLyrics, lyricStaves, parseLyric, MAX_LYRIC, MAX_CHORD_VARIANTS, HAIRPINS, DYNAMICS, setDynamic, hairpinFits, findHairpin, setHairpin, removeHairpin, setHairpinDynamic, MAX_FRET, sanitize, sanitizeTabs, attacks, toMusicXml,
     links, selectionActions, applySelection, sequence,
   };
