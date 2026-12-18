@@ -2332,6 +2332,37 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
   const MAX_TRANSPOSE = 12;
   const transposeValid = (n) => Number.isInteger(n) && n !== 0 && Math.abs(n) <= MAX_TRANSPOSE;
   const transposeOf = (score) => (score && transposeValid(score.transpose) ? score.transpose : 0);
+  // Transposicion de acordes: independiente de la de la melodia; solo cambia los nombres que se dibujan.
+  const transposeChordsOf = (score) => (score && transposeValid(score.transposeChords) ? score.transposeChords : 0);
+
+  // "Am7/G" -> "Cm7/E" con 3 semitonos. Entiende cifrado americano (C, F#, Bb) y solfeo (Do, Sib); lo que no reconoce queda igual.
+  const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  const SOLFEGE_NAMES = { Do: 'C', Re: 'D', Mi: 'E', Fa: 'F', Sol: 'G', La: 'A', Si: 'B' };
+  const SOLFEGE_BY_LETTER = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+  function transposeNote(text, shift, bassSide, prefer) {
+    const match = /^(Sol|Do|Re|Mi|Fa|La|Si)(?!dd)([#\u266fb\u266d]?)/.exec(text) || /^([A-Ga-g])([#\u266fb\u266d]?)/.exec(text);
+    if (!match) return text;
+    const solfege = SOLFEGE_NAMES[match[1]] !== undefined;
+    const letter = solfege ? SOLFEGE_NAMES[match[1]] : match[1].toUpperCase();
+    const alter = /[#\u266f]/.test(match[2]) ? 1 : /[b\u266d]/.test(match[2]) ? -1 : 0;
+    // Una raiz en minuscula ("c") se mantiene en minuscula.
+    const pc = (((SEMITONES[(letter.charCodeAt(0) - 67 + 7) % 7]) + alter + shift) % 12 + 12) % 12;
+    const sharp = alter > 0 || (alter === 0 && (prefer ? prefer === '#' : shift > 0));
+    const names = alter < 0 ? FLAT_NAMES : sharp ? SHARP_NAMES : FLAT_NAMES;
+    const target = names[pc];
+    const root = solfege ? SOLFEGE_BY_LETTER[target[0]] + target.slice(1) : (match[1] === match[1].toLowerCase() && !bassSide ? target.toLowerCase() : target);
+    return root + text.slice(match[0].length);
+  }
+  function transposeChordName(name, shift) {
+    if (!shift || typeof name !== 'string') return name;
+    const slash = name.indexOf('/');
+    const head = transposeNote(slash < 0 ? name : name.slice(0, slash), shift, false);
+    // El bajo se escribe con las mismas alteraciones (sostenidos o bemoles) que la raiz.
+    const root = /^(Sol|Do|Re|Mi|Fa|La|Si|[A-Ga-g])([#\u266f]|b|\u266d)?/.exec(head);
+    const prefer = !root ? undefined : root[2] ? (root[2] === '#' || root[2] === '\u266f' ? '#' : 'b') : /^(Sol|Do|Re|Fa|[CDFGcdfg])/.test(root[1]) ? 'b' : '#';
+    return slash < 0 ? head : head + '/' + transposeNote(name.slice(slash + 1), shift, true, prefer);
+  }
 
   // Sin instrumento elegido, lo dice la partitura: clave de guitarra, TAB o cejillas son de guitarra.
   function instrumentOf(score) {
@@ -2414,6 +2445,13 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
     if (tempo == null) { delete score.tempo; return true; }
     if (!tempoValid(tempo)) return false;
     score.tempo = tempo;
+    return true;
+  }
+
+  function setTransposeChords(score, semitones) {
+    if (semitones === 0) { delete score.transposeChords; return true; }
+    if (!transposeValid(semitones)) return false;
+    score.transposeChords = semitones;
     return true;
   }
 
@@ -2720,8 +2758,11 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
   // `transposeOf` semitonos mas arriba/abajo, con la ortografia que pida menos alteraciones segun la armadura.
   function transposedForDisplay(score) {
     const shift = transposeOf(score);
-    if (!shift) return score;
+    const chordShift = transposeChordsOf(score);
+    if (!shift && !chordShift) return score;
     const copy = JSON.parse(JSON.stringify(score));
+    if (chordShift && copy.chords) Object.values(copy.chords).forEach((list) => list.forEach((chord) => { chord.name = transposeChordName(chord.name, chordShift); }));
+    if (!shift) return copy;
     // La armadura sube 7 quintas por semitono; entre las equivalentes (±12) gana la de menos alteraciones.
     const shiftKey = (fifths) => {
       const base = fifths + 7 * shift;
@@ -3057,7 +3098,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
       if (/^(0|[1-9]\d*)$/.test(index) && +index < total && Number.isFinite(width) && width > 0 && width <= 1) measureWidths[index] = width;
     });
     const tabs = sanitizeTabs(data.tabs, rows.reduce((sum, row) => sum + row.length, 0));
-    return Object.assign(Object.keys(navigation).length ? { navigation } : {}, Object.keys(meters).length ? { meters } : {}, Object.keys(measureWidths).length ? { measureWidths } : {}, Object.keys(measureDurations).length ? { measureDurations } : {}, Object.keys(barlines).length ? { barlines } : {}, Object.keys(keys).length ? { keys } : {}, Object.keys(clefs).length ? { clefs } : {}, ...[1, 2, 3].map((staff) => (Object.hasOwn(CLEFS, data[CLEF_KEYS[staff][0]]) ? { [CLEF_KEYS[staff][0]]: data[CLEF_KEYS[staff][0]] } : {})), ...lowerClefMaps.map((changes, k) => (Object.keys(changes).length ? { [CLEF_KEYS[k + 1][1]]: changes } : {})), ...lowers.map((lane, k) => (Object.keys(lane).length ? { [LANE_KEYS[k]]: lane } : {})), partsValid(data.parts) ? { parts: data.parts } : {}, Array.isArray(data.voiceMap) && data.voiceMap.some(validLegendMap) ? { voiceMap: Array.from({ length: MAX_PARTS }, (_, t) => (validLegendMap(data.voiceMap[t]) ? data.voiceMap[t] : null)) } : {}, CHOIR_SOUNDS.includes(data.sound) && data.sound !== CHOIR_SOUNDS[0] ? { sound: data.sound } : {}, data.intervalMode === 'voices' || data.intervalMode === 'tonic' ? { intervalMode: data.intervalMode } : {}, tonicOf(data) ? { tonic: data.tonic } : {}, Array.isArray(data.registers) && data.registers.some(validRegister) ? { registers: Array.from({ length: MAX_PARTS }, (_, k) => (validRegister(data.registers[k]) ? data.registers[k] : DEFAULT_REGISTERS[k])) } : {}, Array.isArray(data.stems) && data.stems.length > 1 && data.stems.length <= MAX_VOICE && data.stems.every((d) => d === 'up' || d === 'down') ? { stems: data.stems.slice() } : {}, Object.keys(barres).length ? { barres } : {}, Object.keys(hairpins).length ? { hairpins } : {}, Object.keys(dynamics).length ? { dynamics } : {}, Object.keys(chords).length ? { chords } : {}, Object.keys(lyrics).length ? { lyrics } : {}, TUNINGS.some(tuning => tuning.id === data.tuning) ? { tuning: data.tuning } : {}, data.showTabs === true ? { showTabs: true } : {}, INSTRUMENTS.includes(data.instrument) ? { instrument: data.instrument } : {}, tempoValid(data.tempo) ? { tempo: data.tempo } : {}, transposeValid(data.transpose) ? { transpose: data.transpose } : {}, patternsOf(data).length ? { patterns: patternsOf(data) } : {}, Object.keys(toolsOf(data)).length ? { tools: toolsOf(data) } : {}, Object.keys(tabs).length ? { tabs } : {}, { meter, clef: clefOf(data), fifths: fifthsOf(data), rows }, typeof data.title === 'string' ? { title: data.title } : {}, typeof data.author === 'string' && data.author ? { author: data.author } : {});
+    return Object.assign(Object.keys(navigation).length ? { navigation } : {}, Object.keys(meters).length ? { meters } : {}, Object.keys(measureWidths).length ? { measureWidths } : {}, Object.keys(measureDurations).length ? { measureDurations } : {}, Object.keys(barlines).length ? { barlines } : {}, Object.keys(keys).length ? { keys } : {}, Object.keys(clefs).length ? { clefs } : {}, ...[1, 2, 3].map((staff) => (Object.hasOwn(CLEFS, data[CLEF_KEYS[staff][0]]) ? { [CLEF_KEYS[staff][0]]: data[CLEF_KEYS[staff][0]] } : {})), ...lowerClefMaps.map((changes, k) => (Object.keys(changes).length ? { [CLEF_KEYS[k + 1][1]]: changes } : {})), ...lowers.map((lane, k) => (Object.keys(lane).length ? { [LANE_KEYS[k]]: lane } : {})), partsValid(data.parts) ? { parts: data.parts } : {}, Array.isArray(data.voiceMap) && data.voiceMap.some(validLegendMap) ? { voiceMap: Array.from({ length: MAX_PARTS }, (_, t) => (validLegendMap(data.voiceMap[t]) ? data.voiceMap[t] : null)) } : {}, CHOIR_SOUNDS.includes(data.sound) && data.sound !== CHOIR_SOUNDS[0] ? { sound: data.sound } : {}, data.intervalMode === 'voices' || data.intervalMode === 'tonic' ? { intervalMode: data.intervalMode } : {}, tonicOf(data) ? { tonic: data.tonic } : {}, Array.isArray(data.registers) && data.registers.some(validRegister) ? { registers: Array.from({ length: MAX_PARTS }, (_, k) => (validRegister(data.registers[k]) ? data.registers[k] : DEFAULT_REGISTERS[k])) } : {}, Array.isArray(data.stems) && data.stems.length > 1 && data.stems.length <= MAX_VOICE && data.stems.every((d) => d === 'up' || d === 'down') ? { stems: data.stems.slice() } : {}, Object.keys(barres).length ? { barres } : {}, Object.keys(hairpins).length ? { hairpins } : {}, Object.keys(dynamics).length ? { dynamics } : {}, Object.keys(chords).length ? { chords } : {}, Object.keys(lyrics).length ? { lyrics } : {}, TUNINGS.some(tuning => tuning.id === data.tuning) ? { tuning: data.tuning } : {}, data.showTabs === true ? { showTabs: true } : {}, INSTRUMENTS.includes(data.instrument) ? { instrument: data.instrument } : {}, tempoValid(data.tempo) ? { tempo: data.tempo } : {}, transposeValid(data.transpose) ? { transpose: data.transpose } : {}, transposeValid(data.transposeChords) ? { transposeChords: data.transposeChords } : {}, patternsOf(data).length ? { patterns: patternsOf(data) } : {}, Object.keys(toolsOf(data)).length ? { tools: toolsOf(data) } : {}, Object.keys(tabs).length ? { tabs } : {}, { meter, clef: clefOf(data), fifths: fifthsOf(data), rows }, typeof data.title === 'string' ? { title: data.title } : {}, typeof data.author === 'string' && data.author ? { author: data.author } : {});
   }
 
   // Rellena huecos con silencios ocultos: el final del compas y el espacio entre figuras sueltas.
@@ -3953,7 +3994,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
     voicesText, TUPLETS, tupletSize, DIVISIONS, MEASURE, METERS, CLEFS, GRID, PER_ROW, MIN_ROWS, MAX_VOICE, BOTTOM_LINE, LOWEST, HIGHEST, VALUES, ACCIDENTALS,
     captureTabReferences, restoreTabReferences, copySelection, pasteSelection, patternFrom, patternFromMeasure, applyPattern, cleanPattern, patternDegrees, duplicateVertical, duplicateVoice, fillGaps, voiceNumbers, duplicateSelection, pickupLength, length, dropBrokenTuplets, gridOf, hints, onsets, settle, placement, fillWithRests, insertAt, insertMany, placeRest, placeBefore, prependFigure, closeGaps, fitMeasures, insertNote, restPitch, settleVoices, mergeVoices, recalculateVoices, voices, measureLength, clampPitch, emptyRow, emptyScore, clone, measures, rowStarts, rowOf, moveRow, duplicateRow, removeRow, moveMeasure, addMeasure, insertMeasure, removeMeasure, removeMeasureAt, fits, problems, canDot, dotStart, dotPlan,
     CLEF_KEYS, LANE_KEYS, stavesOf, partsOf, guitarPartsOf, setGuitarParts, voicePerStaff, legendOf, legendsOf, selectedEvents, restructurable, canJoinStaves, joinStaves, splitStaff, registerOf, soundOf, setSound, CHOIR_SOUNDS, intervalModeOf, setIntervalMode, tonicOf, setTonic, setParts, setRegister, REGISTERS, NO_REGISTER, DEFAULT_REGISTERS, MIN_PARTS, MAX_PARTS, partsCap, ID_PREFIX, get choir() { return choir; }, enableChoir() { choir = true; }, everyMeasure, pruneLower, staffOf, refOf, sameRef, LOWER_CLEF,
-    TUNINGS, INSTRUMENTS, refineTempo, MIN_TEMPO, MAX_TEMPO, instrumentOf, setInstrument, setTool, setTempo, setTranspose, transposeOf, transposedForDisplay, MAX_TRANSPOSE, tuningOf, tuningLabels, meterOf, meterAt, setMeterAt, clefOf, clefAt, setClef, fifthsOf, bottomLine, keyAt, setKey, pruneKeys, keyAlter, capacity, setMeter, setNavigation, removeNavigation, navigationEndings, playOrder, playSlots, setBarline, removeBarline, setBarre, removeBarre, chordAt, setChord, removeChord, moveChord, MAX_CHORD_NAME, lyricAt, setLyric, moveLyric, setStems, mergeLyrics, tiedLyricSpots, removeLyric, nextLyricSpot, lyricSpots, distributeLyrics, lyricStaves, parseLyric, MAX_LYRIC, MAX_CHORD_VARIANTS, HAIRPINS, DYNAMICS, setDynamic, hairpinFits, findHairpin, setHairpin, removeHairpin, setHairpinDynamic, MAX_FRET, sanitize, sanitizeTabs, attacks, toMusicXml,
+    TUNINGS, INSTRUMENTS, refineTempo, MIN_TEMPO, MAX_TEMPO, instrumentOf, setInstrument, setTool, setTempo, setTranspose, transposeOf, setTransposeChords, transposeChordsOf, transposeChordName, transposedForDisplay, MAX_TRANSPOSE, tuningOf, tuningLabels, meterOf, meterAt, setMeterAt, clefOf, clefAt, setClef, fifthsOf, bottomLine, keyAt, setKey, pruneKeys, keyAlter, capacity, setMeter, setNavigation, removeNavigation, navigationEndings, playOrder, playSlots, setBarline, removeBarline, setBarre, removeBarre, chordAt, setChord, removeChord, moveChord, MAX_CHORD_NAME, lyricAt, setLyric, moveLyric, setStems, mergeLyrics, tiedLyricSpots, removeLyric, nextLyricSpot, lyricSpots, distributeLyrics, lyricStaves, parseLyric, MAX_LYRIC, MAX_CHORD_VARIANTS, HAIRPINS, DYNAMICS, setDynamic, hairpinFits, findHairpin, setHairpin, removeHairpin, setHairpinDynamic, MAX_FRET, sanitize, sanitizeTabs, attacks, toMusicXml,
     links, selectionActions, applySelection, sequence,
   };
 }

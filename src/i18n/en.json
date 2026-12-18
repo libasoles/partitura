@@ -185,6 +185,8 @@
     "tempoButton": "Tempo: quarter = {n}. Change the tempo",
     "settingsTranspose": "Transpose",
     "transposeUnit": "semitones",
+    "transposeMelody": "Melody",
+    "transposeChords": "Chords",
     "settingsTools": "Tools",
     "toolsRepeats": "Repeats",
     "toolsDynamics": "Dynamics",

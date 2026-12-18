@@ -185,6 +185,8 @@
     "tempoButton": "Andamento: semínima = {n}. Mudar o andamento",
     "settingsTranspose": "Transposição",
     "transposeUnit": "semitons",
+    "transposeMelody": "Melodia",
+    "transposeChords": "Acordes",
     "settingsTools": "Ferramentas",
     "toolsRepeats": "Repetição",
     "toolsDynamics": "Dinâmica",
