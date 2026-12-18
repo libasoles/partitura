@@ -6947,14 +6947,14 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     voicesCard.className = 'score-settings-card';
     voicesCard.hidden = true;
     // El mismo control sirve al coro (2 a 4) y a la guitarra Pro (1 a 4 pentagramas con una sola tablatura).
-    function partsControl(min, apply) {
+    function partsControl(min, max, apply) {
       const row = section(t.settingsParts);
       row.parentElement.classList.add('is-inline');
       const slider = document.createElement('input');
       slider.type = 'range';
       slider.className = 'score-settings-slider';
       slider.min = String(min);
-      slider.max = String(M.MAX_PARTS);
+      slider.max = String(max);
       slider.step = '1';
       slider.setAttribute('aria-label', t.settingsParts);
       const value = document.createElement('output');
@@ -6979,7 +6979,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       row.append(line);
       return { row, slider, show };
     }
-    const { row: partsRow, slider: partsSlider, show: showParts } = partsControl(M.MIN_PARTS, M.setParts);
+    const { row: partsRow, slider: partsSlider, show: showParts } = partsControl(M.MIN_PARTS, M.partsCap, M.setParts);
 
     // Voces: timbre del coro y colección de SoundFonts. Solo cambia el audio y el programa del MIDI.
     const soundRow = section(t.settingsSound);
@@ -6990,7 +6990,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const guitarCard = document.createElement('div');
     guitarCard.className = 'score-settings-card';
     guitarCard.hidden = true;
-    const { row: guitarPartsRow, slider: guitarPartsSlider, show: showGuitarParts } = partsControl(1, M.setGuitarParts);
+    const { row: guitarPartsRow, slider: guitarPartsSlider, show: showGuitarParts } = partsControl(1, M.MAX_PARTS, M.setGuitarParts);
     guitarCard.append(guitarPartsRow.parentElement);
     content.appendChild(guitarCard);
     const sounds = M.CHOIR_SOUNDS.map((id) => {
