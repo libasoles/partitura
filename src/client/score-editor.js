@@ -7427,8 +7427,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         radio.checked = M.instrumentOf(score) === instrumentIds[i];
         radio.disabled = Boolean(score.demo);
       });
-      // Cantidad de voces y sonidos son Pro; sin #pro (p. ej. en una demo) no se ofrecen.
-      voicesCard.hidden = M.instrumentOf(score) !== 'voices' || !isPro();
+      voicesCard.hidden = M.instrumentOf(score) !== 'voices';
       sounds.forEach((radio) => { radio.checked = M.soundOf(score) === radio.value; });
       intervalModes.forEach((radio) => { radio.checked = M.intervalModeOf(score) === radio.value; });
       refreshTonic();
