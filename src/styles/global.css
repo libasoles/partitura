@@ -141,6 +141,8 @@ a { color: var(--blue-france); }
 .menu-list a,
 .menu-list button { display: flex; align-items: center; gap: 0.6rem; }
 .menu-icon { flex: none; color: var(--ink-soft); }
+.menu-list > li > a, .menu-list > li > button, .menu-sublist button, .menu-group-label, #menuScoresMore { font-family: 'Special Elite', 'Courier New', monospace; }
+.menu-heading .menu-icon { width: 18px; height: 18px; }
 @keyframes menu-icon-from-left { from { transform: rotate(-10deg); } to { transform: rotate(0); } }
 @keyframes menu-icon-from-right { from { transform: rotate(10deg); } to { transform: rotate(0); } }
 #siteMenuList:not([hidden]) #menuLoad > .menu-icon { animation: menu-icon-from-left 0.35s ease-out; }
