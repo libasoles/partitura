@@ -150,7 +150,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       if (data && Array.isArray(data.scores) && data.scores.length) {
         // `closed` marks a score taken off the tab strip (Pro); it stays stored and listed in the site menu.
         const folders = Array.isArray(data.folders) ? data.folders.filter((f) => f && typeof f.id === 'string' && /^[\w-]{4,32}$/.test(f.id) && typeof f.name === 'string' && f.name.trim()).slice(0, 100).map((f) => Object.assign({ id: f.id, name: f.name.slice(0, 60) }, f.collapsed === true ? { collapsed: true } : {})) : [];
-        const scores = data.scores.map((one) => Object.assign(M.sanitize(one), one && one.closed === true ? { closed: true } : {}, one && typeof one.folder === 'string' && folders.some((f) => f.id === one.folder) ? { folder: one.folder } : {}, one && typeof one.uid === 'string' && /^[\w-]{4,32}$/.test(one.uid) ? { uid: one.uid } : {}, one && one.demo === true ? { demo: true, demoId: one.demoId } : {}));
+        const scores = data.scores.map((one) => Object.assign(M.sanitize(one), one && one.closed === true ? { closed: true } : {}, one && typeof one.folder === 'string' && folders.some((f) => f.id === one.folder) ? { folder: one.folder } : {}, one && Number.isFinite(one.updated) ? { updated: one.updated } : {}, one && typeof one.uid === 'string' && /^[\w-]{4,32}$/.test(one.uid) ? { uid: one.uid } : {}, one && one.demo === true ? { demo: true, demoId: one.demoId } : {}));
         const active = Math.min(Math.max(data.active | 0, 0), scores.length - 1);
         delete scores[active].closed;
         return { scores, active, folders };
@@ -187,6 +187,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function save() {
     M.pruneLower(score);
     docs[active] = score;
+    if (!score.demo) score.updated = Date.now();
     syncUrl();
     if (score.demo) rememberDemoTempo(score);
     // Demos live only in this session; they are never written to storage.
@@ -286,7 +287,9 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function renderScoresMenu() {
     if (!proTabs || !scoresMenu) return;
     // The menu lists a few scores; the drawer has them all. The open one always shows.
-    let shown = docs.map((_, index) => index).filter((index) => !docs[index].demo);
+    // Most recently modified first (scores without a stamp keep their tab order after the stamped ones).
+    let shown = docs.map((_, index) => index).filter((index) => !docs[index].demo)
+      .sort((a, b) => (docs[b].updated || 0) - (docs[a].updated || 0) || a - b);
     if (shown.length > MENU_SCORES) {
       shown = shown.slice(0, MENU_SCORES);
       if (!shown.includes(active) && !docs[active].demo) shown[MENU_SCORES - 1] = active;
@@ -7629,7 +7632,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   // dibuja y se deshace como una edicion, pero sin `settle`, para poder probar un `at` que el editor no genera.
   function apply(data) {
     const next = M.sanitize(data);
-    const keep = Object.fromEntries(['uid', 'title', 'author', 'closed', 'folder', 'demo', 'demoId'].filter((key) => key in score).map((key) => [key, score[key]]));
+    const keep = Object.fromEntries(['uid', 'title', 'author', 'closed', 'folder', 'demo', 'demoId', 'updated'].filter((key) => key in score).map((key) => [key, score[key]]));
     clearBarSelection();
     selectedBeam = null;
     selectedLink = null;
