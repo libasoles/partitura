@@ -2887,7 +2887,7 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 @media (prefers-reduced-motion: reduce) { .scores-drawer-backdrop, .scores-drawer-panel { animation: none; } }
 .scores-drawer-panel { position: relative; display: flex; flex-direction: column; width: min(24rem, 100vw); height: 100%; background: var(--paper); border-right: 1px solid var(--rule); box-shadow: 0 0 2rem rgba(0, 0, 0, 0.15); }
 .scores-drawer-head { display: flex; align-items: center; gap: 0.4rem; padding: 0.8rem 0.8rem 0.4rem 1rem; }
-.scores-drawer-title { flex: 1; margin: 0; font-size: 1rem; font-family: 'Special Elite', 'Courier New', monospace; font-weight: 700; }
+.scores-drawer-title { flex: 1; margin: 0; font-size: 1.35rem; font-family: 'Special Elite', 'Courier New', monospace; font-weight: 700; }
 .scores-drawer-tools { display: flex; gap: 0.2rem; }
 .scores-drawer-tool { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 0.4rem; background: transparent; color: var(--ink-soft); cursor: pointer; }
 .scores-drawer-tool:hover, .scores-drawer-tool:focus-visible { background: var(--surface); color: var(--ink); }
