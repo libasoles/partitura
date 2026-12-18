@@ -61,7 +61,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     const name = el('span', 'scores-drawer-name');
     name.textContent = labelOf(one, index);
     button.append(name);
-    button.addEventListener('click', () => { close(false); open(index); });
+    button.addEventListener('click', () => { open(index); render(); });
     item.append(grip, button);
     item.addEventListener('dragstart', (event) => {
       dragged = index;
@@ -87,7 +87,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     block.classList.toggle('is-collapsed', Boolean(folder.collapsed));
     const head = el('div', 'scores-drawer-folder-head');
     const toggle = el('button', 'scores-drawer-folder-toggle', { type: 'button', 'aria-expanded': String(!folder.collapsed) });
-    toggle.innerHTML = lucide('chevron-down') + lucide(folder.collapsed ? 'folder' : 'folder-open');
+    toggle.innerHTML = lucide(folder.collapsed ? 'folder' : 'folder-open');
     if (renaming === folder.id) {
       const input = el('input', 'scores-drawer-folder-input', { type: 'text', maxlength: '60', 'aria-label': t.folderRename });
       input.value = folder.name;

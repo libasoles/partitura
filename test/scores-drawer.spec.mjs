@@ -46,12 +46,11 @@ test('Pro: the menu lists 7 scores and a drawer holds them all, in folders moved
   await page.locator('#menuScoresMore').click();
   await expect(page.locator('.scores-drawer .scores-drawer-folder .scores-drawer-score')).toHaveText(['S3']);
 
-  // Opening a score from the drawer closes it; deleting the folder keeps the scores.
+  // Opening a score from the drawer keeps it open; deleting the folder keeps the scores.
   await page.locator('.scores-drawer-score', { hasText: 'S5' }).locator('.scores-drawer-open').click();
-  await expect(drawer).toBeHidden();
+  await expect(drawer).toBeVisible();
   await expect(page.locator('#scoreTitle')).toHaveValue('S5');
-  await page.locator('#siteMenuToggle').click();
-  await page.locator('#menuScoresMore').click();
+  await expect(drawer.locator('.scores-drawer-open[aria-current]')).toHaveText('S5');
   await drawer.getByRole('button', { name: /Eliminar carpeta/ }).click();
   await expect(drawer.locator('.scores-drawer-folder')).toHaveCount(0);
   await expect(drawer.locator('.scores-drawer-score')).toHaveCount(9);
