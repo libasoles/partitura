@@ -71,7 +71,7 @@ test('first paint does not wait on CSS, fonts or heavy scripts', () => {
 for (const [locale, file] of Object.entries(pages)) {
   test(`${locale}: the welcome banner keeps the single h1, the description and the dismissal cookie`, () => {
     const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-    assert.match(html, /<section class="welcome-banner"[^>]*>\s*<h1 [^>]*class="welcome-banner__title"/);
+    assert.match(html, /<section class="welcome-banner"[^>]*>\s*<div class="welcome-banner__head">\s*<h1[^>]*class="welcome-banner__title"/);
     assert.match(html, /<p class="welcome-banner__lead">/);
     assert.match(html, /id="welcomeBannerClose"/);
     assert.match(html, /<head>[\s\S]*banner-closed=1[\s\S]*<\/head>/, 'the cookie is read in <head>, before the first paint');

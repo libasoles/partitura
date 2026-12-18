@@ -18,7 +18,10 @@ const t = s.tutorials;
   exactly one h1 and the markup crawlers get is the same either way.
 -->
 <section class="welcome-banner" aria-labelledby="welcomeBannerTitle">
-  <h1 id="welcomeBannerTitle" class="welcome-banner__title">{s.scoreSeoH1}</h1>
+  <div class="welcome-banner__head">
+    <h1 id="welcomeBannerTitle" class="welcome-banner__title">{s.scoreSeoH1}</h1>
+    <span class="welcome-banner__beta">Beta</span>
+  </div>
   <div class="welcome-banner__body">
     <p class="welcome-banner__lead">{t.intro}</p>
     <ul class="welcome-banner__cards">
