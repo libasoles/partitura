@@ -3045,7 +3045,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const mi = Number(key);
       const dirs = [...stage.querySelectorAll('[id="m' + mi + '"] g.dir')].filter(isChordDir);
       score.chords[mi].forEach((chord) => {
-        const dir = dirs.find((node) => !used.has(node) && squash(node.textContent) === squash(chord.name));
+        const shown = M.transposeChordName(chord.name, M.transposeChordsOf(score));
+        const dir = dirs.find((node) => !used.has(node) && squash(node.textContent) === squash(shown));
         if (!dir) return;
         used.add(dir);
         // Verovio lo pega al pentagrama: se sube a la linea donde se escribio, sobre el mismo lugar que mostro la zona.
@@ -7083,26 +7084,39 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     tempoRow.classList.add('is-stacked');
     tempoRow.append(sliderLine, tempoField);
 
-    // Transposicion (Pro): corta, como el control de voces; solo cambia lo que suena y el MIDI, no la notacion.
+    // Transposicion (Pro): dos controles independientes, uno para la melodia (cambia lo que suena, el MIDI y lo que se dibuja) y otro
+    // para los nombres de los acordes (solo lo que se dibuja). Cada uno: etiqueta a la izquierda, deslizador a la derecha.
     const transposeRow = section(t.settingsTranspose);
-    transposeRow.parentElement.classList.add('is-inline', 'score-settings-transpose');
+    transposeRow.parentElement.classList.add('score-settings-transpose');
     transposeRow.parentElement.hidden = !isPro();
-    const transposeSlider = document.createElement('input');
-    transposeSlider.type = 'range';
-    transposeSlider.className = 'score-settings-slider';
-    transposeSlider.min = String(-M.MAX_TRANSPOSE);
-    transposeSlider.max = String(M.MAX_TRANSPOSE);
-    transposeSlider.step = '1';
-    transposeSlider.setAttribute('aria-label', t.settingsTranspose + ' (' + t.transposeUnit + ')');
-    const transposeValue = document.createElement('output');
-    transposeValue.className = 'score-settings-tempo-value';
-    const showTranspose = () => { const n = Number(transposeSlider.value); transposeValue.textContent = (n > 0 ? '+' : '') + n; };
-    transposeSlider.addEventListener('input', showTranspose);
-    transposeSlider.addEventListener('change', () => { change(() => M.setTranspose(score, Number(transposeSlider.value))); sync(); });
-    const transposeLine = document.createElement('div');
-    transposeLine.className = 'score-settings-slider-line';
-    transposeLine.append(transposeSlider, transposeValue);
-    transposeRow.appendChild(transposeLine);
+    transposeRow.classList.add('is-stacked');
+    const transposeControl = (label, read, write) => {
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.className = 'score-settings-slider';
+      slider.min = String(-M.MAX_TRANSPOSE);
+      slider.max = String(M.MAX_TRANSPOSE);
+      slider.step = '1';
+      slider.setAttribute('aria-label', t.settingsTranspose + ': ' + label + ' (' + t.transposeUnit + ')');
+      const value = document.createElement('output');
+      value.className = 'score-settings-tempo-value';
+      const show = () => { const n = Number(slider.value); value.textContent = (n > 0 ? '+' : '') + n; };
+      slider.addEventListener('input', show);
+      slider.addEventListener('change', () => { change(() => write(score, Number(slider.value))); sync(); });
+      const line = document.createElement('div');
+      line.className = 'score-settings-slider-line';
+      line.append(slider, value);
+      const name = document.createElement('span');
+      name.className = 'score-settings-transpose-label';
+      name.textContent = label;
+      const item = document.createElement('div');
+      item.className = 'score-settings-transpose-item';
+      item.append(name, line);
+      transposeRow.appendChild(item);
+      return () => { slider.value = String(read(score)); show(); };
+    };
+    const showTransposeMelody = transposeControl(t.transposeMelody, M.transposeOf, M.setTranspose);
+    const showTransposeChords = transposeControl(t.transposeChords, M.transposeChordsOf, M.setTransposeChords);
 
     // Cada categoria de herramientas se activa con una casilla y muestra debajo sus iconos.
     const categories = [
@@ -7466,8 +7480,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       tempoSlider.value = String(score.tempo || 120);
       showTempo();
       tempoNone.checked = !score.tempo;
-      transposeSlider.value = String(M.transposeOf(score));
-      showTranspose();
+      showTransposeMelody();
+      showTransposeChords();
       checks.forEach(([name, check, fallback]) => { check.checked = toolOn(name, fallback); });
     }
 

@@ -181,6 +181,8 @@
     "tempoButton": "Tempo: negra = {n}. Cambiar el tempo",
     "settingsTranspose": "Transposición",
     "transposeUnit": "semitonos",
+    "transposeMelody": "Melodía",
+    "transposeChords": "Acordes",
     "settingsTools": "Herramientas",
     "toolsRepeats": "Repetición",
     "toolsDynamics": "Dinámica",
