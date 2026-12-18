@@ -5391,6 +5391,13 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       .filter((r) => r.height && r.right > box.left - TEMPO_GAP && r.left < box.right + TEMPO_GAP && r.top < box.bottom + TEMPO_GAP && r.bottom > box.top - TEMPO_GAP);
     const move = (dx, dy) => tempo.setAttribute('transform', 'translate(' + dx / ctm.a + ' ' + dy / ctm.d + ') ' + (tempo.getAttribute('transform') || ''));
     let box = boxOf();
+    // Verovio la ancla al x de la primera figura; en un compas vacio eso la deja ~120 px a la derecha. Se alinea con el
+    // final de la metrica (donde queda con una nota en el primer tiempo): no se corre hacia la derecha de ahi.
+    const lead = [...(system.querySelector('g.measure') || system).querySelectorAll('g.staff g.meterSig, g.staff g.keySig')].map((node) => node.getBoundingClientRect().right).filter(Boolean);
+    if (lead.length) {
+      const anchor = Math.max(...lead) - TEMPO_GAP / 2;
+      if (box.left > anchor) { move(anchor - box.left, 0); box = boxOf(); }
+    }
     let hit = hits(box);
     if (!hit.length) return;
     const shift = Math.min(...hit.map((r) => r.left)) - TEMPO_GAP - box.right;

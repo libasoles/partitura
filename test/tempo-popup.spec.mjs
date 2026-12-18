@@ -53,3 +53,21 @@ test('a new score shows the default tempo and clicking it opens a small slider',
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
   expect(await page.evaluate(() => window.scoreEditor.score.tempo)).toBe(120);
 });
+
+test('the metronome mark of an empty first measure sits at the end of the time signature, like with notes', async ({ page }) => {
+  await ready(page, '/es/#pro');
+  const gap = (data) => page.evaluate(async (d) => {
+    window.scoreEditor.apply(d);
+    await new Promise((r) => setTimeout(r, 600));
+    const tempo = document.querySelector('#scoreStage g.tempo').getBoundingClientRect();
+    const meter = document.querySelector('#scoreStage g.system g.meterSig').getBoundingClientRect();
+    return tempo.left - meter.right;
+  }, data);
+  const note = [{ d: 'q', n: 32, at: 0 }];
+  for (const base of [{ instrument: 'piano' }, { instrument: 'voices', parts: 3 }]) {
+    const empty = await gap({ ...base, tempo: 108, rows: [[[], [], [], []]] });
+    const full = await gap({ ...base, tempo: 108, rows: [[note, [], [], []]] });
+    expect(empty).toBeLessThanOrEqual(0);
+    expect(Math.abs(empty - full)).toBeLessThan(8);
+  }
+});
