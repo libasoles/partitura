@@ -122,4 +122,6 @@ test('recalculate voices button is offered without Pro', async ({ page }) => {
   });
   await expect(page.locator('#scoreStage #scoreFixVoices')).toBeVisible();
   await expect(page.locator('#scoreStage #scoreJoin')).toHaveCount(0);
+  await expect(page.locator('#scoreStage #scoreDuplicateVoice')).toBeVisible();
+  await expect(page.locator('#scoreStage #scoreDuplicateVoiceFourth')).toHaveCount(0);
 });

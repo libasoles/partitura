@@ -7154,14 +7154,15 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
           });
         }
       }
-      if (name === 'voices' && proChordNames) {
+      if (name === 'voices') {
         // Cuatro botones, de tercera a sexta abajo (pasos diatonicos 2 a 5), con un solo popup para elegir voces.
+        // La tercera es libre; cuarta, quinta y sexta son Pro.
         const duplicateKinds = [
           { id: 'scoreDuplicateVoice', icon: 'third-below', steps: 2, label: t.voiceDuplicate, tip: t.voiceDuplicateTooltip },
           { id: 'scoreDuplicateVoiceFourth', icon: 'fourth-below', steps: 3, label: t.voiceDuplicateFourth, tip: t.voiceDuplicateFourthTooltip },
           { id: 'scoreDuplicateVoiceFifth', icon: 'fifth-below', steps: 4, label: t.voiceDuplicateFifth, tip: t.voiceDuplicateFifthTooltip },
           { id: 'scoreDuplicateVoiceSixth', icon: 'sixth-below', steps: 5, label: t.voiceDuplicateSixth, tip: t.voiceDuplicateSixthTooltip },
-        ];
+        ].filter((kind) => kind.steps === 2 || proChordNames);
         let duplicateSteps = 2, duplicateAnchor = null;
         // Con varias voces se elige cuales duplicar en un popup anclado al boton (dentro de Ajustes, para no cerrarlos).
         const picker = document.createElement('div');
