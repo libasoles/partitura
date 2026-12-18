@@ -1304,6 +1304,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   function applyAction(action) {
     if (action === 'savePattern') { savePattern(); stage.focus({ preventScroll: true }); return; }
+    if (action === 'loop') { loopSelection(); stage.focus({ preventScroll: true }); return; }
     const list = picks();
     const result = change(() => M.applySelection(score, list, action));
     if (!result) say(action.startsWith('assignVoice') ? t.voicesUnavailable : action === 'mergeLyrics' ? t.lyricMergeLong : '');
@@ -3948,6 +3949,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const list = picks();
     if (!list.length || drag?.active) return;
     const actions = M.selectionActions(score, list, toolOn('voices', false) && !M.voicePerStaff(score) ? shownVoices : []).filter((action) => action !== 'mergeLyrics' || lyricsActive());
+    if (playbackSelection() && toolState.available('playback') && WIDE_PAGE.matches) actions.push('loop');
     if (!actions.length) return;
     const origin = stage.getBoundingClientRect();
     let boxes = list.map((p) => nodeOf(p).getBoundingClientRect());
@@ -5673,7 +5675,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
   };
 
-  const ACTION_ICONS = { triplet: 'triplet', untriplet: 'untriplet', link: 'link', unlink: 'unlink', beam: 'beam', unbeam: 'unbeam', joinChord: 'link', mergeLyrics: 'merge', savePattern: 'bookmark-plus' };
+  const ACTION_ICONS = { triplet: 'triplet', untriplet: 'untriplet', link: 'link', unlink: 'unlink', beam: 'beam', unbeam: 'unbeam', joinChord: 'link', mergeLyrics: 'merge', savePattern: 'bookmark-plus', loop: 'play' };
   // Los demas grupos (2, 4 a 9 figuras) son el icono del tresillo con su numero.
   for (let n = 2; n <= 9; n += 1) {
     if (n === 3) continue;
@@ -6218,6 +6220,15 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     }
   }
   syncPlayback();
+  // «Loop» del menú de la selección: toca solo las notas elegidas, una y otra vez, hasta pausar.
+  let loopNext = false;
+  function loopSelection() {
+    if (!playbackSelection()) return;
+    if (playButton.hidden) { M.setTool(score, 'playback', true); save(); applyTools(); }
+    resetPlayback();
+    loopNext = true;
+    playButton.click();
+  }
   playButton.addEventListener('click', async () => {
     clearPlaybackHint();
     if (playbackState === 'playing') {
@@ -6242,8 +6253,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const [{ createPlayer }] = await Promise.all([import('./score-playback.js'), audioContext.resume()]);
       if (request !== playbackRequest) return;
       player ||= createPlayer(audioContext, vendorUrl, resetPlayback);
-      const track = sameNotes && playbackTrack?.sound === M.soundOf(score) && playbackTrack.tempo === (score.tempo || 120) && playbackTrack.transpose === M.transposeOf(score) ? playbackTrack : await preparePlaybackTrack(request, only);
+      const loop = loopNext || (!restart && !!playbackTrack?.loop); loopNext = false;
+      let track = sameNotes && !!playbackTrack?.loop === loop && playbackTrack?.sound === M.soundOf(score) && playbackTrack.tempo === (score.tempo || 120) && playbackTrack.transpose === M.transposeOf(score) ? playbackTrack : await preparePlaybackTrack(request, only);
       if (request !== playbackRequest) return;
+      if (loop) track = { ...track, loop: true };
       playbackTrack = track;
       playbackState = 'playing';
       const start = only ? track.start : activePlaybackPosition();

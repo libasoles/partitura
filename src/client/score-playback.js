@@ -133,14 +133,19 @@ export function createPlayer(context, vendorUrl, onEnded) {
       const start = only && notes.length ? Math.min(...notes.map((note) => note.start)) : 0;
       return { notes, samples, duration, shape, slots, start };
     },
-    play({ notes, samples, duration, shape }, from) {
+    play(track, from) {
+      const { notes, samples, duration, shape } = track;
       silence();
       if (from !== undefined) position = Math.max(0, Math.min(duration, from));
       if (!notes.length) { position = 0; onEnded(); return; }
       origin = context.currentTime + 0.03 - position;
       playing = true;
       sound(notes, samples, shape, origin, position);
-      timer = setTimeout(() => { silence(); position = 0; onEnded(); }, Math.max(0, origin + duration - context.currentTime) * 1000);
+      // `track.loop`: al terminar vuelve a empezar desde el principio de lo elegido, hasta que se pause o detenga.
+      timer = setTimeout(() => {
+        if (track.loop) { this.play(track, track.start ?? 0); return; }
+        silence(); position = 0; onEnded();
+      }, Math.max(0, origin + duration - context.currentTime) * 1000);
     },
     // A short audition of one pitch, or of several ({ midi, start, end } in seconds); it never touches the running schedule.
     async preview(score, M, midi, seconds, current = () => true) {
