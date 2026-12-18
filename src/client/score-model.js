@@ -73,7 +73,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
   // "Sin": el pentagrama no muestra nombre de registro; la clave queda como esta.
   const NO_REGISTER = 'none';
   const validRegister = (register) => register === NO_REGISTER || Object.hasOwn(REGISTERS, register);
-  const MIN_PARTS = 2;
+  const MIN_PARTS = 1;
   const MAX_PARTS = 4;
   const DEFAULT_PARTS = 3;
   const PER_ROW = 4;
@@ -1112,7 +1112,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
 
   // Unir y separar pentagramas (Pro): solo guitarra y coro, que tienen una cantidad variable de pentagramas.
   const restructurable = (score) => choir && grandStaff && ['guitar', 'voices'].includes(instrumentOf(score));
-  const minStaves = (score) => (instrumentOf(score) === 'voices' ? MIN_PARTS : 1);
+  const minStaves = (score) => (instrumentOf(score) === 'voices' ? 2 : 1);
   const canJoinStaves = (score) => restructurable(score) && stavesOf(score) >= 2 && stavesOf(score) - 1 >= minStaves(score);
   function setStaffCount(score, count) {
     if (instrumentOf(score) === 'voices') return setParts(score, count);

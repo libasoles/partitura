@@ -50,7 +50,7 @@ const api = (function () {
       const voice = text(note, 'voice') || '1';
       if (!voices.includes(voice)) voices.push(voice);
     });
-    if (voices.length < M.MIN_PARTS || voices.length > M.MAX_PARTS) return null;
+    if (voices.length < 2 || voices.length > M.MAX_PARTS) return null;
     return new Map(voices.map((voice, staff) => [voice, staff]));
   }
 
