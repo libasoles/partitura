@@ -141,6 +141,13 @@ a { color: var(--blue-france); }
 .menu-list a,
 .menu-list button { display: flex; align-items: center; gap: 0.6rem; }
 .menu-icon { flex: none; color: var(--ink-soft); }
+@keyframes menu-icon-from-left { from { transform: rotate(-10deg); } to { transform: rotate(0); } }
+@keyframes menu-icon-from-right { from { transform: rotate(10deg); } to { transform: rotate(0); } }
+#siteMenuList:not([hidden]) #menuLoad > .menu-icon { animation: menu-icon-from-left 0.35s ease-out; }
+#siteMenuList:not([hidden]) #menuExportLabel > .menu-icon { animation: menu-icon-from-right 0.35s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #siteMenuList #menuLoad > .menu-icon, #siteMenuList #menuExportLabel > .menu-icon { animation: none; }
+}
 .menu-group-label .menu-chevron { margin-left: auto; color: var(--ink-soft); transition: transform 0.15s; }
 .menu-group-label[aria-expanded="true"] .menu-chevron { transform: rotate(180deg); }
 .menu-sublist { margin: 0; padding: 0; list-style: none; }
