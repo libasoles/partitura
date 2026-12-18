@@ -7264,6 +7264,9 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         return duplicate;
         };
         duplicateVoiceButtons = duplicateKinds.map(buildDuplicate);
+      }
+      if (name === 'voices') {
+        // Recalcular voces no es Pro: se ofrece con Voces activo.
         const fixButton = document.createElement('button');
         fixButton.id = 'scoreFixVoices';
         fixButton.type = 'button';
