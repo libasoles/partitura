@@ -7101,8 +7101,23 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const value = document.createElement('output');
       value.className = 'score-settings-tempo-value';
       const show = () => { const n = Number(slider.value); value.textContent = (n > 0 ? '+' : '') + n; };
-      slider.addEventListener('input', show);
-      slider.addEventListener('change', () => { change(() => write(score, Number(slider.value))); sync(); });
+      // Se aplica mientras se arrastra: el modelo cambia al instante y el dibujo (Verovio) se pide una vez por cuadro, sin frenar el
+      // deslizador; el deshacer queda en una sola entrada al soltar.
+      let before = null;
+      let frame = 0;
+      slider.addEventListener('input', () => {
+        show();
+        if (!before) { before = M.clone(score); M.pruneLower(before); }
+        if (!write(score, Number(slider.value)) || frame) return;
+        frame = requestAnimationFrame(() => { frame = 0; render(); });
+      });
+      slider.addEventListener('change', () => {
+        const start = before;
+        before = null;
+        if (frame) { cancelAnimationFrame(frame); frame = 0; }
+        if (start && read(start) !== read(score)) recordChange(start); else render();
+        sync();
+      });
       const line = document.createElement('div');
       line.className = 'score-settings-slider-line';
       line.append(slider, value);
