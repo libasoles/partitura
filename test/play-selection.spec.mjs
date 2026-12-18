@@ -47,3 +47,21 @@ test('without a selection play sounds the whole score', async ({ page }) => {
   await open(page);
   expect(await playedBy(page, () => page.locator('#scorePlayback').click())).toBeGreaterThan(1);
 });
+
+test('Loop in the selection menu repeats the selected notes until pause', async ({ page }) => {
+  await open(page);
+  const play = page.locator('#scorePlayback');
+  await page.locator('[id="e0-1"] .notehead').click();
+  await page.waitForTimeout(1800);
+  const before = await heard(page);
+  await page.locator('.score-selection-action[data-action="loop"]').click();
+  await page.waitForTimeout(2200);
+  expect((await heard(page)) - before).toBeGreaterThan(2);
+  await expect(play).toHaveAttribute('aria-pressed', 'true');
+  await play.click();
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await page.waitForTimeout(300);
+  const stopped = await heard(page);
+  await page.waitForTimeout(1200);
+  expect(await heard(page)).toBe(stopped);
+});
