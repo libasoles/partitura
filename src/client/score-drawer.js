@@ -108,7 +108,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
       head.append(toggle, input);
       queueMicrotask(() => { input.focus(); input.select(); });
     } else {
-      const name = el('span', 'scores-drawer-name');
+      const name = el('span', 'scores-drawer-name scores-drawer-folder-name');
       name.textContent = folder.name;
       const count = el('span', 'scores-drawer-count');
       count.textContent = String(indexes.length);
