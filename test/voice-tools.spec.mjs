@@ -112,3 +112,14 @@ test('sidebar recalculation renumbers 1 and 3, and sixths preserve occupied voic
     return M.voices(score.rows[0][0]).map((_, k) => M.legendOf(score, 0, k));
   })).toEqual([1, 2]);
 });
+
+test('recalculate voices button is offered without Pro', async ({ page }) => {
+  await page.goto('/es/');
+  await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();
+  await page.evaluate(() => {
+    window.scoreEditor.score.tools = { voices: true };
+    window.scoreEditor.render();
+  });
+  await expect(page.locator('#scoreStage #scoreFixVoices')).toBeVisible();
+  await expect(page.locator('#scoreStage #scoreJoin')).toHaveCount(0);
+});
