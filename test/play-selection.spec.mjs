@@ -65,3 +65,29 @@ test('Loop in the selection menu repeats the selected notes until pause', async 
   await page.waitForTimeout(1200);
   expect(await heard(page)).toBe(stopped);
 });
+
+test('Loop is offered only when the selected notes are consecutive', async ({ page }) => {
+  await open(page);
+  const loop = page.locator('.score-selection-action[data-action="loop"]');
+  // The menu may float over the next note; the test only reads which actions it lists.
+  await page.addStyleTag({ content: '.score-selection-menu { pointer-events: none; }' });
+  await page.locator('[id="e0-0"] .notehead').click();
+  await page.locator('[id="e0-2"] .notehead').click({ modifiers: ['Shift'], force: true });
+  await expect(page.locator('#scoreStage g.note.is-selected')).toHaveCount(2);
+  await expect(loop).toHaveCount(0);
+  await page.locator('[id="e0-1"] .notehead').click({ modifiers: ['Shift'], force: true });
+  await expect(page.locator('#scoreStage g.note.is-selected')).toHaveCount(3);
+  await expect(loop).toBeVisible();
+});
+
+test('Loop hides the menu and a click on the score ends it', async ({ page }) => {
+  await open(page);
+  const play = page.locator('#scorePlayback');
+  await page.locator('[id="e0-1"] .notehead').click();
+  await page.locator('.score-selection-action[data-action="loop"]').click();
+  await expect(page.locator('.score-selection-menu')).toHaveCount(0);
+  await expect(play).toHaveAttribute('aria-pressed', 'true');
+  const box = await page.locator('#scoreStage').boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + 4);
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+});
