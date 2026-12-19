@@ -1304,7 +1304,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   function applyAction(action) {
     if (action === 'savePattern') { savePattern(); stage.focus({ preventScroll: true }); return; }
-    if (action === 'loop') { loopSelection(); stage.focus({ preventScroll: true }); return; }
+    if (action === 'loop') { hideSelectionMenu(); loopSelection(); stage.focus({ preventScroll: true }); return; }
     const list = picks();
     const result = change(() => M.applySelection(score, list, action));
     if (!result) say(action.startsWith('assignVoice') ? t.voicesUnavailable : action === 'mergeLyrics' ? t.lyricMergeLong : '');
@@ -3951,7 +3951,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const list = picks();
     if (!list.length || drag?.active) return;
     const actions = M.selectionActions(score, list, toolOn('voices', false) && !M.voicePerStaff(score) ? shownVoices : []).filter((action) => action !== 'mergeLyrics' || lyricsActive());
-    if (playbackSelection() && toolState.available('playback') && WIDE_PAGE.matches) actions.push('loop');
+    if (playbackSelection() && selectionIsRun() && toolState.available('playback') && WIDE_PAGE.matches) actions.push('loop');
     if (!actions.length) return;
     const origin = stage.getBoundingClientRect();
     let boxes = list.map((p) => nodeOf(p).getBoundingClientRect());
@@ -5983,6 +5983,30 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     return refs.length ? refs.map((ref) => M.staffOf(ref) + ':' + ref.mi + ':' + ref.i).sort() : null;
   }
 
+  // Las notas elegidas forman un tramo seguido: en cada pentagrama, ninguna nota sin elegir empieza entre la primera y la ultima.
+  function selectionIsRun() {
+    const chosen = new Set(picks().map((ref) => M.staffOf(ref) + ':' + ref.mi + ':' + ref.i));
+    const byStaff = new Map();
+    picks().forEach((ref) => {
+      const event = eventAt(ref);
+      if (!event || event.rest) return;
+      const staff = M.staffOf(ref);
+      const start = measureOffset(0, ref.mi) + M.onsets(laneOf(ref)[ref.mi])[ref.i];
+      const range = byStaff.get(staff) || { from: Infinity, to: -Infinity };
+      range.from = Math.min(range.from, start);
+      range.to = Math.max(range.to, start + M.length(event));
+      byStaff.set(staff, range);
+    });
+    return [...byStaff].every(([staff, { from, to }]) => M.measures(score, staff).every((measure, mi) => {
+      const starts = M.onsets(measure);
+      return measure.every((event, i) => {
+        if (event.rest || chosen.has(staff + ':' + mi + ':' + i)) return true;
+        const start = measureOffset(0, mi) + starts[i];
+        return start < from || start >= to;
+      });
+    }));
+  }
+
   // Space with figures selected and Reproducción off sounds them (together or in sequence, as written).
   function playSelectedNotes() {
     const refs = picks().filter((ref) => { const event = eventAt(ref); return event && !event.rest; });
@@ -6089,6 +6113,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   // Record the gesture even when it clears a selection or revisits the same measure.
   stage.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || event.target.closest('.score-playback, .score-interval-toggle, .score-chord-names-toggle, .score-voice-legend, .score-selection-menu, .score-insert-measure, .score-tempo-trigger')) return;
+    // Un bucle termina con cualquier clic en la partitura, también en un lugar neutro que deselecciona.
+    if (playbackTrack?.loop && playbackState === 'playing') resetPlayback();
     const mi = playbackMeasureAt(event);
     if (!Number.isInteger(mi) || mi < 0 || mi >= M.measures(score).length) return;
     clearPlaybackHint();
