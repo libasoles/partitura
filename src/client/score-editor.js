@@ -2190,6 +2190,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const tools = document.createElement('div');
       tools.className = 'score-staff-edit';
       tools.dataset.row = row;
+      ['pointerdown', 'mousedown', 'click'].forEach((type) => tools.addEventListener(type, (event) => event.stopPropagation()));
       tools.style.left = Math.max(0, head.left - 30) + 'px';
       tools.style.top = ((head.top + head.bottom) / 2) + 'px';
       const make = (action, icon, label) => {
@@ -4470,7 +4471,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       selectNavigation(navigation, event);
       return;
     }
-    if (event.target.closest('.score-meter-trigger, .score-clef-trigger, .score-key-trigger, .score-barline-trigger, .score-insert-measure, .score-barre-field, .score-barre-span, .score-chord-trigger, .score-tempo-trigger, .score-chord-draft, .score-lyric-trigger, .score-lyric-draft, .score-hairpin-ui, .score-selection-menu, .score-playback, .score-interval-toggle, .score-chord-names-toggle, .score-voice-legend')) return;
+    if (event.target.closest('.score-meter-trigger, .score-clef-trigger, .score-key-trigger, .score-barline-trigger, .score-insert-measure, .score-barre-field, .score-barre-span, .score-chord-trigger, .score-tempo-trigger, .score-chord-draft, .score-lyric-trigger, .score-lyric-draft, .score-hairpin-ui, .score-selection-menu, .score-playback, .score-interval-toggle, .score-chord-names-toggle, .score-voice-legend, .score-staff-edit')) return;
     const link = event.target.closest('g.tie, g.slur');
     if (link && !activeItem && linkRefs.has(link)) {
       event.preventDefault();

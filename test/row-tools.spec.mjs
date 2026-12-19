@@ -65,6 +65,7 @@ test('Pro: herramientas de renglon, duplicar, reordenar y borrar con confirmacio
   await page.mouse.down();
   await page.mouse.move(grip.x + 4, (second.y + third.y) / 2 + second.height / 2 + 10, { steps: 8 });
   await expect(page.locator('.score-row-drop')).toBeVisible();
+  await expect(page.locator('.score-marquee')).toHaveCount(0);
   await page.mouse.up();
   await expect(page.locator('.score-row-drop')).toHaveCount(0);
   const marked = await page.evaluate(() => window.scoreEditor.score.rows.findIndex((row) => row[0].length > 0));
