@@ -184,3 +184,34 @@ test('clicking the edge of the highlighted cell, away from the note column, star
   await page.mouse.click(x, y);
   await expect(page.locator('.score-lyric-draft')).toBeFocused();
 });
+
+test('playing with syllables selected sounds only their notes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Native = window.AudioContext;
+    window.audioStarts = [];
+    window.AudioContext = class extends Native {
+      createBufferSource() {
+        const source = super.createBufferSource();
+        const start = source.start.bind(source);
+        source.start = (...args) => { window.audioStarts.push(args); start(...args); };
+        return source;
+      }
+    };
+  });
+  await open(page);
+  await prepare(page);
+  await page.evaluate(() => { window.ScoreModel.setTool(window.scoreEditor.score, 'playback', true); window.scoreEditor.render(); });
+  await page.locator('[data-tool="lyric"]').click({ position: { x: 5, y: 5 } });
+  const a = await page.locator('[id="e0-0"] .notehead').boundingBox();
+  const b = await page.locator('[id="e0-1"] .notehead').boundingBox();
+  await page.mouse.move(b.x + b.width + 12, a.y + 25);
+  await page.mouse.down();
+  await page.mouse.move(a.x - 10, a.y - 25, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator('.score-lyric-trigger.is-selected')).toHaveCount(2);
+  await page.waitForTimeout(1800);
+  const before = await page.evaluate(() => window.audioStarts.length);
+  await page.locator('#scorePlayback').click();
+  await page.waitForTimeout(1500);
+  expect((await page.evaluate(() => window.audioStarts.length)) - before).toBe(2);
+});

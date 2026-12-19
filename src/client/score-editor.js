@@ -5978,7 +5978,6 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // The selected notes play asks for, as "staff:mi:i"; null plays the whole score.
   function playbackSelection() {
-    if (lyricOnly || selectedChords.length) return null;
     const refs = picks().filter((ref) => { const event = eventAt(ref); return event && !event.rest; });
     return refs.length ? refs.map((ref) => M.staffOf(ref) + ':' + ref.mi + ':' + ref.i).sort() : null;
   }
@@ -5986,7 +5985,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   // Space with figures selected and Reproducción off sounds them (together or in sequence, as written).
   function playSelectedNotes() {
     const refs = picks().filter((ref) => { const event = eventAt(ref); return event && !event.rest; });
-    if (!refs.length || lyricOnly || selectedChords.length) return false;
+    if (!refs.length) return false;
     const seconds = 60 / (score.tempo || 120) / M.DIVISIONS;
     const notes = refs.map((ref) => ({
       midi: measurePitches(score, M, laneOf(ref)[ref.mi], ref.mi)[ref.i]?.midi,
