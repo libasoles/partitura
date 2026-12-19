@@ -147,6 +147,11 @@ export function createPlayer(context, vendorUrl, onEnded) {
         silence(); position = 0; onEnded();
       }, Math.max(0, origin + duration - context.currentTime) * 1000);
     },
+    // Download and decode the samples the score needs, without playing: the sound is ready before the first play.
+    async preload(score, M, voiceCount = 4) {
+      const notes = soundingNotes(score, M, null, voiceCount, null);
+      await loadSamples(score, M, notes);
+    },
     // A short audition of one pitch, or of several ({ midi, start, end } in seconds); it never touches the running schedule.
     async preview(score, M, midi, seconds, current = () => true) {
       const notes = Array.isArray(midi) ? midi : [{ midi, start: 0, end: seconds }];

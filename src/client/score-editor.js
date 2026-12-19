@@ -1427,7 +1427,30 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   window.addEventListener('resize', scheduleLeftToolbarAlignment);
   window.addEventListener('resize', () => alignBarlinesToFirstStaff());
 
+  // Warm the active sound (instrument samples and the pitches in the score) while idle, so play starts at once.
+  let preloadTimer, preloadKey;
+  function schedulePreload() {
+    clearTimeout(preloadTimer);
+    preloadTimer = setTimeout(() => {
+      if (playButton.hidden || !window.AudioContext && !window.webkitAudioContext) return;
+      const run = async () => {
+        if (playButton.hidden || !window.AudioContext && !window.webkitAudioContext) return;
+        const key = M.instrumentOf(score) + ':' + M.soundOf(score) + ':' + M.transposeOf(score) + ':' + JSON.stringify(score.rows);
+        if (key === preloadKey) return;
+        preloadKey = key;
+        try {
+          audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+          const { createPlayer } = await import('./score-playback.js');
+          player ||= createPlayer(audioContext, vendorUrl, resetPlayback);
+          await player.preload(M.clone(score), M, VOICE_COUNT);
+        } catch (error) { preloadKey = null; /* play will report a real failure */ }
+      };
+      if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2000 }); else run();
+    }, 500);
+  }
+
   function render() {
+    schedulePreload();
     // Editing, voices, tempo or sound never stop playback: the schedule is rebuilt and the position kept.
     if (playbackState !== 'idle') {
       if (playbackDocument !== score) resetPlayback();
