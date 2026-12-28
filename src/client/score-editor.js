@@ -3387,8 +3387,9 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const key = scoreKey(score, M);
     const ranked = rankByContext(info, around.before, around.after, M.fifthsOf(score), { tonic: key.tonic, mode: key.mode });
     info.chords = ranked.chords;
-    const guitar = M.instrumentOf(score) === 'guitar' && info.chords.length > 0;
-    if (guitar) await loadChords();
+    const instrument = M.instrumentOf(score);
+    const guitar = instrument === 'guitar' && info.chords.length > 0;
+    if (instrument === 'guitar') await loadChords();
     if (token !== noteInfoToken) return;
 
     const names = document.createElement('p');
@@ -3469,11 +3470,38 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       chord.append(none);
     }
     if (info.classes >= 3) sections.push(noteInfoSection(t.noteInfoChord, chord));
+    // Al pie, las notas sobre el instrumento (forme o no un acorde conocido).
+    const picture = await noteInfoInstrument(info, instrument);
+    if (token !== noteInfoToken) return;
+    if (picture) sections.push(picture);
     noteInfoPopup.replaceChildren(...sections);
 
     if (!noteInfoPopup.matches(':popover-open')) noteInfoPopup.showPopover();
     noteInfoNodes = notes.map((note) => note.node).filter(Boolean);
     placeNoteInfo();
+  }
+
+  // Las notas elegidas dibujadas en el instrumento: teclado en piano; en guitarra, la digitacion que elige ScoreFingering.
+  async function noteInfoInstrument(info, instrument) {
+    const midis = [...new Set(info.notes.map((note) => note.midi))];
+    const figure = document.createElement('div');
+    figure.className = 'score-note-info-instrument';
+    if (instrument === 'piano') {
+      const { drawPiano } = await import('./piano.js');
+      figure.append(drawPiano(midis, t.noteInfoPianoLabel));
+      return noteInfoSection(t.noteInfoPiano, figure);
+    }
+    if (instrument !== 'guitar' || !chordLib) return null;
+    const cells = window.ScoreFingering.assign([midis], M.tuningOf(score).opens)[0];
+    const shape = cells && cells.length === midis.length ? chordLib.shapeFromCells(cells) : null;
+    if (shape) figure.append(chordLib.drawDiagram(shape, t.noteInfoGuitarLabel));
+    else {
+      const off = document.createElement('p');
+      off.className = 'score-note-info-none';
+      off.textContent = t.noteInfoOffGuitar;
+      figure.append(off);
+    }
+    return noteInfoSection(t.noteInfoGuitar, figure);
   }
 
   // El popup sigue a la seleccion al hacer scroll o redimensionar.

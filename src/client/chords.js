@@ -143,6 +143,21 @@ function node(name, attributes, text) {
   return element;
 }
 
+// Digitacion de unas celdas [cuerda, traste] de ScoreFingering (cuerda 0 = la mas aguda): forma de diagrama con las cuerdas
+// que no suenan silenciadas y la posicion donde empieza la mano. null si no cabe en los trastes que dibuja el diagrama.
+export function shapeFromCells(cells) {
+  const fretted = cells.filter(([, fret]) => fret > 0).map(([, fret]) => fret);
+  const position = fretted.length && Math.max(...fretted) > FRET_COUNT ? Math.min(...fretted) : 1;
+  if (fretted.length && Math.max(...fretted) - position >= FRET_COUNT) return null;
+  const played = new Map(cells.map(([string, fret]) => [string + 1, fret]));
+  const fingers = [];
+  for (let string = STRING_COUNT; string >= 1; string -= 1) {
+    if (!played.has(string)) fingers.push([string, 'x']);
+    else fingers.push(played.get(string) === 0 ? [string, 'o'] : [string, played.get(string)]);
+  }
+  return { fingers, barres: [], position };
+}
+
 // Un diagrama de diapason: cuerdas 6 a 1 de izquierda a derecha, trastes hacia abajo desde la cejuela (o desde `position`).
 export function drawDiagram(shape, label) {
   const offset = (shape.position || 1) - 1;
