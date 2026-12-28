@@ -4211,14 +4211,14 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   }
 
   // La figura bajo el puntero o, con 8 px de margen, la mas cercana: cabezas y plicas son chicas.
-  function eventUnder(clientX, clientY) {
+  function eventUnder(clientX, clientY, reach = 8) {
     let best = null;
     stage.querySelectorAll('g.note, g.rest').forEach((node) => {
       const r = (node.querySelector('.notehead') || node).getBoundingClientRect();
       const dx = Math.max(r.left - clientX, 0, clientX - r.right);
       const dy = Math.max(r.top - clientY, 0, clientY - r.bottom);
       const distance = Math.hypot(dx, dy);
-      if (distance <= 8 && (!best || distance < best.distance)) best = { node, distance };
+      if (distance <= reach && (!best || distance < best.distance)) best = { node, distance };
     });
     return best ? refOfNode(best.node) : null;
   }
@@ -4376,11 +4376,15 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   function beginDrag(event, info) {
     clearHoverGhost();
+    // Un arrastre anterior que nunca recibio su pointerup (menu contextual, soltar fuera de la ventana) no puede dejar su figura huerfana.
+    if (drag && drag.ghost) drag.ghost.remove();
     drag = Object.assign({ x: event.clientX, y: event.clientY, id: event.pointerId, active: false }, info);
   }
 
   document.addEventListener('pointermove', (event) => {
     if (!drag || event.pointerId !== drag.id) return;
+    // Si el boton ya no esta apretado, el pointerup se perdio: se cierra el arrastre en vez de seguirlo con el fantasma.
+    if (event.pointerType === 'mouse' && event.buttons === 0) { endDrag(event, true); return; }
     if (!drag.active) {
       if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) return;
       drag.active = true;
@@ -4461,6 +4465,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     updateHoverGhost();
   });
   document.addEventListener('pointercancel', (event) => endDrag(event, true));
+  // El menu contextual se traga el pointerup: el arrastre en curso se cancela.
+  document.addEventListener('contextmenu', () => { if (drag) endDrag({ pointerId: drag.id }, true); }, true);
   // Un doble click sobre una nota (sin herramienta activa) cicla el puntillo: uno, dos, ninguno.
   stage.addEventListener('dblclick', (event) => {
     if (activeItem || event.target.closest('input, button, textarea, ascii-tabs')) return;
@@ -4542,7 +4548,9 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         return;
       }
     }
-    let match = eventUnder(event.clientX, event.clientY);
+    // Con una figura en mano solo cuenta la cabeza misma: con el margen de 8 px, una nota a una tercera (mi sol si) se
+    // tragaba el clic y lo tomaba por seleccionar la vecina en vez de escribir.
+    let match = eventUnder(event.clientX, event.clientY, activeItem && !isModifier(activeItem) ? 0 : 8);
     // Con una nota o un silencio en mano, un click sobre un silencio coloca la figura nueva en vez de seleccionarlo.
     if (match && activeItem && !isModifier(activeItem) && eventAt(match).rest) match = null;
     const additive = event.shiftKey || event.ctrlKey || event.metaKey;
