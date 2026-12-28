@@ -3122,6 +3122,29 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   color: var(--ink-soft);
 }
 
+.score-note-info-instrument {
+  display: flex;
+}
+
+.score-note-info-instrument .piano {
+  max-width: 100%;
+  height: auto;
+}
+
+.piano__key--white {
+  fill: var(--paper);
+  stroke: var(--ink-soft);
+}
+
+.piano__key--black {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.piano__key.is-pressed {
+  fill: var(--accent);
+}
+
 .score-note-info-diagrams {
   display: flex;
   flex-wrap: wrap;
