@@ -51,7 +51,7 @@ Por qué un proyecto aparte: `cf` detecta Astro en el `package.json` de la raíz
 ```bash
 npm ci --prefix worker            # una vez
 npm run build                     # dist/
-cd worker && npx cf dev -- --port 8788   # el Worker con dist/ en http://localhost:8788
+cd worker && npx cf dev -- --port 8788 --local-upstream localhost:8788   # el Worker con dist/ en http://localhost:8788
 cd worker && npx cf deploy        # deploy manual (requiere `npx cf auth login`)
 ```
 
@@ -93,7 +93,7 @@ DEV_MAGIC_LINKS=1
 Con `DEV_MAGIC_LINKS=1` el enlace de acceso no se envía: se guarda en D1 local y se obtiene con `GET /api/dev/last-magic-link?email=<dirección>` (`{ url }`; solo existe con ese flag). Recorrido completo con curl (cookie jar):
 
 ```bash
-npm run build && cd worker && npx cf dev -- --port 8788
+npm run build && cd worker && npx cf dev -- --port 8788 --local-upstream localhost:8788
 B=http://localhost:8788
 curl -c jar -b jar -H "Origin: $B" -H 'Content-Type: application/json' -d '{"email":"ana@example.com","callbackURL":"/es/"}' $B/api/auth/sign-in/magic-link
 curl -c jar -b jar "$(curl -s "$B/api/dev/last-magic-link?email=ana@example.com" | node -pe 'JSON.parse(require("fs").readFileSync(0)).url')"
@@ -114,10 +114,12 @@ Tests de la API sin servidor: `node --test test/worker-scores.test.mjs test/work
 
 ### Tests de cuentas en el navegador
 
+`--local-upstream localhost:8788` hace falta desde que el Worker declara Custom Domains: sin él, `cf dev` reescribe la URL del pedido a `https://partitura.com.ar` y los enlaces de acceso apuntan a producción.
+
 `test/account.spec.mjs` necesita la API: se corre contra `cf dev` (con `DEV_MAGIC_LINKS=1` en `worker/.dev.vars`) con una config de Playwright sin `webServer` y con `baseURL` apuntando al Worker (con la config de siempre, sobre `astro preview`, se saltea solo):
 
 ```bash
-npm run build && (cd worker && npx cf dev -- --port 8788)      # en otra terminal
+npm run build && (cd worker && npx cf dev -- --port 8788 --local-upstream localhost:8788)      # en otra terminal
 echo "export default { testDir: '$PWD/test', testMatch: 'account.spec.mjs', workers: 1, use: { baseURL: 'http://localhost:8788', viewport: { width: 1440, height: 1000 } } };" > /tmp/pw-worker.config.mjs
 npx playwright test -c /tmp/pw-worker.config.mjs
 ```
