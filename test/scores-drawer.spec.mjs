@@ -9,7 +9,7 @@ async function open(page, url) {
 test('Pro: the menu lists 7 scores and a drawer holds them all, in folders moved by drag and drop', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await open(page, '/es/#pro');
+  await open(page, '/es/?pro');
   await page.locator('#scoreTitle').fill('S1');
   for (let n = 2; n <= 9; n += 1) {
     await page.locator('#scoreNewTab').click();
@@ -62,7 +62,7 @@ test('Pro: the menu lists 7 scores and a drawer holds them all, in folders moved
 test('closing the scores drawer restores page interaction', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await open(page, '/es/#pro');
+  await open(page, '/es/?pro');
   await page.locator('#siteMenuToggle').click();
   await page.locator('#menuScoresMore').click();
   await page.waitForTimeout(500);

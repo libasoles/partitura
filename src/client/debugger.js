@@ -8,7 +8,7 @@ import './globals.js';
 import './tooltip-bounds.js';
 import { createScoreModel } from './score-model.js';
 import start from './score-editor.js';
-import { isPro } from './pro.js';
+import { isPro, migrateProHash, tidyProParam } from './pro.js';
 import { atTimeline, xmlTimelines } from './debug-timing.js';
 
 const STORAGE = 'partitura.debugger.v2';
@@ -160,7 +160,12 @@ function renderPanel(M, source) {
 
 function main() {
   // Pro por URL: el debugger es interno y quiere todo (voces, pestañas, duplicar, letra, patrones...).
-  if (!isPro()) history.replaceState(history.state, '', location.pathname + location.search + '#pro');
+  migrateProHash();
+  if (!isPro()) {
+    const url = new URL(location.href);
+    url.searchParams.set('pro', '');
+    history.replaceState(history.state, '', tidyProParam(url.href));
+  }
   // El mismo modelo que `runtime.js` le da al sitio principal.
   const M = createScoreModel({ defaultClef: 'treble', grandStaff: true, choir: true, minRows: 1, initialMeasures: 2 });
   window.ScoreModel = M;

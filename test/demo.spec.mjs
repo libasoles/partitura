@@ -54,7 +54,7 @@ test('demo is fetched only on selection and opens through the importer in a new 
     requests += 1;
     await route.fulfill({ contentType: 'application/xml', body: xml });
   });
-  await ready(page, '/es/?tools=voices,play&sound=oh#pro');
+  await ready(page, '/es/?tools=voices,play&sound=oh&pro');
   await page.locator('#scoreTitle').fill('Mi partitura');
   expect(requests).toBe(0);
   await page.locator('#siteMenuToggle').click();
@@ -162,7 +162,7 @@ test('unknown demo identifiers do not import remote files', async ({ page }) => 
 
 test('demo copies stay out of personal scores across edits, reloads and repeated openings', async ({ page }) => {
   await page.route(`**${demoPath}`, (route) => route.fulfill({ contentType: 'application/xml', body: xml }));
-  await ready(page, '/es/#pro');
+  await ready(page, '/es/?pro');
   await page.locator('#scoreTitle').fill('Mi canción');
   const openDemo = async () => {
     await page.locator('#siteMenuToggle').click();
@@ -175,7 +175,7 @@ test('demo copies stay out of personal scores across edits, reloads and repeated
   await expect(page.locator('.score-doc-tab')).toHaveCount(3);
   await page.evaluate(() => window.ScoreStore.flush());
   // Demos are never stored: the index shows only the personal score.
-  await page.goto('/es/#pro');
+  await page.goto('/es/?pro');
   await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();
   await expect(page.locator('.score-doc-tab')).toHaveCount(1);
   await expect(page.locator('#scoreTitle')).toHaveValue('Mi canción');
@@ -193,7 +193,7 @@ test('demo copies stay out of personal scores across edits, reloads and repeated
   await expect(page.locator('#menuScores [role=menuitem]:not(#menuScoresMore)')).toHaveText(['Mi canción']);
 });
 
-test('the published song imports its three choir staves and URL defaults without #pro', async ({ page }) => {
+test('the published song imports its three choir staves and URL defaults without ?pro', async ({ page }) => {
   await ready(page, '/pt/?tools=repeats,dynamics&sound=mm');
   await page.locator('#siteMenuToggle').click();
   await page.locator('[data-demo-url]').click();
@@ -207,7 +207,7 @@ test('the published song imports its three choir staves and URL defaults without
 });
 
 for (const query of ['tools=voices,play', 'sound=oh', 'sound=uh']) {
-  test(`${query} enables choir import without #pro`, async ({ page }) => {
+  test(`${query} enables choir import without ?pro`, async ({ page }) => {
     await ready(page, `/es/?${query}`);
     if (query === 'sound=uh') expect(await page.evaluate(() => window.scoreEditor.score.sound)).toBe('mm');
     await page.locator('#siteMenuToggle').click();

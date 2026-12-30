@@ -806,7 +806,7 @@
           "Com três ou mais sílabas o deslocamento acompanha: liberam-se tantos lugares quantas sílabas foram somadas menos uma, e cada sílaba posterior sobe essa quantidade. Os vazios que já havia entre sílabas são respeitados e as notas ligadas continuam sendo puladas. Se o texto unido passar do comprimento máximo de uma sílaba, o editor avisa e não muda nada.",
           "Tudo pode ser desfeito com <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd>. A letra é salva com a partitura e sai no PDF e no MusicXML; não é exportada para MIDI nem importada do MusicXML, e não vai na área de transferência ao copiar notas."
         ],
-        "tip": "A letra é um recurso Pro: a ferramenta aparece quando o endereço termina em #pro e pode ser ocultada com a caixa <em>Letra da canção</em> dos ajustes sem apagar nada. As sílabas ocultas continuam sendo desenhadas e exportadas, mas já não se editam."
+        "tip": "A letra é um recurso Pro: a ferramenta aparece quando o endereço inclui ?pro e pode ser ocultada com a caixa <em>Letra da canção</em> dos ajustes sem apagar nada. As sílabas ocultas continuam sendo desenhadas e exportadas, mas já não se editam."
       },
       "move-tab": {
         "steps": [

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 for (const instrument of ['piano', 'voices']) {
   test(`Shift+click selects a whole legend voice for deletion and undo (${instrument})`, async ({ page }) => {
-    await page.goto('/es/#pro');
+    await page.goto('/es/?pro');
     await page.waitForFunction(() => window.scoreEditor);
     const before = await page.evaluate((instrument) => {
       const M = window.ScoreModel, editor = window.scoreEditor, score = editor.score;

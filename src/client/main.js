@@ -1,3 +1,8 @@
+import { migrateProHash } from './pro.js';
+
+// Old `#pro` links become `?pro` before anything reads the URL (handoff fragment included).
+migrateProHash();
+
 // Below this width the page shows the "desktop only" screen (see mobile-gate.css) and there is no editor, so none of
 // its code, IndexedDB read or Verovio is fetched: this file is all a phone downloads. If the window is later widened
 // past it, the editor starts then.

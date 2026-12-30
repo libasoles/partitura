@@ -5,7 +5,7 @@ async function open(page, url = '/es/') {
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
 }
 
-for (const url of ['/es/?tools=voices,play#pro', '/es/demos/canto-en-la-rama/#pro']) {
+for (const url of ['/es/?tools=voices,play&pro', '/es/demos/canto-en-la-rama/?pro']) {
   test(`${url}: URL tools start the library off but keep its setting available`, async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.addInitScript(() => {
@@ -29,7 +29,7 @@ for (const url of ['/es/?tools=voices,play#pro', '/es/demos/canto-en-la-rama/#pr
 
 test('settings stay inside a short viewport and all options remain reachable by scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await open(page, '/es/#pro');
+  await open(page, '/es/?pro');
   await page.locator('#scoreSettingsToggle').click();
   const popup = page.locator('#scoreSettingsPopup');
   await expect.poll(async () => {
@@ -95,7 +95,7 @@ test('settings stay inside a short viewport and all options remain reachable by 
 });
 
 test('the drawer explains why the library needs a wider window and closes with Escape', async ({ page }) => {
-  await open(page, '/es/#pro');
+  await open(page, '/es/?pro');
   await page.locator('#scoreSettingsToggle').click();
   const popup = page.locator('#scoreSettingsPopup');
   const library = popup.getByRole('checkbox', { name: 'Biblioteca de patrones', exact: true });
@@ -166,7 +166,7 @@ test('the cog is the first sidebar tool and the dialog switches instrument, temp
 });
 
 test('Voces is off by default; turning it on colours each voice and shows a 1-4 legend', async ({ page }) => {
-  await open(page, '/es/#pro');
+  await open(page, '/es/?pro');
   await expect(page.locator('.score-voice-legend')).toHaveCount(0);
   await page.locator('#scoreSettingsToggle').click();
   const popup = page.locator('#scoreSettingsPopup');

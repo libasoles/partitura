@@ -18,7 +18,7 @@ async function open(page, { patternItems, ...extra } = {}) {
     localStorage.setItem('scoreEditor.tabs.v1', JSON.stringify({ active: 0, scores: [score] }));
     localStorage.setItem('partitura.settings.v1', JSON.stringify(extra));
   }, { score, extra });
-  await page.goto('/es/#pro');
+  await page.goto('/es/?pro');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
 }
 
@@ -42,7 +42,7 @@ test('the library is Pro only and preserves saved patterns without Pro', async (
   await expect(page.getByRole('checkbox', { name: 'Biblioteca de patrones', exact: true })).toHaveCount(0);
   await expect(page.locator('.score-library')).toBeHidden();
   await page.keyboard.press('Escape');
-  await page.goto('/es/#pro');
+  await page.goto('/es/?pro');
   await page.reload();
   await expect(page.locator('.score-pattern')).toHaveCount(1);
 });

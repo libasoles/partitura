@@ -7,7 +7,7 @@ const score = (extra = {}) => ({
 
 const staves = (page) => page.locator('#scoreStage g.measure').first().locator(':scope > g.staff');
 
-async function open(page, hash = '#pro', extra = {}) {
+async function open(page, hash = '?pro', extra = {}) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript((data) => {
@@ -52,7 +52,7 @@ test('Pro: the voices category offers join and split, asking which staves or voi
 });
 
 test('without the voices tool, or without Pro, there is no join/split button', async ({ page }) => {
-  await open(page, '#pro', { tools: { voices: false } });
+  await open(page, '?pro', { tools: { voices: false } });
   await expect(page.locator('#scoreJoin')).toHaveCount(0);
 });
 

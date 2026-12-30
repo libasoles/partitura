@@ -24,7 +24,7 @@ test('the selected choir fonts and piano/guitar sounds load on demand and can be
       }
     };
   });
-  await page.goto('/es/#pro');
+  await page.goto('/es/?pro');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await page.locator('#scoreSettingsToggle').click();
   for (const { name } of ARCHIVE_CHOIRS) await expect(page.getByRole('radio', { name, exact: true })).toHaveCount(1);

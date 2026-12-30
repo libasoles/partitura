@@ -41,8 +41,8 @@ async function parse(page, url, sources) {
   }, sources);
 }
 
-test('with Voces (#pro), independent voices of one staff go to one staff each, unison included', async ({ page }) => {
-  const [three, silent, one] = await parse(page, '/es/#pro', [threeVoices, withSilentVoice, oneVoice]);
+test('with Voces (?pro), independent voices of one staff go to one staff each, unison included', async ({ page }) => {
+  const [three, silent, one] = await parse(page, '/es/?pro', [threeVoices, withSilentVoice, oneVoice]);
   expect(three.instrument).toBe('voices');
   expect(three.staves).toBe(3);
   // sol4 = 39, si4 = 41, re4 = 36, fa4 = 38
@@ -64,7 +64,7 @@ test('lyrics in the file become syllables on the staff of their voice', async ({
     + note('G', 4, 3, 'half', 2, `<dot/>${lyric('su')}`) + back
     + note('D', 4, 2, 'half', 3) + note('F', 4, 1, 'quarter', 3, lyric('frey')),
   );
-  const [result] = await parse(page, '/es/#pro', [sung]);
+  const [result] = await parse(page, '/es/?pro', [sung]);
   expect(result.lyrics).toEqual({ 0: [{ at: 0, text: 'Quien' }, { at: 0, text: 'su', s: 1 }, { at: 48, text: 'frey', s: 2 }] });
 });
 
