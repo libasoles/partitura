@@ -1166,6 +1166,8 @@
     ]
   },
   "mobileLibrary": {
+    "install": "Instalar app",
+    "installIos": "Tocá Compartir y después «Agregar a inicio».",
     "title": "Mis partituras",
     "loading": "Cargando tus partituras…",
     "empty": "Todavía no tenés partituras. Creá la primera desde una computadora.",

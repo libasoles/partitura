@@ -1,6 +1,7 @@
 // A signed-in phone (main.js): the account's scores as a list, and one of them to read and play (`?score=<uid>`). It
 // only reads `GET /api/workspace`; nothing here writes, so a score cannot be changed from a phone.
 import { clearSessionCookie, currentUser } from './auth.js';
+import { offerInstall } from './app-install.js';
 import { startEditor } from './runtime.js';
 
 function leave() {
@@ -83,7 +84,10 @@ export async function openPhoneAccount({ bindActions, fromSignIn = false }) {
     const uid = new URLSearchParams(location.search).get('score');
     const score = uid && data.scores.find((one) => one && one.uid === uid);
     if (score) await view(score, me.user, bindActions);
-    else renderList(root, data);
+    else {
+      renderList(root, data);
+      offerInstall(root);
+    }
   } catch (error) {
     console.error(error);
     document.documentElement.classList.remove('phone-viewer');
