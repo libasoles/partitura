@@ -82,3 +82,49 @@ test('signed out: the button signs in only', async ({ page }) => {
   expect(writes).toHaveLength(1);
   expect(writes[0]).toContain('"loginOnly":true');
 });
+
+test('the installation is offered only with a session', async ({ page, context, baseURL }) => {
+  await api(page, []);
+  await page.goto('/es/');
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(0);
+  await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
+  await page.goto('/es/');
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/app-es.webmanifest');
+  const manifest = await (await page.request.get('/app-es.webmanifest')).json();
+  expect(manifest).toMatchObject({ start_url: '/es/', display: 'standalone' });
+  for (const icon of manifest.icons) expect((await page.request.get(icon.src)).status()).toBe(200);
+  await page.evaluate(() => {
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    event.prompt = async () => { window.prompted = true; };
+    window.dispatchEvent(event);
+  });
+  await page.getByRole('button', { name: 'Instalar app' }).click();
+  expect(await page.evaluate(() => window.prompted)).toBe(true);
+});
+
+test('on an iPhone the button explains how to install', async ({ page, context, baseURL }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: false }));
+  await page.addInitScript(() => Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 }));
+  await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
+  await api(page, []);
+  await page.goto('/es/');
+  await page.getByRole('button', { name: 'Instalar app' }).click();
+  await expect(page.locator('#mobileInstallHelp')).toContainText('Agregar a inicio');
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/ios.png` });
+});
+
+test('the installed app: logo and sign-in when signed out, the list without the install button when signed in', async ({ page, context, baseURL }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  await api(page, []);
+  await page.goto('/es/');
+  await expect(page.locator('.mobile-gate__logo')).toBeVisible();
+  await expect(page.locator('#mobileSignIn')).toBeVisible();
+  for (const hidden of ['#mobileGateTitle', '.mobile-gate__intro', '.mobile-gate__features', '.site-footer']) await expect(page.locator(hidden)).toBeHidden();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/app.png` });
+  await page.locator('#mobileSignIn').click();
+  await expect(page.locator('#accountDialog')).toBeVisible();
+  await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
+  await page.goto('/es/');
+  await expect(page.locator('.mobile-library li')).toHaveCount(2);
+  await expect(page.locator('.mobile-library__install')).toBeHidden();
+});

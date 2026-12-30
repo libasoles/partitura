@@ -1169,6 +1169,8 @@
     ]
   },
   "mobileLibrary": {
+    "install": "Install app",
+    "installIos": "Tap Share, then “Add to Home Screen”.",
     "title": "My scores",
     "loading": "Loading your scores…",
     "empty": "You have no scores yet. Create the first one from a computer.",

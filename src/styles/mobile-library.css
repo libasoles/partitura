@@ -18,11 +18,14 @@ html.phone-account .site-header--editor .account { margin-left: auto; }
 }
 .mobile-library li span { font-size: 0.85rem; color: var(--ink-soft); }
 .mobile-library__retry { padding: 0.6rem 1.2rem; border: 1px solid var(--rule); border-radius: 999px; background: none; color: var(--ink); font: inherit; }
+.mobile-library__install { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.75rem; padding: 0.5rem 0; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: 0.9rem; }
+.mobile-library__install-help { margin: 0.25rem 0 0; font-size: 0.9rem; color: var(--ink-soft); }
+.mobile-library :is(.mobile-library__install, .mobile-library__install-help)[hidden] { display: none; }
 .mobile-library__back { display: none; }
 
 html.phone-viewer .mobile-library { margin-top: 1rem; }
 html.phone-viewer .mobile-library__back { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0; color: var(--ink); font-weight: 600; text-decoration: none; }
-html.phone-viewer :is(.mobile-library__title, .mobile-library__body, .site-footer) { display: none; }
+html.phone-viewer :is(.mobile-library__title, .mobile-library__body, .mobile-library__install, .mobile-library__install-help, .site-footer) { display: none; }
 html.phone-viewer .score-editor { display: block; }
 html.phone-viewer .score-editor .score-workspace { display: block; }
 html.phone-viewer .score-editor :is(.score-doc-tabs, .score-toolbar, .score-status, .score-side, .score-side-track, .score-rows, .score-playback, .score-voice-legend, .score-interval-toggle, .score-chord-names-toggle) { display: none; }
@@ -31,3 +34,10 @@ html.phone-viewer .score-editor .score-author { grid-column: 1 / -1; grid-row: 2
 html.phone-viewer .score-editor .score-author input { text-align: left; }
 /* Always at hand, however long the score is. */
 html.phone-viewer .mobile-play { display: flex; position: sticky; bottom: 1.25rem; z-index: 5; width: 3.25rem; height: 3.25rem; margin-bottom: 1.25rem; background: var(--paper); }
+
+/* The installed app, signed out: only the logo and the sign-in button. */
+html.phone-app :is(.mobile-gate__intro, .mobile-gate__features, .mobile-gate__hero > :not(.mobile-gate__logo), .welcome-banner, .score-editor, .beta-badge, .beta-popover, .site-footer),
+html.phone-app .site-header--editor :is(.brand, .site-menu) { display: none; }
+html.phone-app .mobile-gate { display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 2rem; min-height: calc(100svh - 4rem); margin: 0; }
+html.phone-app .mobile-gate__hero { min-height: 0; padding: 0; }
+html.phone-app .mobile-gate__login { position: static; padding: 0 0.6rem; font-size: 1rem; }

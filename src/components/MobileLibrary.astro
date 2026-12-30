@@ -1,6 +1,7 @@
 ---
 // La página de un teléfono con sesión: la lista de sus partituras y, al elegir una, la vuelta a la lista sobre la
 // partitura (que dibuja y toca el editor, sin poder editarla). La completa phone-account.js; sin sesión queda oculta.
+// En la app instalada y sin sesión (`phone-app`), MobileGate se reduce al logo y el botón de login.
 import { PHONE_QUERY } from '../client/phone.js';
 import { strings, type Locale } from '../i18n';
 import '../styles/mobile-library.css';
@@ -12,11 +13,11 @@ interface Props {
 const { locale } = Astro.props;
 const t = strings(locale).mobileLibrary;
 // Antes del primer dibujo, para que un teléfono con sesión no vea ni un instante la página sin sesión.
-const boot = `try{if(/(?:^|;\\s*)pa=1(?:;|$)/.test(document.cookie)&&matchMedia(${JSON.stringify(PHONE_QUERY)}).matches){var c=document.documentElement.classList;c.add('phone-account');if(new URLSearchParams(location.search).get('score'))c.add('phone-viewer')}}catch(e){}`;
+const boot = `try{if(matchMedia(${JSON.stringify(PHONE_QUERY)}).matches){var c=document.documentElement.classList;if(/(?:^|;\\s*)pa=1(?:;|$)/.test(document.cookie)){c.add('phone-account');if(new URLSearchParams(location.search).get('score'))c.add('phone-viewer')}else if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)c.add('phone-app')}}catch(e){}`;
 ---
 
 <script is:inline set:html={boot} />
-<section id="mobileLibrary" class="mobile-library" data-strings={JSON.stringify(t)}>
+<section id="mobileLibrary" class="mobile-library" data-strings={JSON.stringify(t)} data-manifest={`/app-${locale}.webmanifest`}>
   <a class="mobile-library__back" href="./">
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
     {t.title}
@@ -24,4 +25,9 @@ const boot = `try{if(/(?:^|;\\s*)pa=1(?:;|$)/.test(document.cookie)&&matchMedia(
   <h2 class="mobile-library__title">{t.title}</h2>
   <div class="mobile-library__body"><p class="mobile-library__message" role="status">{t.loading}</p></div>
   <button type="button" class="mobile-library__retry" hidden>{t.retry}</button>
+  <button type="button" class="mobile-library__install" aria-controls="mobileInstallHelp" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13V7"/><path d="m9 10 3 3 3-3"/><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+    {t.install}
+  </button>
+  <p class="mobile-library__install-help" id="mobileInstallHelp" hidden>{t.installIos}</p>
 </section>
