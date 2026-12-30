@@ -5,7 +5,7 @@
 
 html.phone-account .mobile-library { display: block; margin-top: -2.75rem; }
 html.phone-account .mobile-library > :is(.mobile-library__title, .mobile-library__back) { position: relative; z-index: 21; }
-html.phone-account :is(.mobile-gate, .welcome-banner, .score-editor, .beta-badge, .beta-popover),
+html.phone-account :is(.mobile-gate, .welcome-banner, .score-editor, .beta-badge, .beta-popover, .site-footer),
 html.phone-account .site-header--editor :is(.brand, .site-menu) { display: none; }
 html.phone-account .site-header--editor .account { margin-left: auto; }
 
