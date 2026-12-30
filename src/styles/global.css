@@ -352,11 +352,26 @@ input:where([type="text"], [type="search"], [type="email"], [type="url"], [type=
 
 /* ----- Footer and legal pages ----- */
 
+/* The footer sits at the bottom of the viewport on a short page and below the content on a long one: the body is
+   at least one viewport tall, reserves the footer's height (plus the 4rem gap) and the footer is pinned to its end. */
+body:has(> .site-footer) {
+  --footer-height: 3.3rem;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: calc(4rem + var(--footer-height));
+}
 .site-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--footer-height);
   max-width: var(--page);
-  margin: 4rem auto 0;
-  padding: 1rem var(--gutter) 0.9rem; /* at the end of the page the link sits level with the beta badge */
+  margin: 0 auto;
+  padding: 1rem var(--gutter) 0.9rem; /* the link sits level with the beta badge */
   font-size: 0.85rem;
+  line-height: 1.6;
   text-align: right;
 }
 .site-footer a { color: var(--ink-soft); text-decoration: none; }
