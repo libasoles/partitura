@@ -75,7 +75,10 @@
   font-weight: 600;
   text-decoration: none;
 }
-.mobile-gate__login { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.4rem; border: 1px solid var(--rule); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-weight: 600; }
+/* Same box as the button it replaced, so the hero keeps its spacing. */
+.mobile-gate__cta-gap { display: inline-block; padding: 0.7rem 0; }
+/* Top right, where the signed-in avatar goes; above the (empty) sticky header. */
+.mobile-gate__login { position: absolute; top: 0.5rem; right: var(--gutter); z-index: 21; padding-right: 0; font-size: 0.9rem; }
 .mobile-gate__cta--ghost { background: none; color: var(--ink); border: 1px solid var(--rule); }
 .mobile-gate__hint { margin: 2.2rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
 .mobile-gate__hint::after { content: "↓"; display: block; font-size: 1.2rem; }
