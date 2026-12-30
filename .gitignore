@@ -20,3 +20,7 @@ playwright-report/
 TODO.md
 preguntasExistenciales.txt
 .cloudflare/
+
+# Secrets locales del Worker (cf dev)
+.dev.vars
+.dev.vars.*

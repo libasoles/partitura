@@ -1,8 +1,8 @@
 name: Deploy
 
-# Build y tests acá; después `cf deploy` (desde worker/, el proyecto de Cloudflare) sube el Worker `partitura` con dist/
-# como static assets. Requiere los secrets CLOUDFLARE_API_TOKEN (Workers Scripts Edit, Workers Routes Edit) y
-# CLOUDFLARE_ACCOUNT_ID.
+# Build y tests acá; después se aplican las migraciones de D1 (worker/migrations) y `cf deploy` (desde worker/, el
+# proyecto de Cloudflare) sube el Worker `partitura` con dist/ como static assets. Requiere los secrets
+# CLOUDFLARE_API_TOKEN (Workers Scripts Edit, Workers Routes Edit, D1 Edit) y CLOUDFLARE_ACCOUNT_ID.
 
 on:
   push:
@@ -39,6 +39,15 @@ jobs:
       - run: npm run build
 
       - run: npm test
+
+      # Antes del deploy: el código nuevo puede necesitar las tablas nuevas. Las migraciones deben ser compatibles con
+      # el Worker anterior (solo agregar). El id es el de `DB` en worker/cloudflare.config.ts.
+      - name: Migraciones de D1
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx cf d1 migrations apply 3210d781-f514-4838-9acc-6dff98d2f825
 
       - name: Publicar en Cloudflare Workers
         working-directory: worker

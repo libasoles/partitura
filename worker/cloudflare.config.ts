@@ -8,6 +8,8 @@ export default defineConfig({
     name: 'partitura',
     entrypoint,
     compatibilityDate: '2026-12-29',
+    // Better Auth usa AsyncLocalStorage (node:async_hooks).
+    compatibilityFlags: ['nodejs_compat'],
     assets: {
       // Astro usa trailingSlash: 'always' y build.format 'directory' (/es/ -> es/index.html).
       htmlHandling: 'force-trailing-slash',
@@ -17,6 +19,22 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      // Cuentas (Better Auth) y partituras en la nube. Migraciones en migrations/ (cf d1 migrations apply <id>).
+      DB: bindings.d1({ name: 'partitura', id: '3210d781-f514-4838-9acc-6dff98d2f825' }),
+      // Rate limit de /api/auth/* por IP y de envíos de enlace por email (por dirección y por IP).
+      AUTH_LIMIT: bindings.rateLimit({ namespace: '2101', simple: { limit: 30, period: 60 } }),
+      MAIL_LIMIT: bindings.rateLimit({ namespace: '2102', simple: { limit: 3, period: 60 } }),
+      // Email Service: el remitente debe ser de un dominio dado de alta (partitura.com.ar). Mientras no lo esté,
+      // el envío falla y /api/auth/sign-in/magic-link responde 503 `email_send_failed`.
+      EMAIL: bindings.sendEmail({ allowedSenderAddresses: ['no-reply@partitura.com.ar'] }),
+      EMAIL_FROM: bindings.text('no-reply@partitura.com.ar'),
+      // Solo desarrollo: worker/.dev.vars lo pone en 1 y los enlaces se guardan en D1 (/api/dev/last-magic-link) en
+      // vez de enviarse. En producción queda en 0.
+      DEV_MAGIC_LINKS: bindings.text('0'),
+      // BETTER_AUTH_SECRET es obligatorio (secret del Worker; en local, worker/.dev.vars).
+      BETTER_AUTH_SECRET: bindings.secret(),
+      // GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET son opcionales: se cargan como secrets del Worker y, mientras no
+      // existan, el login con Google responde 503. No se declaran acá para que el deploy no los exija.
     },
   },
 });

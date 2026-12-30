@@ -40,11 +40,11 @@ El editor también se consume durante el build de guitar-chords, desde una revis
 
 ## Deploy
 
-El sitio corre en **Cloudflare Workers**: el Worker `partitura` sirve `dist/` como static assets y reserva `/api/*` para la API (por ahora responde 404 JSON). El proyecto de Cloudflare vive en `worker/`, con su propio `package.json` (`cf` y `wrangler`):
+El sitio corre en **Cloudflare Workers**: el Worker `partitura` sirve `dist/` como static assets y atiende `/api/*` (cuentas con Better Auth y partituras en D1; ver `AGENTS.md`). El proyecto de Cloudflare vive en `worker/`, con su propio `package.json` (`cf` y `wrangler`):
 
 - `worker/cloudflare.config.ts`: nombre, fecha de compatibilidad, binding `ASSETS`, manejo de HTML (`force-trailing-slash`, como `trailingSlash: 'always'` de Astro), `404-page` (`dist/404.html`) y `runWorkerFirst: ['/api/*']` (lo demás se sirve directo, con `public/_headers` y `public/_redirects`).
 - `worker/wrangler.config.ts`: solo `assetsDirectory: '../dist'` (`cloudflare.config.ts` no admite el directorio de assets).
-- `worker/index.ts`: el `fetch` del Worker.
+- `worker/index.ts`: el `fetch` del Worker (router de `/api/*`); `auth.ts`, `email.ts` y `scores.ts`, la API; `migrations/`, las tablas de D1.
 
 Por qué un proyecto aparte: `cf` detecta Astro en el `package.json` de la raíz e intenta un build con el adaptador de Cloudflare (que no usamos: la salida es estática). En `worker/` no hay framework, así que `cf` delega en Wrangler.
 
@@ -60,3 +60,43 @@ cd worker && npx cf deploy        # deploy manual (requiere `npx cf auth login`)
 En cada push a `main`, GitHub Actions (`.github/workflows/deploy.yml`) hace `npm ci`, build y `npm test`, y después `npx cf deploy` desde `worker/`. Secrets del repo: `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit, Workers Routes Edit, D1 Edit) y `CLOUDFLARE_ACCOUNT_ID`. URL de respaldo: https://partitura.juanacabrera.workers.dev.
 
 Para un secret suelto (cf todavía no lo soporta): `npx wrangler secret put <NOMBRE> --name partitura` (desde `worker/`), o `cf deploy --secrets-file <archivo>`.
+
+## API, D1 y login en local
+
+La base es D1 `partitura` (id en `worker/cloudflare.config.ts`, binding `DB`). Las migraciones viven en `worker/migrations/` y se aplican con `cf` (mismo formato y tabla `d1_migrations` que Wrangler):
+
+```bash
+cd worker
+npx cf d1 migrations apply 3210d781-f514-4838-9acc-6dff98d2f825 --local   # D1 local (.cloudflare/state), una vez y tras cada migración nueva
+npx cf d1 migrations apply 3210d781-f514-4838-9acc-6dff98d2f825           # la remota (CI lo hace en cada deploy)
+npx cf d1 migrations create <nombre>                                       # archivo nuevo, numerado
+```
+
+Secrets y variables locales en `worker/.dev.vars` (ignorado por git; `cf dev` lo lee):
+
+```
+BETTER_AUTH_SECRET=<openssl rand -base64 32>
+DEV_MAGIC_LINKS=1
+```
+
+Con `DEV_MAGIC_LINKS=1` el enlace de acceso no se envía: se guarda en D1 local y se obtiene con `GET /api/dev/last-magic-link?email=<dirección>` (`{ url }`; solo existe con ese flag). Recorrido completo con curl (cookie jar):
+
+```bash
+npm run build && cd worker && npx cf dev -- --port 8788
+B=http://localhost:8788
+curl -c jar -b jar -H "Origin: $B" -H 'Content-Type: application/json' -d '{"email":"ana@example.com","callbackURL":"/es/"}' $B/api/auth/sign-in/magic-link
+curl -c jar -b jar "$(curl -s "$B/api/dev/last-magic-link?email=ana@example.com" | node -pe 'JSON.parse(require("fs").readFileSync(0)).url')"
+curl -b jar $B/api/me
+```
+
+Los POST/PUT/DELETE necesitan `Origin` (CSRF). Google necesita `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (en `.dev.vars` solo si se declaran; en producción, como secrets del Worker) con el redirect `<origen>/api/auth/callback/google`.
+
+Secrets del Worker en producción: `BETTER_AUTH_SECRET` (cargado) y, cuando existan, `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`:
+
+```bash
+cd worker && npx wrangler secret put GOOGLE_CLIENT_ID --name partitura
+```
+
+**Correo**: el enlace sale por Cloudflare Email Service (binding `EMAIL`, remitente `no-reply@partitura.com.ar`). Requiere la zona `partitura.com.ar` activa en Cloudflare y el dominio dado de alta en Email Service (registros SPF/DKIM); en el plan Free de Workers solo se puede enviar a direcciones verificadas. Mientras tanto, pedir un enlace en producción responde 503 (`email_send_failed`).
+
+Tests de la API sin servidor: `node --test test/worker-scores.test.mjs test/worker-auth.test.mjs` (incluidos en `npm test`; usan `node:sqlite` con las migraciones reales).
