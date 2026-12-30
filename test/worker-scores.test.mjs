@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createD1 } from './d1-shim.mjs';
-import { MAX_SCORE_BYTES, routeScores } from '../worker/scores.ts';
+import { MAX_MIGRATE_BYTES, MAX_SCORE_BYTES, routeScores } from '../worker/scores.ts';
 
 const ORIGIN = 'https://partitura.com.ar';
 
@@ -187,12 +187,101 @@ test('validación de uid, cuerpo, tamaño y updated', async () => {
   assert.equal((await call(db, 'u1', 'PUT', '/api/scores/abcd1', { data: score('x'), updated: Date.now() + 3 * 864e5 })).status, 400);
   const big = await call(db, 'u1', 'PUT', '/api/scores/abcd1', { data: score('x', { pad: 'x'.repeat(MAX_SCORE_BYTES) }), updated: 1 });
   assert.equal(big.status, 413);
-  assert.equal((await call(db, 'u1', 'POST', '/api/migrate', { scores: [score('x', { uid: 'bad uid' })] })).status, 400);
-  assert.equal((await call(db, 'u1', 'POST', '/api/migrate', { scores: [score('x', { uid: 'same1' }), score('y', { uid: 'same1' })] })).status, 400);
   assert.equal((await call(db, 'u1', 'POST', '/api/migrate', { scores: 'x' })).status, 400);
-  // Nada de lo rechazado se guardó, ni marcó la migración.
+  assert.equal((await call(db, 'u1', 'POST', '/api/scores', { scores: 'x' })).status, 400);
+  // Un cuerpo inválido no guarda nada ni marca la migración.
   assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS n FROM scores').get().n, 0);
   assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS n FROM migrations').get().n, 0);
+});
+
+test('migrate: cada partitura se valida sola; las inválidas vuelven en `rejected` y el resto se guarda', async () => {
+  const db = createD1();
+  const res = await call(db, 'u1', 'POST', '/api/migrate', {
+    activeUid: 'good2',
+    order: ['good2', 'good1'],
+    scores: [
+      score('Buena', { uid: 'good1', updated: 10 }),
+      score('Uid mala', { uid: 'bad uid' }),
+      score('Grande', { uid: 'big01', updated: 10, pad: 'x'.repeat(MAX_SCORE_BYTES) }),
+      score('Repetida', { uid: 'good1', updated: 11 }),
+      'no es una partitura',
+      score('Otra', { uid: 'good2', updated: 'ayer' }),
+      score('Futuro', { uid: 'good2', updated: Date.now() + 3 * 864e5 }),
+    ],
+    folders: [],
+  });
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.uids, ['good1', 'good2']);
+  assert.deepEqual(res.body.rejected, [
+    { uid: 'bad uid', index: 1, error: 'invalid_uid' },
+    { uid: 'big01', index: 2, error: 'score_too_large' },
+    { uid: 'good1', index: 3, error: 'duplicate_uid' },
+    { uid: null, index: 4, error: 'invalid_uid' },
+    { uid: 'good2', index: 5, error: 'invalid_updated' },
+  ]);
+  const ws = (await call(db, 'u1', 'GET', '/api/workspace')).body;
+  assert.deepEqual(ws.scores.map((one) => one.title), ['Futuro', 'Buena'], 'orden y activa del workspace completo');
+  assert.equal(ws.active, 0);
+  assert.ok(ws.scores[0].updated <= Date.now(), 'un updated adelantado se recorta al reloj del servidor');
+  assert.equal(db.sqlite.prepare('SELECT count FROM migrations').get().count, 2);
+  // La cuenta quedó migrada: una segunda migración sigue respondiendo 409 y no guarda nada.
+  const again = await call(db, 'u1', 'POST', '/api/migrate', { scores: [score('Tarde', { uid: 'late1', updated: 1 })] });
+  assert.equal(again.status, 409);
+  assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS n FROM scores').get().n, 2);
+});
+
+test('migrate y POST /api/scores: el tope de 1000 acepta hasta llenarlo y rechaza el resto', async () => {
+  const db = createD1();
+  const many = (from, n) => Array.from({ length: n }, (_, i) => score(`n${from + i}`, { uid: `loc${String(from + i).padStart(5, '0')}`, updated: 1 }));
+  const first = await call(db, 'u1', 'POST', '/api/migrate', { scores: many(0, 990), folders: [] });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.uids.length, 990);
+  // Una partitura que ya está en la nube no cuenta como nueva.
+  const rest = await call(db, 'u1', 'POST', '/api/scores', { scores: [...many(985, 10), ...many(995, 10)] });
+  assert.equal(rest.status, 200);
+  assert.equal(rest.body.uids.length, 15);
+  assert.deepEqual(rest.body.rejected.map((one) => one.error), Array(5).fill('too_many_scores'));
+  assert.deepEqual(rest.body.rejected.map((one) => one.uid), many(1000, 5).map((one) => one.uid));
+  assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS n FROM scores').get().n, 1000);
+});
+
+test('POST /api/scores: last-write-wins como el PUT y sin tocar workspace ni migración', async () => {
+  const db = createD1();
+  await call(db, 'u1', 'PUT', '/api/scores/abcd1', { data: score('Nueva'), updated: 200 });
+  const res = await call(db, 'u1', 'POST', '/api/scores', { scores: [score('Vieja', { uid: 'abcd1', updated: 100 }), score('Otra', { uid: 'abcd2', updated: 100 })] });
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { uids: ['abcd1', 'abcd2'], rejected: [] });
+  const ws = (await call(db, 'u1', 'GET', '/api/workspace')).body;
+  assert.deepEqual(ws.scores.map((one) => one.title), ['Nueva', 'Otra']);
+  assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS n FROM migrations').get().n, 0);
+  assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS n FROM workspaces').get().n, 0);
+  assert.equal((await call(db, 'u1', 'GET', '/api/scores')).status, 405);
+});
+
+test('migrate: tope del cuerpo (16 MB) y sentencias de D1 de hasta 25 filas y ~1,9 MB', async () => {
+  const db = createD1();
+  const tooBig = await call(db, 'u1', 'POST', '/api/migrate', { scores: [score('x', { uid: 'abcd1', pad: 'x'.repeat(MAX_MIGRATE_BYTES) })] });
+  assert.equal(tooBig.status, 413);
+  assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS n FROM migrations').get().n, 0);
+
+  const original = db.prepare.bind(db);
+  const statements = [];
+  db.prepare = (sql) => {
+    const statement = original(sql);
+    const bind = statement.bind.bind(statement);
+    statement.bind = (...params) => {
+      if (sql.startsWith('INSERT INTO scores')) statements.push(params.filter((p) => typeof p === 'string' && p.startsWith('{')).reduce((n, p) => n + p.length, 0));
+      return bind(...params);
+    };
+    return statement;
+  };
+  // 12 partituras de ~600 KB: ~7 MB en una petición, en sentencias de a 3.
+  const scores = Array.from({ length: 12 }, (_, i) => score(`g${i}`, { uid: `big${String(i).padStart(2, '0')}`, updated: 1, pad: 'x'.repeat(600 * 1024) }));
+  const res = await call(db, 'u1', 'POST', '/api/migrate', { scores, folders: [] });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.uids.length, 12);
+  assert.ok(statements.length >= 4, `${statements.length} sentencias`);
+  assert.ok(statements.every((bytes) => bytes <= 1_900_000), statements.join(', '));
 });
 
 test('rutas desconocidas y métodos', async () => {

@@ -2888,6 +2888,32 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 }
 @media print { .autosave-status { display: none; } }
 
+/* Scores the cloud refused (remote-storage.js): persistent, above the autosave status. Icon first, in a fixed slot. */
+.autosave-held {
+  position: fixed;
+  right: 1rem;
+  bottom: 2.6rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #e3b4a8;
+  border-radius: 8px;
+  background: #fff6f3;
+  color: #7a2e1d;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  box-shadow: 0 2px 8px rgb(20 22 28 / 10%);
+}
+.autosave-held[hidden] { display: none; }
+.autosave-held .lucide { flex: none; margin-top: 0.1rem; }
+.autosave-held strong { display: block; font-weight: 600; }
+.autosave-held ul { margin: 0.15rem 0 0; padding: 0; list-style: none; }
+.autosave-held li + li { margin-top: 0.15rem; }
+@media print { .autosave-held { display: none; } }
+
 /* Scores drawer (Pro): every saved score, in folders. */
 .scores-drawer { position: fixed; inset: 0; z-index: 60; display: flex; }
 .scores-drawer[hidden] { display: none; }

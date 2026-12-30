@@ -1,7 +1,8 @@
 // The cloud store's core (src/client/remote-sync.js): the diff of each editor save, the outbox and its retries.
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyOutbox, createSync, RETRY_DELAYS } from '../src/client/remote-sync.js';
+import { applyOutbox, createSync, heldOps, RETRY_DELAYS } from '../src/client/remote-sync.js';
+import { withoutUploaded } from '../src/client/storage.js';
 
 const score = (uid, updated, extra = {}) => ({ uid, updated, title: `T ${uid}`, rows: [[]], ...extra });
 
@@ -141,24 +142,111 @@ test('coming back online (or visible) retries at once and empties the outbox', a
   }
 });
 
-test('a stale write (409) counts as done; a request the server refuses (400) is dropped; 5xx is retried', async () => {
+test('a stale write (409) counts as done; a refused score (400) is held, not lost; 5xx is retried', async () => {
   const answers = { aaaaaaaa: [409], bbbbbbbb: [400], cccccccc: [503, 200] };
   const { sync, sent } = harness((op) => (op.uid ? answers[op.uid].shift() : 200));
   mock.timers.enable({ apis: ['setTimeout'] });
-  const warn = mock.method(console, 'warn', () => {});
   try {
     sync.start(null);
     await sync.save({ active: 0, scores: [score('aaaaaaaa', 1), score('bbbbbbbb', 1), score('cccccccc', 1)], folders: [] });
-    assert.equal(sync.pending(), 2, 'c (503) and the workspace wait');
+    assert.equal(sync.ops().length, 2, 'c (503) and the workspace wait');
     mock.timers.tick(RETRY_DELAYS[0]);
     await settle();
-    assert.equal(sync.pending(), 0);
+    assert.equal(sync.ops().length, 0);
     assert.deepEqual(sent.map((op) => op.uid || 'ws'), ['aaaaaaaa', 'bbbbbbbb', 'cccccccc', 'cccccccc', 'ws']);
-    assert.equal(warn.mock.callCount(), 1);
+    assert.deepEqual(sync.held().map((one) => [one.uid, one.error]), [['bbbbbbbb', 'invalid']]);
+    assert.equal(sync.pending(), 0, 'the queue is empty; the held score is reported apart');
   } finally {
-    warn.mock.restore();
     mock.timers.reset();
   }
+});
+
+// A harness that also records the held record and the notice.
+function heldHarness(answer) {
+  const base = harness(answer);
+  const records = [];
+  const notices = [];
+  const sync = createSync({
+    request: async (op) => { base.sent.push(op); return answer(op); },
+    persistHeld: async (value) => { records.push(value); },
+    onHeld: (list) => notices.push(list),
+    status: (state) => base.states.push(state),
+    random: () => 0,
+    now: () => 5000,
+  });
+  return { ...base, sync, records, notices };
+}
+
+test('refused scores (413 too large, 403 too many, 400 invalid) are held with their reason; the rest keeps syncing', async () => {
+  const codes = { aaaaaaaa: 413, bbbbbbbb: 403, cccccccc: 400, dddddddd: 200 };
+  const warn = mock.method(console, 'warn', () => {});
+  try {
+    const { sync, sent, records, notices, states } = heldHarness((op) => (op.type === 'put' ? codes[op.uid] : op.type === 'delete' ? 400 : 200));
+    const big = score('aaaaaaaa', 1, { title: 'Grande' });
+    sync.start({ active: 0, scores: [score('eeeeeeee', 1)], folders: [] });
+    await sync.save({ active: 0, scores: [big, score('bbbbbbbb', 1), score('cccccccc', 1), score('dddddddd', 1)], folders: [] });
+    assert.deepEqual(sent.map((op) => `${op.type}:${op.uid || ''}`).sort(), ['delete:eeeeeeee', 'put:aaaaaaaa', 'put:bbbbbbbb', 'put:cccccccc', 'put:dddddddd', 'workspace:'].sort());
+    assert.equal(sync.ops().length, 0, 'every operation left the queue: nothing blocks it');
+    assert.deepEqual(sync.held().map((one) => [one.uid, one.title, one.error]), [
+      ['aaaaaaaa', 'Grande', 'too_large'],
+      ['bbbbbbbb', 'T bbbbbbbb', 'too_many'],
+      ['cccccccc', 'T cccccccc', 'invalid'],
+    ]);
+    assert.deepEqual(Object.keys(records.at(-1)).sort(), ['aaaaaaaa', 'bbbbbbbb', 'cccccccc']);
+    assert.equal(records.at(-1).aaaaaaaa.data.title, 'Grande', 'the held record keeps the whole score');
+    assert.equal(notices.at(-1).length, 3, 'the notice lists the three');
+    assert.equal(warn.mock.callCount(), 1, 'only the refused delete is dropped (with a warning)');
+    assert.equal(states.at(-1), 'saved');
+  } finally {
+    warn.mock.restore();
+  }
+});
+
+test('a later edit of a held score is sent again and a 2xx releases it; deleting it releases it too', async () => {
+  let accept = false;
+  const { sync, sent, records, notices } = heldHarness((op) => (op.type === 'put' && op.uid === 'aaaaaaaa' && !accept ? 413 : 200));
+  sync.start(null);
+  const a = score('aaaaaaaa', 1);
+  const b = score('bbbbbbbb', 1);
+  await sync.save({ active: 0, scores: [a, b], folders: [] });
+  assert.equal(sync.held().length, 1);
+  await sync.save({ active: 0, scores: [{ ...a, updated: 2 }, b], folders: [] });
+  assert.equal(sent.filter((op) => op.uid === 'aaaaaaaa').length, 2, 'the edit was sent again');
+  assert.equal(sync.held().length, 1, 'still refused: still held, with the newer data');
+  assert.equal(records.at(-1).aaaaaaaa.updated, 2);
+  accept = true;
+  await sync.save({ active: 0, scores: [{ ...a, updated: 3 }, b], folders: [] });
+  assert.deepEqual(sync.held(), []);
+  assert.deepEqual(records.at(-1), {}, 'the held record is emptied');
+  assert.deepEqual(notices.at(-1), [], 'the notice goes away');
+
+  accept = false;
+  await sync.save({ active: 0, scores: [{ ...a, updated: 4 }, b], folders: [] });
+  assert.equal(sync.held().length, 1);
+  await sync.save({ active: 0, scores: [b], folders: [] });
+  assert.deepEqual(sync.held(), [], 'deleted by the person: nothing to keep');
+  assert.deepEqual(notices.at(-1), []);
+});
+
+test('at start held scores are layered over the cloud, shown, and sent once more (except too large); a 2xx clears them', async () => {
+  const cloud = { active: 0, scores: [score('aaaaaaaa', 1), score('bbbbbbbb', 1)], folders: [] };
+  const held = {
+    bbbbbbbb: { data: score('bbbbbbbb', 7, { title: 'Mía' }), updated: 7, error: 'too_many' },
+    cccccccc: { data: score('cccccccc', 7), updated: 7, error: 'invalid' },
+    dddddddd: { data: score('dddddddd', 7), updated: 7, error: 'too_large' },
+  };
+  const outbox = [{ type: 'put', uid: 'cccccccc', data: score('cccccccc', 9, { title: 'Editada' }), updated: 9 }];
+  const workspace = applyOutbox(cloud, [...heldOps(held), ...outbox]);
+  assert.deepEqual(workspace.scores.map((one) => one.title), ['T aaaaaaaa', 'Mía', 'Editada', 'T dddddddd'], 'held over the cloud, the outbox over held');
+
+  const { sync, sent, notices } = heldHarness(() => 200);
+  sync.start(workspace, outbox, held);
+  assert.equal(notices[0].length, 3, 'the notice is shown at once');
+  await sync.drain();
+  assert.deepEqual(sent.map((op) => `${op.uid}:${op.updated}`).sort(), ['bbbbbbbb:7', 'cccccccc:9'], 'one retry each; the outbox edit replaces the held copy; too large is not resent');
+  assert.deepEqual(sync.held().map((one) => one.uid), ['dddddddd']);
+  await sync.save({ active: 0, scores: workspace.scores, folders: [] });
+  assert.equal(sent.length, 2, 'nothing else goes');
 });
 
 test('at start the outbox is replayed over the cloud copy and sent; untouched scores are not', async () => {
@@ -191,4 +279,22 @@ test('a 401 stops the sync and keeps the outbox', async () => {
   await sync.save({ active: 0, scores: [score('aaaaaaaa', 1)], folders: [] });
   assert.equal(unauthorized, 1);
   assert.equal(sync.pending(), 2);
+});
+
+test('sign-up compare-and-delete: only scores still stored as uploaded are removed; what another tab saved stays', () => {
+  const one = score('aaaaaaaa', 1);
+  const two = { title: 'Sin uid', rows: [[]], updated: 2 };
+  const three = score('cccccccc', 3);
+  const snapshot = [one, two, three].map((s) => JSON.stringify(s));
+  // Meanwhile another tab edited `three`, added a new score and left a demo.
+  const record = { active: 2, scores: [one, two, { ...three, updated: 4 }, score('dddddddd', 5), { demo: true, title: 'Demo' }], folders: [{ id: 'f1234', name: 'X' }] };
+  const left = withoutUploaded(JSON.parse(JSON.stringify(record)), snapshot);
+  assert.deepEqual(left.scores.map((s) => [s.uid, s.updated]), [['cccccccc', 4], ['dddddddd', 5]]);
+  assert.equal(left.active, 0, 'the active score stays active');
+  assert.deepEqual(left.folders, record.folders);
+  // Everything uploaded (demos never count): nothing left.
+  assert.equal(withoutUploaded({ active: 0, scores: [one, two, { demo: true }] }, snapshot), null);
+  // Each uploaded text removes one copy only.
+  assert.equal(withoutUploaded({ active: 0, scores: [one, one] }, [JSON.stringify(one)]).scores.length, 1);
+  assert.equal(withoutUploaded(null, snapshot), null);
 });

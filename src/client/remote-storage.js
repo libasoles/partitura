@@ -3,9 +3,10 @@
 // remote-sync.js; this file adds the network, IndexedDB and the page events.
 //
 // IndexedDB `partitura-sync` (apart from the anonymous `partitura`, which a signed-in session never reads or writes),
-// store `kv`, one pair of records per user: `outbox:<userId>` (operations not confirmed yet) and `cache:<userId>` (the
-// last workspace this browser saved, so the editor can still open without a connection).
-import { applyOutbox, createSync } from './remote-sync.js';
+// store `kv`, three records per user: `outbox:<userId>` (operations not confirmed yet), `cache:<userId>` (the last
+// workspace this browser saved, so the editor can still open without a connection) and `held:<userId>` (scores the
+// server refused, uid -> { data, updated, error }: they exist only here; see remote-sync.js and the notice below).
+import { applyOutbox, createSync, heldOps } from './remote-sync.js';
 import { showStatus } from './storage.js';
 
 const DB_NAME = 'partitura-sync';
@@ -70,7 +71,64 @@ export async function forgetUser(userId) {
   const store = kv(db);
   await store.del(`outbox:${userId}`);
   await store.del(`cache:${userId}`);
+  await store.del(`held:${userId}`);
   db.close();
+}
+
+// Adds scores to a user's held record (the sign-up migration, for the scores the server rejected). Resolves true only
+// when the write is confirmed: the anonymous copy is deleted after that, never before.
+export async function holdScores(userId, entries) {
+  let db = null;
+  try { db = await openDb(); } catch (e) { return false; }
+  try {
+    const key = `held:${userId}`;
+    return await new Promise((resolve) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const objects = tx.objectStore(STORE);
+      const get = objects.get(key);
+      get.onsuccess = () => objects.put(Object.assign({}, get.result || {}, entries), key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
+    });
+  } catch (e) {
+    return false;
+  } finally {
+    db.close();
+  }
+}
+
+// Persistent notice while some score is held: bottom right, above the autosave status. Not dismissable (it goes away
+// when the server takes the score or the person deletes it). The icon sits first, always in the same slot.
+const CLOUD_OFF = '<svg class="lucide" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></svg>';
+
+function showHeld(list) {
+  const status = document.getElementById('saveStatus');
+  let box = document.getElementById('saveHeld');
+  if (!list.length) {
+    if (box) box.hidden = true;
+    return;
+  }
+  let t = {};
+  try { t = JSON.parse(status && status.dataset.held) || {}; } catch (e) { /* no strings: nothing to show */ }
+  if (!t.title) return;
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'saveHeld';
+    box.className = 'autosave-held';
+    box.setAttribute('role', 'alert');
+    box.innerHTML = CLOUD_OFF + '<div><strong></strong><ul></ul></div>';
+    (status ? status.parentNode : document.body).insertBefore(box, status);
+  }
+  box.querySelector('strong').textContent = t.title;
+  const items = box.querySelector('ul');
+  items.textContent = '';
+  for (const one of list) {
+    const li = document.createElement('li');
+    li.textContent = (t[one.error] || t.invalid).replace('{title}', one.title.trim() || t.untitled);
+    items.append(li);
+  }
+  box.hidden = false;
 }
 
 export async function initRemoteStorage({ user, saveDelay = 300 }) {
@@ -79,11 +137,14 @@ export async function initRemoteStorage({ user, saveDelay = 300 }) {
   const store = kv(db);
   const outboxKey = `outbox:${user.id}`;
   const cacheKey = `cache:${user.id}`;
-  const [ops, cloud] = await Promise.all([store.get(outboxKey), fetchWorkspace()]);
+  const heldKey = `held:${user.id}`;
+  const [ops, cloud, kept] = await Promise.all([store.get(outboxKey), fetchWorkspace(), store.get(heldKey)]);
   const queued = Array.isArray(ops) ? ops : [];
-  // Without a connection the editor opens this user's last saved copy; never the anonymous local scores.
+  const held = kept && typeof kept === 'object' ? kept : {};
+  // Without a connection the editor opens this user's last saved copy; never the anonymous local scores. The held
+  // scores (only in this browser) go on top, and the outbox (newer still) on top of them.
   const base = cloud || (await store.get(cacheKey)) || null;
-  const workspace = applyOutbox(base, queued);
+  const workspace = applyOutbox(base, [...heldOps(held), ...queued]);
 
   const sync = createSync({
     request: async (op) => {
@@ -91,12 +152,14 @@ export async function initRemoteStorage({ user, saveDelay = 300 }) {
       return (await fetch(path, init)).status;
     },
     persist: (queue) => store.set(outboxKey, queue),
+    persistHeld: (value) => (Object.keys(value).length ? store.set(heldKey, value) : store.del(heldKey)),
+    onHeld: showHeld,
     status: showStatus,
     // The session ended (signed out in another tab, expired): the page reloads into the local store; the outbox stays
     // for the next sign-in of the same user.
     onUnauthorized: () => location.reload(),
   });
-  sync.start(workspace, queued);
+  sync.start(workspace, queued, held);
 
   let pending = null;
   let timer = 0;
@@ -127,7 +190,7 @@ export async function initRemoteStorage({ user, saveDelay = 300 }) {
     else sync.resume();
   });
   window.addEventListener('online', () => sync.resume());
-  if (queued.length) {
+  if (sync.pending()) {
     showStatus('saving');
     sync.drain();
   }
@@ -144,7 +207,9 @@ export async function initRemoteStorage({ user, saveDelay = 300 }) {
       else commit();
     },
     flush: commit,
-    pending: () => sync.pending() + (pending === null ? 0 : 1),
+    // Changes not in the cloud yet, the held scores included (signing out would lose them).
+    pending: () => sync.pending() + sync.held().length + (pending === null ? 0 : 1),
+    held: () => sync.held(),
     stop: () => sync.stop(),
   };
   return window.ScoreStore;

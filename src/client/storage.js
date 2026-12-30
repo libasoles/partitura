@@ -132,6 +132,7 @@ const LOCAL_KEYS = [LEGACY_TABS_KEY, 'scoreEditor.v2', 'scoreEditor.v1'];
 
 // The scores saved in this browser ({ active, scores, folders } as stored, or null), without starting the autosave: the
 // account sign-up (account-start.js) uploads them. Mirrors initStorage: IndexedDB first, then the localStorage keys.
+// `legacy: true` marks a workspace read from the old single-score keys (rebuilt, so it cannot be compared later).
 export async function readLocalWorkspace() {
   let stored = null;
   let connection = null;
@@ -145,7 +146,9 @@ export async function readLocalWorkspace() {
   }
   if (!stored) {
     let sanitize;
+    let tabs = null;
     try {
+      tabs = localStorage.getItem(LEGACY_TABS_KEY);
       if (!window.ScoreModel && LOCAL_KEYS.slice(1).some((key) => localStorage.getItem(key))) {
         const { createScoreModel } = await import('./score-model.js');
         const M = createScoreModel();
@@ -153,18 +156,50 @@ export async function readLocalWorkspace() {
       }
     } catch (e) { /* Storage unavailable. */ }
     stored = readLegacy(sanitize);
+    let fromTabs = false;
+    try { fromTabs = Boolean(tabs && JSON.parse(tabs)?.scores?.length); } catch (e) { /* not the tabs record */ }
+    if (stored && !fromTabs) stored = Object.assign({}, stored, { legacy: true });
   }
   return stored && Array.isArray(stored.scores) ? stored : null;
 }
 
-// Deletes the scores saved in this browser (the IndexedDB record and the localStorage copies), nothing else: settings,
-// demo tempos and the debugger keep their own keys.
-export async function clearLocalWorkspace() {
+// Pure part of removeLocalScores: the stored workspace without the scores whose stored JSON is one of `uploaded` (a
+// list of JSON texts, each removes one score). Demos are never kept. Returns the new record, or null when nothing is
+// left. A score another tab added or changed after the snapshot no longer matches its text, so it stays.
+export function withoutUploaded(record, uploaded) {
+  if (!record || !Array.isArray(record.scores)) return null;
+  const left = new Map();
+  for (const text of uploaded) left.set(text, (left.get(text) || 0) + 1);
+  const activeDoc = record.scores[record.active | 0];
+  const scores = record.scores.filter((one) => {
+    if (!one || one.demo === true) return false;
+    const text = JSON.stringify(one);
+    const n = left.get(text) || 0;
+    if (!n) return true;
+    left.set(text, n - 1);
+    return false;
+  });
+  if (!scores.length) return null;
+  return Object.assign({}, record, { scores, active: Math.max(0, scores.indexOf(activeDoc)) });
+}
+
+// Removes from this browser only the scores that are already safe elsewhere (`uploaded`: the JSON text of each one as
+// it was read by readLocalWorkspace). Compare and delete happen in a single IndexedDB readwrite transaction, so a save
+// from another (anonymous) tab lands either before (and then it no longer matches: it stays) or after; the localStorage
+// fallback is compared the same way. `legacy`: the snapshot came from the old single-score keys, which are removed.
+export async function removeLocalScores(uploaded, { legacy = false } = {}) {
   let connection = null;
   try {
     connection = await open();
     const tx = connection.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).delete(TABS_RECORD);
+    const objects = tx.objectStore(STORE);
+    const get = objects.get(TABS_RECORD);
+    get.onsuccess = () => {
+      if (!get.result) return;
+      const next = withoutUploaded(get.result, uploaded);
+      if (next) objects.put(next, TABS_RECORD);
+      else objects.delete(TABS_RECORD);
+    };
     await new Promise((resolve, reject) => {
       tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error);
@@ -175,5 +210,13 @@ export async function clearLocalWorkspace() {
   } finally {
     if (connection) connection.close();
   }
-  try { LOCAL_KEYS.forEach((key) => localStorage.removeItem(key)); } catch (e) { /* nothing to clean */ }
+  try {
+    const tabs = JSON.parse(localStorage.getItem(LEGACY_TABS_KEY));
+    if (tabs) {
+      const next = withoutUploaded(tabs, uploaded);
+      if (next) localStorage.setItem(LEGACY_TABS_KEY, JSON.stringify(next));
+      else localStorage.removeItem(LEGACY_TABS_KEY);
+    }
+    if (legacy) LOCAL_KEYS.slice(1).forEach((key) => localStorage.removeItem(key));
+  } catch (e) { /* nothing to clean */ }
 }
