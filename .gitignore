@@ -19,3 +19,4 @@ playwright-report/
 /lib/
 TODO.md
 preguntasExistenciales.txt
+.cloudflare/

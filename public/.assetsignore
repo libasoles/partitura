@@ -1,0 +1,3 @@
+# Workers comprime en el borde: los .br/.gz de scripts/compress.mjs (para npm run serve) no se suben.
+*.br
+*.gz
