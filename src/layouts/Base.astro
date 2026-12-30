@@ -166,6 +166,9 @@ const jsonLd = pageJsonLd({
         var list = document.getElementById('siteMenuList');
         var box = document.getElementById('siteMenu');
         var sub = document.querySelector('[data-submenu-toggle]');
+        // The menu starts hidden, so the browser would only ask for its typewriter face on first open (a flash of Courier).
+        // Fetch it once the page has loaded, so it does not compete with the first paint.
+        if (document.fonts) window.addEventListener('load', function () { document.fonts.load("1rem 'Special Elite'"); });
         function setSub(open) {
           if (!sub) return;
           sub.setAttribute('aria-expanded', String(open));
