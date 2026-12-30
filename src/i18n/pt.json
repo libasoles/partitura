@@ -268,12 +268,12 @@
     "playbackError": "Não foi possível reproduzir a partitura. Tente novamente.",
     "libraryPatterns": "Biblioteca de padrões",
     "libraryHint": "Shift+S guarda a seleção ou o compasso escolhido.",
-    "libraryWideScreen": "Disponível em janelas com pelo menos 1560 px de largura. Amplie a janela ou reduza o zoom do navegador.",
     "patternsTitle": "Padrões",
     "patternsInfo": "Como usar os padrões",
     "patternsInfoText": "Salve as figuras selecionadas (ou o compasso escolhido) com <kbd>Shift</kbd> + <kbd>S</kbd>.",
     "patternsTutorial": "Ver o tutorial",
     "patternsEmpty": "Nenhum padrão salvo",
+    "patternsImport": "Importar de…",
     "patternNothing": "Selecione notas ou um compasso para salvar um padrão (Shift+S).",
     "patternOneStaff": "Um padrão é salvo de uma única pauta.",
     "patternRelative": "Aplicar mantendo a relação entre as notas",
@@ -721,7 +721,7 @@
           "<strong>Ferramentas:</strong> ative ou desative <em>Repetição</em>, <em>Dinâmica</em> e <em>Vozes</em> para mostrar ou ocultar seus controles nas barras do editor. Ocultar um grupo não apaga o que você já escreveu. Com <em>Vozes</em> ativo, cada voz recebe uma cor (1 a 4) e aparece uma legenda à esquerda da chave, onde você escolhe quais vozes colorir; nenhuma figura é ocultada.",
           "<strong>Pauta dupla:</strong> cada pauta tem suas próprias figuras, pausas, vozes e clave (o menu de clave diz qual delas muda). Compassos, armadura, fórmula de compasso, barras, repetições e andamento são comuns às duas. As dinâmicas e os reguladores são escritos entre elas.",
           "<strong>Reprodução:</strong> {{icon:play}}{{icon:pause}} ative para mostrar reproduzir/pausar à esquerda da pauta. Usa o instrumento e o andamento desta partitura. Com Vozes ativo, os números escolhidos na legenda também filtram o que você ouve; sem nenhum escolhido, todas as vozes soam.",
-          "<strong>Biblioteca de padrões:</strong> abre um painel separado para salvar e reutilizar motivos com Shift+S. Essa preferência e os padrões são do usuário e do navegador, não de cada partitura.",
+          "<strong>Biblioteca de padrões:</strong> abre um painel separado para salvar e reutilizar motivos com Shift+S. A preferência é do navegador; os padrões são salvos em cada partitura.",
           "As barras esquerda e direita e a biblioteca de padrões ficam acessíveis ao rolar a página; em telas de pouca altura, as barras rolam com a página."
         ],
         "tip": "Ao exportar, o piano vai em MusicXML como uma única parte com duas pautas e, no MIDI, cada pauta toca em seu canal."
@@ -774,14 +774,14 @@
       },
       "patterns": {
         "steps": [
-          "Em <em>Ajustes</em>, ative <em>Biblioteca de padrões</em>. O painel <em>Padrões</em> abre à esquerda do editor. Essa opção é sua e permanece ativa ao trocar de partitura.",
+          "Em <em>Ajustes</em>, ative <em>Biblioteca de padrões</em>. O painel <em>Padrões</em> desliza a partir da esquerda. Feche-o com o X e reabra-o com o botão {{icon:library}} na borda esquerda. Essa opção é sua e permanece ativa ao trocar de partitura.",
           "Selecione figuras de uma só pauta e pressione <kbd>Shift</kbd> + <kbd>S</kbd>. Sem figuras selecionadas, escolha um compasso com um clique e use o mesmo atalho para salvá-lo. Salvar o mesmo padrão novamente não cria uma duplicata.",
           "Cada padrão mostra graus e figuras. Arraste a área esquerda, dos graus, para a pauta: a primeira nota recebe a altura de destino e as outras mantêm a distância em passos da escala. As figuras fantasma mostram onde ficará.",
           "Arraste a área direita, das figuras, para aplicar apenas o ritmo: todas as notas ficam na mesma altura. Pausas, durações, pontos, grupos irregulares e ligaduras internas são mantidos.",
           "Você também pode escolher um compasso e clicar em uma das áreas: o padrão é escrito desde o início do compasso, na linha do meio. Se passar do compasso, é escrito mesmo assim e o compasso fica marcado na lista de problemas.",
-          "Use <em>Remover padrão</em> para excluir um item da biblioteca. Ela guarda até 60 padrões e fica disponível entre as partituras deste navegador."
+          "Use <em>Remover padrão</em> para excluir um item da biblioteca. Ela guarda até 60 padrões por partitura. Se a biblioteca de uma partitura estiver vazia, em <em>Importar de…</em> você copia os padrões de outra."
         ],
-        "tip": "Os padrões guardam relações entre notas, não a tonalidade, as alterações ou as vozes originais. A biblioteca é local e não acompanha a exportação de uma partitura; apagar os dados do site também a apaga."
+        "tip": "Os padrões guardam relações entre notas, não a tonalidade, as alterações ou as vozes originais. Os padrões não acompanham a exportação da partitura."
       },
       "chords": {
         "steps": [
