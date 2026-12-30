@@ -2518,10 +2518,16 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-library-body { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0.8rem 1rem 1rem; }
 .score-library-body > * { flex: none; }
 .score-library-list { padding-left: 1.5rem; }
-.score-library-help { margin: 0 0 0.6rem; font-size: 0.8rem; line-height: 1.4; color: var(--ink-soft); }
-.score-library-help p { margin: 0 0 0.35rem; }
-.score-library-help a { color: inherit; text-decoration: underline; }
-.score-library-empty { margin: 0; font-size: 0.82rem; color: var(--ink-soft); }
+.score-library-help { margin: 0.2rem 0 0.4rem; padding: 0.85rem 1rem; border: 1px solid var(--rule); border-radius: 0.6rem; background: var(--surface); font-size: 0.85rem; line-height: 1.7; color: var(--ink); }
+.score-library-help[hidden] { display: none; }
+.score-library-help p { margin: 0 0 0.6rem; }
+.score-library-help kbd { display: inline-block; padding: 0 0.4rem; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 0.3rem; background: var(--paper); font-size: 0.8rem; line-height: 1.5; white-space: nowrap; }
+.score-library-help a { display: inline-block; color: inherit; font-weight: 700; text-decoration: none; }
+.score-library-help a::after { content: ' →'; }
+.score-library-help a:hover, .score-library-help a:focus-visible { text-decoration: underline; }
+.score-library-empty { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; margin: 0; padding: 2rem 0 1rem; font-size: 0.85rem; text-align: center; color: var(--ink-soft); }
+.score-library-empty[hidden] { display: none; }
+.score-library-empty svg { width: 2.5rem; height: 2.5rem; stroke-width: 1.5; }
 .score-library-import { margin-top: auto; padding-top: 1.2rem; }
 .score-library-import h3 { margin: 0 0 0.3rem; font-size: 1.1rem; font-family: 'Special Elite', 'Courier New', monospace; font-weight: 700; }
 .score-library-import ul { margin: 0; padding: 0; list-style: none; }
