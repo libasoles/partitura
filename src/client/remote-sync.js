@@ -3,6 +3,13 @@
 // on a network failure), `persist(ops)` writes the outbox, `status(state)` shows saving / saved / offline, `random` and
 // `now` drive the jitter and the tombstones.
 //
+// Held scores: a PUT the server refuses for good (400 invalid, 403 too many scores, 413 too large) is not dropped. The
+// score is kept in this browser (`held`, uid -> { data, updated, error }, written with `persistHeld`) and layered over
+// the cloud copy on every load, so the person keeps seeing and editing their version; `onHeld(list)` shows the notice.
+// Each later edit of that score is sent again, a 2xx (or a 409: the cloud has something newer) releases it, and on each
+// load every held score is sent once more (e.g. after deleting others under the 1000 cap), except a too large one. A refused DELETE or
+// workspace operation loses nothing and is still dropped (with a warning).
+//
 // The editor hands over its whole workspace on every save ({ active, scores, folders }, score-editor.js save()). The
 // sync compares it with the previous one and queues only what changed: a PUT per changed score, a DELETE per removed one
 // and a PUT of the workspace (active score, folders, tab order). The queue (outbox) is persisted before anything is sent
@@ -15,6 +22,12 @@ export const newUid = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0
 // What makes a score "changed" without serializing it: the editor stamps `updated` on the score it edits; closing a
 // tab, moving it to a folder or a title typed elsewhere change these fields without a new stamp.
 export const fingerprint = (one) => [one.updated || 0, one.closed === true ? 1 : 0, one.folder || '', one.title || ''].join('\u0001');
+
+// Why the server refused a score, for the notice.
+export const heldReason = (code) => (code === 413 ? 'too_large' : code === 403 ? 'too_many' : 'invalid');
+
+// Held scores as PUT operations: layered under the outbox (a queued edit of the same score is newer).
+export const heldOps = (held) => Object.entries(held || {}).map(([uid, one]) => ({ type: 'put', uid, data: one.data, updated: one.updated }));
 
 const keyOf = (op) => (op.type === 'workspace' ? 'workspace' : `score:${op.uid}`);
 
@@ -61,8 +74,9 @@ export function applyOutbox(base, ops) {
   return { active, scores, folders };
 }
 
-export function createSync({ request, persist = async () => {}, status = () => {}, random = Math.random, now = Date.now, onUnauthorized = () => {} }) {
+export function createSync({ request, persist = async () => {}, persistHeld = async () => {}, onHeld = () => {}, status = () => {}, random = Math.random, now = Date.now, onUnauthorized = () => {} }) {
   let queue = [];
+  let held = {};
   let last = null; // uid -> fingerprint of the previous save
   let lastWorkspace = '';
   let draining = null;
@@ -71,9 +85,20 @@ export function createSync({ request, persist = async () => {}, status = () => {
   let gaveUp = false;
   let stopped = false;
 
-  // Starts from what the editor will open (the cloud plus the outbox), so an untouched score is never sent again.
-  function start(workspace, ops = []) {
+  const heldList = () => Object.entries(held).map(([uid, one]) => ({ uid, title: one.data && typeof one.data.title === 'string' ? one.data.title : '', error: one.error }));
+  const heldChanged = () => {
+    onHeld(heldList());
+    return persistHeld({ ...held });
+  };
+
+  // Starts from what the editor will open (the cloud plus the held scores plus the outbox), so an untouched score is
+  // never sent again. Each held score without a queued edit is sent once more.
+  function start(workspace, ops = [], kept = {}) {
     queue = ops.slice();
+    held = { ...(kept || {}) };
+    // Too large stays too large until the person edits it (and an edit is sent anyway).
+    for (const op of heldOps(held)) if (held[op.uid].error !== 'too_large' && !queue.some((one) => keyOf(one) === keyOf(op))) queue.unshift(op);
+    if (Object.keys(held).length) onHeld(heldList());
     const scores = workspace && Array.isArray(workspace.scores) ? workspace.scores : [];
     last = new Map(scores.map((one) => [one.uid, fingerprint(one)]));
     lastWorkspace = workspace && scores.length ? JSON.stringify(workspaceBody(workspace, scores)) : '';
@@ -103,6 +128,11 @@ export function createSync({ request, persist = async () => {}, status = () => {
     for (const uid of last.keys()) {
       if (next.has(uid)) continue;
       enqueue({ type: 'delete', uid, updated: now() });
+      // Deleting a held score is the person's decision: nothing to keep any more.
+      if (held[uid]) {
+        delete held[uid];
+        heldChanged();
+      }
       changed = true;
     }
     const body = workspaceBody(value || {}, scores);
@@ -142,8 +172,10 @@ export function createSync({ request, persist = async () => {}, status = () => {
     while (queue.length && !stopped) {
       const op = queue[0];
       let result;
+      let code = 0;
       try {
-        result = outcome(await request(op));
+        code = await request(op);
+        result = outcome(code);
       } catch (e) {
         result = 'retry';
       }
@@ -157,7 +189,16 @@ export function createSync({ request, persist = async () => {}, status = () => {
         return;
       }
       failures = 0;
-      if (result === 'drop') console.warn('partitura: the server refused a sync operation', op.type, op.uid || '');
+      if (result === 'drop' && op.type === 'put') {
+        // Kept in this browser until the server takes it (see the top of the file).
+        held[op.uid] = { data: op.data, updated: op.updated, error: heldReason(code) };
+        await heldChanged();
+      } else if (result === 'drop') {
+        console.warn('partitura: the server refused a sync operation', op.type, op.uid || '');
+      } else if (op.type === 'put' && held[op.uid]) {
+        delete held[op.uid];
+        await heldChanged();
+      }
       // A newer operation for the same uid may have replaced this one while it was in flight: that one stays.
       queue = queue.filter((one) => one !== op);
       await persist(queue);
@@ -202,6 +243,8 @@ export function createSync({ request, persist = async () => {}, status = () => {
       return drain();
     },
     pending: () => queue.length,
+    // Scores only this browser has (refused by the server): [{ uid, title, error }].
+    held: heldList,
     ops: () => queue.slice(),
     get gaveUp() { return gaveUp; },
     get failures() { return failures; },

@@ -4,6 +4,7 @@
   "saveSaving": "Salvando…",
   "saveSaved": "Salvo",
   "saveOffline": "Sem conexão: será salvo ao reconectar",
+  "saveHeld": {"title": "Salvo apenas neste navegador", "too_large": "“{title}” é grande demais para salvar na sua conta.", "too_many": "“{title}” não cabe na sua conta: você atingiu o limite de 1000 partituras.", "invalid": "Não foi possível salvar “{title}” na sua conta.", "untitled": "Sem título"},
   "toastLabel": "Notificação",
   "toastViewportLabel": "Notificações ({hotkey})",
   "toastClose": "Fechar notificação",
@@ -1103,7 +1104,7 @@
     "deleteBody": "Sua conta e todas as partituras salvas na nuvem serão excluídas. Não dá para desfazer.",
     "cancel": "Cancelar",
     "pendingTitle": "Há alterações não enviadas",
-    "pendingBody": "Algumas alterações ainda não chegaram à nuvem. Se você sair agora, elas se perdem.",
+    "pendingBody": "Algumas alterações ainda não chegaram à nuvem ou há partituras salvas apenas neste navegador. Se você sair agora, elas se perdem.",
     "pendingConfirm": "Sair mesmo assim",
     "deleteFailed": "Não foi possível excluir a conta. Tente novamente.",
     "errors": {

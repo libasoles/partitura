@@ -4,6 +4,7 @@
   "saveSaving": "Saving…",
   "saveSaved": "Saved",
   "saveOffline": "Offline: will save when you reconnect",
+  "saveHeld": {"title": "Saved only in this browser", "too_large": "“{title}” is too large to save to your account.", "too_many": "“{title}” doesn't fit in your account: you reached the limit of 1000 scores.", "invalid": "“{title}” couldn't be saved to your account.", "untitled": "Untitled"},
   "toastLabel": "Notification",
   "toastViewportLabel": "Notifications ({hotkey})",
   "toastClose": "Dismiss notification",
@@ -1103,7 +1104,7 @@
     "deleteBody": "Your account and every score saved in the cloud will be deleted. This cannot be undone.",
     "cancel": "Cancel",
     "pendingTitle": "Some changes are not uploaded",
-    "pendingBody": "Some changes have not reached the cloud yet. If you sign out now, they will be lost.",
+    "pendingBody": "Some changes haven't reached the cloud yet, or some scores are saved only in this browser. If you sign out now, they will be lost.",
     "pendingConfirm": "Sign out anyway",
     "deleteFailed": "The account could not be deleted. Please try again.",
     "errors": {
