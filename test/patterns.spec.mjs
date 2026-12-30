@@ -197,3 +197,14 @@ test('on a narrower window the drawer steps aside while a pattern is dragged ont
   await expect(page.locator('.score-library')).not.toHaveClass(/is-tucked/);
   expect(await page.evaluate(() => window.scoreEditor.score.rows[0][1].length)).toBe(4);
 });
+
+test('saved patterns come with a drag hint and use the site tooltip, unclipped', async ({ page }) => {
+  await open(page, { patterns: true, patternItems: [M.patternFromMeasure(source(), 0)] });
+  await expect(page.locator('.score-library-hint')).toHaveText('Arrastrá un patrón sobre un compás');
+  await expect(page.locator('.score-pattern [title]')).toHaveCount(0);
+  const melody = page.locator('.score-pattern-melody');
+  await expect(melody).toHaveAttribute('data-tooltip', 'Arrastrá el patrón melódico');
+  await melody.hover();
+  await expect.poll(() => melody.evaluate((el) => getComputedStyle(el, '::after').opacity)).toBe('1');
+  await page.screenshot({ path: 'test-results/pattern-tooltip.png' });
+});

@@ -5721,6 +5721,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     'file-code': '<path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
+    'external-link': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    ghost: '<path d="M15 10v1"/><path d="M7.528 20.472a1.6 1.6 0 0 1 2.277 0l1.057 1.056a1.6 1.6 0 0 0 2.276 0l1.057-1.056a1.6 1.6 0 0 1 2.277 0l1.114 1.114a1.4 1.4 0 0 0 2.414-1V10a8 8 0 0 0-16 0v10.586a1.4 1.4 0 0 0 2.414 1z"/><path d="M9 10v1"/>',
     drum: '<path d="m2 2 8 8"/><path d="m22 2-8 8"/><ellipse cx="12" cy="9" rx="10" ry="5"/><path d="M7 13.4v7.9"/><path d="M12 14v8"/><path d="M17 13.4v7.9"/><path d="M2 9v8a10 5 0 0 0 20 0V9"/>',
     library: '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
     folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
@@ -6809,10 +6811,12 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   libraryHelpLink.href = t.patternsTutorialUrl;
   libraryHelpLink.target = '_blank';
   libraryHelpLink.textContent = t.patternsTutorial;
+  libraryHelpLink.insertAdjacentHTML('beforeend', lucide('external-link'));
   libraryHelp.append(libraryHelpText, libraryHelpLink);
   const libraryEmpty = document.createElement('p');
   libraryEmpty.className = 'score-library-empty';
-  libraryEmpty.textContent = t.patternsEmpty;
+  libraryEmpty.innerHTML = lucide('ghost');
+  libraryEmpty.append(t.patternsEmpty);
   // Con la biblioteca vacia: las otras partituras que tienen patrones, para copiarlos.
   const libraryImport = document.createElement('div');
   libraryImport.className = 'score-library-import';
@@ -6825,8 +6829,12 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   libraryList.className = 'score-library-list';
   const libraryBody = document.createElement('div');
   libraryBody.className = 'score-library-body';
-  libraryBody.append(libraryHelp, libraryEmpty, libraryList, libraryImport);
-  libraryPanel.append(libraryHead, libraryBody);
+  const libraryHint = document.createElement('p');
+  libraryHint.className = 'score-library-hint';
+  libraryHint.textContent = t.patternsDragHint;
+  libraryBody.append(libraryHint, libraryEmpty, libraryList, libraryImport);
+  // La ayuda va fuera del scroll, pegada a la cabecera: se une a su solapa (el boton de info activo).
+  libraryPanel.append(libraryHead, libraryHelp, libraryBody);
   if (patterns) {
     // Migracion: la biblioteca global anterior pasa a la partitura activa y se descarta.
     const legacy = getSetting('patternItems', null);
@@ -6889,6 +6897,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function showLibraryEmpty() {
     const empty = libraryOf().length === 0;
     libraryEmpty.hidden = !empty;
+    libraryHint.hidden = empty;
     const sources = empty ? docs.map((one, index) => ({ one, index })).filter(({ one, index }) => index !== active && one.patterns?.length) : [];
     libraryImport.hidden = !sources.length;
     libraryImportList.replaceChildren(...sources.map(({ one, index }) => {
@@ -6952,7 +6961,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         button.type = 'button';
         button.className = flat ? 'score-pattern-rhythm' : 'score-pattern-notes';
         button.setAttribute('aria-label', label);
-        if (flat) { button.classList.add('tooltip'); button.dataset.tooltip = label; } else button.title = label;
+        if (flat) { button.classList.add('tooltip'); button.dataset.tooltip = label; }
         // Sin foco por el pointerdown: se arrastra o se hace click, como los botones de la paleta.
         button.addEventListener('pointerdown', (event) => {
           if (event.button !== 0) return;
@@ -6967,6 +6976,11 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const scroll = document.createElement('div');
       scroll.className = 'score-pattern-scroll';
       scroll.appendChild(notes);
+      // El tooltip va por fuera del contenedor con scroll, que lo recortaria.
+      const melody = document.createElement('div');
+      melody.className = 'score-pattern-melody tooltip';
+      melody.dataset.tooltip = t.patternRelative;
+      melody.appendChild(scroll);
       const rhythm = section(true, t.patternRhythm);
       rhythm.innerHTML = lucide('square-chevrons-down');
       const remove = document.createElement('button');
@@ -6984,7 +6998,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         item.addEventListener('transitionend', done, { once: true });
         setTimeout(done, 400);
       });
-      item.append(remove, scroll, rhythm);
+      item.append(remove, melody, rhythm);
       libraryList.appendChild(item);
       if (notes.firstChild?.fit) notes.firstChild.fit();
     });
