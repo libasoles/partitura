@@ -2479,27 +2479,33 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   fill: var(--ink);
 }
 
-/* ----- Pattern library: in the page's left margin, shown from the settings ----- */
-/* Vive en el margen izquierdo, entre el borde de la ventana y la partitura: no la mueve ni le quita ancho. Su ancho es el del margen
-   (con tope) y los patrones tienen scroll horizontal. Desde 1560px el margen alcanza para ~11rem; con menos no se ofrece (el JS tambien
-   deshabilita la opcion en los ajustes). */
-.score-library { display: none; }
-@media (min-width: 1560px) {
-  .score-page.has-library .score-main { grid-column: 1; grid-row: 1; }
-  .score-page.has-library .score-library {
-    display: block;
-    position: sticky;
-    top: 6rem;
-    grid-column: 1;
-    grid-row: 1;
-    align-self: start;
-    margin-top: 266px;
-    /* Pegada al borde izquierdo de la ventana (2rem para la x de borrar); a la derecha deja libre la franja de la leyenda de voces. */
-    margin-left: calc(2rem - (100vw - 100%) / 2);
-    width: min(14rem, calc((100vw - 100%) / 2 - 5.25rem));
-    padding: 0;
-  }
+/* ----- Pattern library: a drawer on the left edge, turned on from the settings ----- */
+/* Sin fondo: la partitura sigue disponible con el drawer abierto. El boton del borde queda siempre en el mismo lugar. */
+.score-library-handle {
+  position: fixed; left: 0; top: 40%; z-index: 7;
+  display: grid; place-items: center; width: 2.4rem; height: 2.8rem; padding: 0;
+  border: 1px solid var(--rule); border-left: 0; border-radius: 0 0.5rem 0.5rem 0;
+  background: var(--paper); color: var(--ink-soft); cursor: pointer;
 }
+.score-library-handle[hidden] { display: none; }
+.score-library-handle:hover, .score-library-handle:focus-visible { background: var(--surface); color: var(--ink); }
+.score-library-handle svg { width: 1.3rem; height: 1.3rem; }
+.score-library-handle.tooltip::after { left: calc(100% + 0.45rem); bottom: auto; top: 50%; transform: translateY(-50%); }
+.score-library-handle.tooltip::before { display: none; }
+.score-library {
+  position: fixed; inset: 0 auto 0 0; z-index: 55;
+  width: min(18rem, 100vw); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+  /* A la izquierda queda lugar para la x de borrar de cada patron. */
+  padding: 0.8rem 0.8rem 1rem 2.25rem;
+  background: var(--paper); border-right: 1px solid var(--rule); box-shadow: 0 0 2rem rgba(0, 0, 0, 0.15);
+  animation: scores-drawer-slide 0.22s ease-out;
+  transition: translate 0.18s ease-out;
+}
+.score-library[hidden] { display: none; }
+.score-library.is-closing { animation: scores-drawer-slide-out 0.18s ease-in forwards; }
+.score-library.is-tucked { translate: -100% 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .score-library { animation: none; transition: none; } }
+.score-editor.is-no-score ~ :is(.score-library, .score-library-handle), .score-page:has(.score-editor.is-no-score) > :is(.score-library, .score-library-handle) { display: none; }
 .score-library-title {
   margin: 0 0 0.5rem;
   font: 600 0.72rem/1 system-ui, sans-serif;
@@ -2507,17 +2513,29 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   text-transform: uppercase;
   color: var(--ink-soft);
 }
-.score-library-title { display: flex; align-items: center; justify-content: space-between; }
-.score-library-info {
+.score-library-title { display: flex; align-items: center; gap: 0.3rem; }
+.score-library-title > span { flex: 1; }
+.score-library-info, .score-library-close {
   display: grid; place-items: center; width: 1.4rem; height: 1.4rem; padding: 0;
   border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); cursor: pointer;
 }
 .score-library-info:hover, .score-library-info[aria-expanded="true"] { background: var(--surface); color: var(--ink); }
-.score-library-info svg { width: 1rem; height: 1rem; }
+.score-library-close:hover, .score-library-close:focus-visible { background: var(--surface); color: var(--ink); }
+.score-library-info svg, .score-library-close svg { width: 1rem; height: 1rem; }
 .score-library-help { margin: 0 0 0.6rem; font-size: 0.8rem; line-height: 1.4; color: var(--ink-soft); }
 .score-library-help p { margin: 0 0 0.35rem; }
 .score-library-help a { color: inherit; text-decoration: underline; }
 .score-library-empty { margin: 0; font-size: 0.82rem; color: var(--ink-soft); }
+.score-library-import { margin-top: 1.2rem; }
+.score-library-import h3 { margin: 0 0 0.3rem; font-size: 0.82rem; }
+.score-library-import ul { margin: 0; padding: 0; list-style: none; }
+.score-library-import button {
+  display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.4rem 0.5rem;
+  border: 0; border-radius: 0.4rem; background: transparent; color: var(--ink); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer;
+}
+.score-library-import button:hover, .score-library-import button:focus-visible { background: var(--surface); }
+.score-library-import button > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-library-count { color: var(--ink-soft); font-size: 0.75rem; }
 .score-library-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .score-pattern {
   display: grid;

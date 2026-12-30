@@ -20,7 +20,16 @@ async function open(page, { patternItems, ...extra } = {}) {
   }, { score, extra });
   await page.goto('/es/?pro');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
+  if (extra.patterns) await openDrawer(page);
 }
+
+async function openDrawer(page) {
+  await page.locator('.score-library-handle').click();
+  await settled(page);
+}
+
+// The drawer slides in: positions are only reliable once it stops.
+const settled = (page) => page.locator('.score-library').evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
 
 test('the library is off until it is switched on in the settings', async ({ page }) => {
   await open(page);
@@ -44,6 +53,7 @@ test('the library is Pro only and preserves saved patterns without Pro', async (
   await page.keyboard.press('Escape');
   await page.goto('/es/?pro');
   await page.reload();
+  await openDrawer(page);
   await expect(page.locator('.score-pattern')).toHaveCount(1);
 });
 
@@ -138,6 +148,7 @@ test('a chosen measure is saved with Shift+S and a click on a pattern writes it 
   await page.mouse.click(measure.x + measure.width * 0.8, measure.y + measure.height / 2);
   await page.keyboard.press('Shift+S');
   await expect(page.locator('.score-pattern')).toHaveCount(1);
+  await settled(page);
   await page.locator('#scoreStage g.measure').nth(1).click({ position: { x: 30, y: 4 }, force: true });
   await page.locator('.score-pattern-notes').click();
   const count = await page.evaluate(() => window.scoreEditor.score.rows[0][1].length);
@@ -151,4 +162,36 @@ test('patterns belong to each score and are not shared between tabs', async ({ p
   await page.locator('#scoreNewTab').first().click();
   await expect(page.locator('.score-library-empty')).toBeVisible();
   await expect(page.locator('.score-pattern')).toHaveCount(0);
+});
+
+test('an empty library imports the patterns of another score, and the drawer closes', async ({ page }) => {
+  const pattern = M.patternFromMeasure(source(), 0);
+  await open(page, { patterns: true, patternItems: [pattern] });
+  await expect(page.locator('.score-library-import')).toBeHidden();
+  await page.locator('.score-library-close').click();
+  await expect(page.locator('.score-library')).toBeHidden();
+  await page.locator('#scoreNewTab').first().click();
+  await openDrawer(page);
+  await expect(page.locator('.score-library-import h3')).toHaveText('Importar de…');
+  await page.locator('.score-library-import button').click();
+  await expect(page.locator('.score-pattern')).toHaveCount(1);
+  await expect(page.locator('.score-library-import')).toBeHidden();
+  expect(await page.evaluate(() => window.scoreEditor.score.patterns.length)).toBe(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.score-library')).toBeHidden();
+});
+
+test('on a narrower window the drawer steps aside while a pattern is dragged onto the score', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await open(page, { patterns: true, patternItems: [M.patternFromMeasure(source(), 0)] });
+  const item = await page.locator('.score-pattern-notes').boundingBox();
+  const panel = await page.locator('.score-library').boundingBox();
+  const measure = await page.locator('#scoreStage g.measure').nth(1).boundingBox();
+  await page.mouse.move(item.x + 20, item.y + item.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(Math.max(panel.x + panel.width + 20, measure.x + 30), measure.y + measure.height / 2, { steps: 8 });
+  await expect(page.locator('.score-library')).toHaveClass(/is-tucked/);
+  await page.mouse.up();
+  await expect(page.locator('.score-library')).not.toHaveClass(/is-tucked/);
+  expect(await page.evaluate(() => window.scoreEditor.score.rows[0][1].length)).toBe(4);
 });

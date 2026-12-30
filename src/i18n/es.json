@@ -264,12 +264,12 @@
     "playbackError": "No se pudo reproducir la partitura. Inténtalo de nuevo.",
     "libraryPatterns": "Biblioteca de patrones",
     "libraryHint": "Mayús+S guarda la selección o el compás elegido.",
-    "libraryWideScreen": "Disponible en ventanas de al menos 1560 px de ancho. Ampliá la ventana o reducí el zoom del navegador.",
     "patternsTitle": "Patrones",
     "patternsInfo": "Cómo usar los patrones",
     "patternsInfoText": "Guardá las figuras elegidas (o el compás elegido) con <kbd>Mayús</kbd> + <kbd>S</kbd>.",
     "patternsTutorial": "Ver el tutorial",
     "patternsEmpty": "No hay patrones guardados",
+    "patternsImport": "Importar de…",
     "patternNothing": "Elegí notas o un compás para guardar un patrón (Mayús+S).",
     "patternOneStaff": "Un patrón se guarda de un solo pentagrama.",
     "patternRelative": "Aplicar con la relación entre notas",
@@ -717,7 +717,7 @@
           "<strong>Herramientas:</strong> activá o desactivá <em>Repetición</em>, <em>Dinámica</em> y <em>Voces</em> para mostrar u ocultar sus controles en las barras del editor. Ocultar un grupo no borra lo que ya escribiste. Con <em>Voces</em> activo cada voz se pinta de un color (1 a 4) y aparece una leyenda a la izquierda de la llave, donde elegís qué voces colorear; nunca se oculta una figura.",
           "<strong>Gran pentagrama:</strong> cada pentagrama tiene sus propias figuras, silencios, voces y clave (el menú de clave dice a cuál afecta). Los compases, la armadura, la métrica, las barras, las repeticiones y el tempo son comunes a los dos. Las dinámicas y reguladores se escriben entre ambos.",
           "<strong>Reproducción:</strong> {{icon:play}}{{icon:pause}} activala para mostrar reproducir/pausar a la izquierda del pentagrama. Usa el instrumento y el tempo de esta partitura. Con Voces activo, los números elegidos en la leyenda también filtran lo que escuchás; sin ninguno elegido suenan todas.",
-          "<strong>Biblioteca de patrones:</strong> abre un panel aparte para guardar y reutilizar motivos con Mayús+S. Esta preferencia y los patrones son del usuario y del navegador, no de cada partitura.",
+          "<strong>Biblioteca de patrones:</strong> abre un panel aparte para guardar y reutilizar motivos con Mayús+S. La preferencia es del navegador; los patrones se guardan en cada partitura.",
           "Las barras izquierda y derecha y la biblioteca de patrones se mantienen a mano al hacer scroll; en pantallas de poca altura, las barras se desplazan con la página."
         ],
         "tip": "Al exportar, el piano sale en MusicXML como una sola parte de dos pentagramas y en MIDI cada pentagrama suena en su canal."
@@ -770,14 +770,14 @@
       },
       "patterns": {
         "steps": [
-          "En <em>Ajustes</em>, activá <em>Biblioteca de patrones</em>. Se abre el panel <em>Patrones</em> a la izquierda del editor. Esta opción es tuya y se mantiene al cambiar de partitura.",
+          "En <em>Ajustes</em>, activá <em>Biblioteca de patrones</em>. Se abre el panel <em>Patrones</em>, que se desliza desde la izquierda. Cerralo con la X y volvé a abrirlo con el botón {{icon:library}} del borde izquierdo. Esta opción es tuya y se mantiene al cambiar de partitura.",
           "Seleccioná las figuras de un solo pentagrama y presioná <kbd>Mayús</kbd> + <kbd>S</kbd>. Sin figuras seleccionadas, elegí un compás con un clic y usá el mismo atajo para guardarlo. Guardar otra vez el mismo patrón no lo agrega dos veces.",
           "Cada patrón muestra sus grados y sus figuras. Arrastrá la zona izquierda, la de grados, al pentagrama: la primera nota toma la altura de destino y las demás conservan su distancia en pasos de escala. Las figuras fantasma anticipan dónde quedará.",
           "Arrastrá la zona derecha, la de figuras, para aplicar solo el ritmo: todas las notas se escriben a la misma altura. Se conservan los silencios, las duraciones, los puntillos, los grupos irregulares y las ligaduras internas.",
           "También podés elegir un compás y hacer clic en una de las dos zonas: el patrón se escribe desde el inicio del compás, sobre la línea del medio. Si se pasa del compás, se escribe igual y el compás queda marcado en la lista de problemas.",
-          "Usá <em>Quitar patrón</em> para eliminarlo de la biblioteca. La biblioteca conserva hasta 60 patrones y está disponible entre las partituras de este navegador."
+          "Usá <em>Quitar patrón</em> para eliminarlo de la biblioteca. La biblioteca conserva hasta 60 patrones por partitura. Si la biblioteca de una partitura está vacía, en <em>Importar de…</em> podés copiar los patrones de otra."
         ],
-        "tip": "Los patrones guardan relaciones entre notas, no la tonalidad, las alteraciones ni las voces originales. La biblioteca es local y no viaja al exportar una partitura; borrar los datos del sitio también la borra."
+        "tip": "Los patrones guardan relaciones entre notas, no la tonalidad, las alteraciones ni las voces originales. Los patrones no viajan al exportar la partitura."
       },
       "chords": {
         "steps": [

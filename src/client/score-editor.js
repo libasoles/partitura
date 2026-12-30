@@ -25,9 +25,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   const LEGACY_KEY = 'scoreEditor.v1'; // guardada con 8 divisiones por negra
   const SCALE = 60;
   const MOBILE_LAYOUT_WIDTH = 940; // same as WIDTH in src/lib/staff.js
-  // From here the page has side margins (see editor.css) wide enough for the voices legend; the pattern library needs more.
+  // From here the page has side margins (see editor.css) wide enough for the voices legend.
   const WIDE_PAGE = window.matchMedia('(min-width: 900px)');
-  const LIBRARY_PAGE = window.matchMedia('(min-width: 1560px)');
   const HISTORY_LIMIT = 100;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const t = JSON.parse(document.getElementById('scoreStrings').textContent);
@@ -1886,7 +1885,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   }
 
   document.addEventListener('pointerdown', (event) => {
-    if (!event.target.closest('.score-barline-trigger, .score-insert-measure, .score-library')) clearBarSelection();
+    if (!event.target.closest('.score-barline-trigger, .score-insert-measure, .score-library, .score-library-handle')) clearBarSelection();
   });
 
   function removeSelectedBars() {
@@ -4417,8 +4416,14 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       drag.ghost = drag.pattern ? patternGhost(drag.pattern, drag.flat, event) : startGhost(drag.glyph, event, drag.kind);
       if (drag.group) addGroupToGhost(drag.ghost, drag.group, drag.from);
       document.body.classList.add('score-dragging');
+      if (drag.pattern) drag.panel = libraryPanel.getBoundingClientRect();
     }
     if (drag.insert) return;
+    if (drag.panel && !drag.left && event.clientX > drag.panel.right) {
+      drag.left = true;
+      // Solo si tapa la partitura.
+      libraryPanel.classList.toggle('is-tucked', drag.panel.right > stage.getBoundingClientRect().left);
+    }
     event.preventDefault();
     moveGhost(drag.ghost, event);
     const modifier = isModifier(drag.item);
@@ -4430,7 +4435,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       if (hit) nodeOf(hit).classList.add('is-target');
     } else {
       const at = aimed(event);
-      const target = locate(at.clientX, at.clientY, drag.group || drag.from);
+      const target = drag.panel && !drag.left ? null : locate(at.clientX, at.clientY, drag.group || drag.from);
       showMarker(target);
       dragSound(drag, target);
     }
@@ -4443,6 +4448,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     document.body.classList.remove('score-dragging');
     stage.querySelectorAll('.is-target').forEach((n) => n.classList.remove('is-target'));
     showMarker(null);
+    libraryPanel.classList.remove('is-tucked');
     if (d.ghost) d.ghost.remove();
     if (cancelled) return;
     if (!d.active) {
@@ -4461,6 +4467,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     }
     if (d.insert) return;
     if (d.pattern) {
+      // Soltado sin salir del drawer: no hay destino, aunque haya un compas detras.
+      if (!d.left) return;
       const at = aimed(event);
       const target = locate(at.clientX, at.clientY);
       if (target) applyPattern(d.pattern, d.flat, { mi: target.mi, staff: target.staff, at: target.t, n: target.n });
@@ -4803,7 +4811,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (!(target instanceof Element) || !target.isConnected || target.closest('.score-stage')) return;
     const page = stage.closest('.score-page');
     if (!page || !page.contains(target)) return;
-    if (!target.closest('.score-main, .score-library') && target !== page) return;
+    if (!target.closest('.score-main') && target !== page) return;
     if (target.closest('button, a, input, select, textarea, label, summary, [contenteditable], [popover], [draggable="true"], .score-doc-tab, ascii-tabs')) return;
     event.preventDefault();
     stage.focus({ preventScroll: true });
@@ -4838,7 +4846,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     // Un elemento que un redibujado ya quito (la silaba pulsada mientras otra tenia el campo) no cuenta como un click fuera.
     if (!(event.target instanceof Element) || !event.target.isConnected) return;
     // Los campos del titulo y el autor tambien quedan fuera de la seleccion musical.
-    if ((picks().length || selectedNavigation.length || selectedBeam || selectedLink || selectedHairpin) && !event.target.closest('.score-stage, .score-palette, .score-toolbar, .score-doc-tab, .score-library, [popover]')) setPicks([]);
+    if ((picks().length || selectedNavigation.length || selectedBeam || selectedLink || selectedHairpin) && !event.target.closest('.score-stage, .score-palette, .score-toolbar, .score-doc-tab, .score-library, .score-library-handle, [popover]')) setPicks([]);
     if (!activeItem) return;
     if (event.target.closest('.score-stage, .score-palette, .score-toolbar, .score-doc-tab, [popover], button, a, input, select, textarea')) return;
     deactivateTool();
@@ -6743,15 +6751,27 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   // URL tools only override the initial state; the library remains available in settings.
   // Without Ajustes there is no checkbox: a host that offers the library has it on.
   let libraryEnabled = !urlDefaults.tools && getSetting('patterns', !settings) === true;
-  const patternsOn = () => patternsAvailable() && libraryEnabled;
-  // Una columna mas a la izquierda solo cabe sin quitarle ancho a la partitura en pantallas anchas; en tablet no se ofrece.
-  const patternsAvailable = () => patterns && LIBRARY_PAGE.matches;
+  const patternsOn = () => patterns && libraryEnabled;
   // Cada partitura guarda sus patrones (`score.patterns`); el panel muestra los de la activa.
   const libraryOf = () => score.patterns || (score.patterns = []);
   const libraryPanel = document.createElement('aside');
   libraryPanel.className = 'score-library';
   libraryPanel.hidden = true;
   libraryPanel.setAttribute('aria-label', t.patternsTitle);
+  // Un drawer sin fondo que lo bloquee: se elige un compas o se arrastra un patron con el abierto. El boton del borde lo abre.
+  const libraryHandle = document.createElement('button');
+  libraryHandle.type = 'button';
+  libraryHandle.className = 'score-library-handle tooltip';
+  libraryHandle.hidden = true;
+  libraryHandle.setAttribute('aria-label', t.patternsTitle);
+  libraryHandle.setAttribute('aria-expanded', 'false');
+  libraryHandle.dataset.tooltip = t.patternsTitle;
+  libraryHandle.innerHTML = lucide('library');
+  const libraryClose = document.createElement('button');
+  libraryClose.type = 'button';
+  libraryClose.className = 'score-library-close';
+  libraryClose.setAttribute('aria-label', t.drawerClose);
+  libraryClose.innerHTML = lucide('x');
   const libraryTitle = document.createElement('h2');
   libraryTitle.className = 'score-library-title';
   const libraryName = document.createElement('span');
@@ -6776,13 +6796,21 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     libraryHelp.hidden = !libraryHelp.hidden;
     libraryInfo.setAttribute('aria-expanded', String(!libraryHelp.hidden));
   });
-  libraryTitle.append(libraryName, libraryInfo);
+  libraryTitle.append(libraryName, libraryInfo, libraryClose);
   const libraryEmpty = document.createElement('p');
   libraryEmpty.className = 'score-library-empty';
   libraryEmpty.textContent = t.patternsEmpty;
+  // Con la biblioteca vacia: las otras partituras que tienen patrones, para copiarlos.
+  const libraryImport = document.createElement('div');
+  libraryImport.className = 'score-library-import';
+  libraryImport.hidden = true;
+  const libraryImportTitle = document.createElement('h3');
+  libraryImportTitle.textContent = t.patternsImport;
+  const libraryImportList = document.createElement('ul');
+  libraryImport.append(libraryImportTitle, libraryImportList);
   const libraryList = document.createElement('ul');
   libraryList.className = 'score-library-list';
-  libraryPanel.append(libraryTitle, libraryHelp, libraryEmpty, libraryList);
+  libraryPanel.append(libraryTitle, libraryHelp, libraryEmpty, libraryImport, libraryList);
   if (patterns) {
     // Migracion: la biblioteca global anterior pasa a la partitura activa y se descarta.
     const legacy = getSetting('patternItems', null);
@@ -6791,7 +6819,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       if (items.length && !score.patterns) score.patterns = items;
       setSetting('patternItems', null);
     }
-    document.querySelector('.score-workspace').prepend(libraryPanel);
+    toolbars.append(libraryHandle, libraryPanel);
   }
 
   // El patron tal como queda al escribirlo (en la linea del medio de un compas vacio), dibujado por el mismo grabador de la
@@ -6842,10 +6870,69 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     return wrap;
   }
 
+  function showLibraryEmpty() {
+    const empty = libraryOf().length === 0;
+    libraryEmpty.hidden = !empty;
+    const sources = empty ? docs.map((one, index) => ({ one, index })).filter(({ one, index }) => index !== active && one.patterns?.length) : [];
+    libraryImport.hidden = !sources.length;
+    libraryImportList.replaceChildren(...sources.map(({ one, index }) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      const name = document.createElement('span');
+      name.textContent = tabLabel(one, index);
+      const count = document.createElement('span');
+      count.className = 'score-library-count';
+      count.textContent = String(one.patterns.length);
+      button.append(name, count);
+      button.addEventListener('click', () => {
+        score.patterns = one.patterns.map(M.cleanPattern).filter(Boolean).slice(0, LIBRARY_LIMIT);
+        saveLibrary();
+        renderLibrary();
+      });
+      item.appendChild(button);
+      return item;
+    }));
+  }
+
+  // Cerrado no se dibuja: las miniaturas se miden en pantalla. Se dibujan al abrirlo.
+  const libraryOpen = () => !libraryPanel.hidden && !libraryPanel.classList.contains('is-closing');
+
+  function openLibrary() {
+    if (!patternsOn() || libraryOpen()) return;
+    libraryPanel.classList.remove('is-closing');
+    libraryPanel.hidden = false;
+    libraryHandle.setAttribute('aria-expanded', 'true');
+    renderLibrary();
+  }
+
+  function closeLibrary(focus) {
+    if (!libraryOpen()) return;
+    libraryHandle.setAttribute('aria-expanded', 'false');
+    if (focus) libraryHandle.focus({ preventScroll: true });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { libraryPanel.hidden = true; return; }
+    libraryPanel.classList.add('is-closing');
+  }
+
+  libraryPanel.addEventListener('animationend', (event) => {
+    if (event.target !== libraryPanel || !libraryPanel.classList.contains('is-closing')) return;
+    libraryPanel.hidden = true;
+    libraryPanel.classList.remove('is-closing');
+  });
+  libraryHandle.addEventListener('click', (event) => {
+    openLibrary();
+    if (event.detail === 0) libraryClose.focus({ preventScroll: true });
+  });
+  libraryClose.addEventListener('click', () => closeLibrary(true));
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !libraryOpen()) return;
+    if (event.target === document.body || libraryPanel.contains(event.target)) closeLibrary(true);
+  });
+
   function renderLibrary() {
     libraryList.replaceChildren();
     const library = libraryOf();
-    libraryEmpty.hidden = library.length > 0;
+    showLibraryEmpty();
     library.forEach((pattern, index) => {
       const item = document.createElement('li');
       item.className = 'score-pattern';
@@ -6882,7 +6969,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         saveLibrary();
         remove.disabled = true;
         item.classList.add('is-removing');
-        const done = () => { item.remove(); libraryEmpty.hidden = libraryOf().length > 0; renderLibrary(); };
+        const done = () => { item.remove(); renderLibrary(); };
         item.addEventListener('transitionend', done, { once: true });
         setTimeout(done, 400);
       });
@@ -6898,9 +6985,12 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   function applyLibrary() {
     const on = patternsOn();
-    libraryPanel.hidden = !on;
-    toolbars.classList.toggle('has-library', on);
-    if (on) { renderLibrary(); alignBarlinesToFirstStaff(); }
+    libraryHandle.hidden = !on;
+    if (!on) {
+      libraryPanel.hidden = true;
+      libraryPanel.classList.remove('is-closing');
+      libraryHandle.setAttribute('aria-expanded', 'false');
+    } else if (libraryOpen()) renderLibrary();
   }
 
   // Shift+S: las figuras elegidas o, sin ninguna, el compas elegido.
@@ -6908,6 +6998,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const refs = picks().filter((ref) => eventAt(ref));
     const pattern = refs.length ? M.patternFrom(score, refs) : selectedMeasure !== null ? M.patternFromMeasure(score, selectedMeasure, selectedMeasureStaff) : null;
     if (!pattern) return say(refs.length ? t.patternOneStaff : t.patternNothing);
+    openLibrary();
     const key = JSON.stringify(pattern);
     const library = libraryOf();
     if (library.some((other) => JSON.stringify(other) === key)) return;
@@ -7526,13 +7617,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         libraryEnabled = patternsCheck.checked;
         setSetting('patterns', libraryEnabled);
         applyLibrary();
+        if (libraryEnabled) openLibrary();
       });
-      const syncLibrary = () => {
-        patternsCheck.disabled = !LIBRARY_PAGE.matches;
-        hint.textContent = LIBRARY_PAGE.matches ? t.libraryHint : t.libraryWideScreen;
-      };
-      syncLibrary();
-      LIBRARY_PAGE.addEventListener('change', () => { syncLibrary(); applyLibrary(); });
       wrap.append(field, hint);
       content.appendChild(wrap);
     }
@@ -7731,7 +7817,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     render();
     stage.classList.remove('is-loading');
     revealToolbars();
-    if (patternsOn()) renderLibrary(); // los patrones se dibujan con Verovio: recien ahora se puede
+    if (libraryOpen()) renderLibrary(); // los patrones se dibujan con Verovio: recien ahora se puede
   }, () => {
     stage.removeAttribute('aria-busy');
     stage.classList.remove('is-loading');
