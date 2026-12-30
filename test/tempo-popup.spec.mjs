@@ -55,7 +55,7 @@ test('a new score shows the default tempo and clicking it opens a small slider',
 });
 
 test('the metronome mark of an empty first measure sits at the end of the time signature, like with notes', async ({ page }) => {
-  await ready(page, '/es/#pro');
+  await ready(page, '/es/?pro');
   const gap = (data) => page.evaluate(async (d) => {
     window.scoreEditor.apply(d);
     await new Promise((r) => setTimeout(r, 600));

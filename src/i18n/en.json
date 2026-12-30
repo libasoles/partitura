@@ -806,7 +806,7 @@
           "With three or more syllables the shift follows: as many places are freed as syllables were added minus one, and every later syllable moves up by that amount. Gaps that already existed between syllables are kept, and tied notes are still skipped. If the merged text is longer than the maximum length of a syllable, the editor says so and changes nothing.",
           "Everything can be undone with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd>. The lyric is saved with the score and appears in the PDF and in MusicXML; it is not exported to MIDI, not imported from MusicXML and doesn't travel on the clipboard when copying notes."
         ],
-        "tip": "Lyrics are a Pro feature: the tool appears when the address ends in #pro and can be hidden with the <em>Lyrics</em> checkbox in the settings without deleting anything. Hidden syllables are still drawn and exported, but can no longer be edited."
+        "tip": "Lyrics are a Pro feature: the tool appears when the address includes ?pro and can be hidden with the <em>Lyrics</em> checkbox in the settings without deleting anything. Hidden syllables are still drawn and exported, but can no longer be edited."
       },
       "move-tab": {
         "steps": [

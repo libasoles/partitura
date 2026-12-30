@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 async function open(page) {
-  await page.goto('/es/#pro');
+  await page.goto('/es/?pro');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
 }
 

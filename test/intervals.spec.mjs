@@ -72,7 +72,7 @@ test('choir intervals follow the selected staves and only filter by legend voice
       lower2: { 0: [{ d: 'w', n: 35 }] },
     }] }));
   });
-  await page.goto('/es/#pro');
+  await page.goto('/es/?pro');
   await page.locator('#scoreStage:not([aria-busy]) g.note').first().waitFor();
   const legend = page.locator('.score-voice-legend button');
   for (const voice of [0, 1, 2]) await legend.nth(voice).click();

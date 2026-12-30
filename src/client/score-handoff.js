@@ -36,7 +36,7 @@ export async function encodeHandoff(score, M) {
   return `${KEY}=${toBase64Url(bytes)}`;
 }
 
-// `base` with the score in its fragment (keeps `pro` if `base` already had it); `base` alone without notes.
+// `base` with the score in its fragment (keeps any fragment `base` already had); `base` alone without notes.
 export async function handoffUrl(base, score, M) {
   const url = new URL(base);
   const data = await encodeHandoff(score, M);
@@ -44,7 +44,7 @@ export async function handoffUrl(base, score, M) {
   return url.href;
 }
 
-// The fragment parts other than the import, e.g. `pro`.
+// The fragment parts other than the import (an old `pro` link has already moved to the query, see pro.js).
 export function fragmentWithoutHandoff(hash) {
   return hash.replace(/^#/, '').split('&').filter((part) => part && !part.startsWith(KEY + '=')).join('&');
 }

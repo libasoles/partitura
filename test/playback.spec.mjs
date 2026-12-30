@@ -27,7 +27,7 @@ async function open(page, instrument = 'piano', overrides = {}) {
       }
     };
   }, { instrument, overrides });
-  await page.goto(instrument === 'voices' ? '/es/#pro' : '/es/');
+  await page.goto(instrument === 'voices' ? '/es/?pro' : '/es/');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await page.waitForFunction(() => !document.getAnimations().some(a => a.animationName === 'score-tool-fade-in' && a.playState !== 'finished'));
 }
@@ -371,7 +371,7 @@ for (const [sound, file] of [[undefined, 'choir-chorale'], ['ah', 'choir-ah'], [
     }] }));
     sessionStorage.setItem('playbackFixture', '1');
   }, sound);
-  await page.goto('/es/#pro');
+  await page.goto('/es/?pro');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   const button = page.locator('#scorePlayback');
   await button.click();
@@ -390,7 +390,7 @@ test('voices: the Ajustes sound selector defaults to Chorale, is voices-only and
     }] }));
     sessionStorage.setItem('playbackFixture', '1');
   });
-  await page.goto('/es/#pro');
+  await page.goto('/es/?pro');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await page.locator('#scoreSettingsToggle').click();
   await expect(page.getByRole('radio', { name: 'Chorale', exact: true })).toBeChecked();

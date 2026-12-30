@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 async function open(page) {
-  await page.goto('/es/#pro');
+  await page.goto('/es/?pro');
   await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();
   await page.evaluate(() => {
     const score = window.scoreEditor.score;

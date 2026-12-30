@@ -46,11 +46,13 @@ test('with scores already stored it opens in a new tab and says when measures we
   await ready(page);
   await page.locator('#scoreTitle').fill('Mía');
   await page.waitForTimeout(500); // debounced save
+  // Un enlace viejo con #pro: Pro pasa al query y el import se lee igual.
   await page.goto('/es/#pro&' + await fragment(40));
   await ready(page);
   await expect(page.locator('#scoreTitle')).toHaveValue('Desde guitar-chords');
   await expect(page.locator('.score-doc-tab')).toHaveCount(2);
   await expect(page.locator('.toast-description')).toHaveText('Se trajeron los primeros 36 compases de la partitura.');
-  expect(new URL(page.url()).hash).toBe('#pro');
+  expect(new URL(page.url()).hash).toBe('');
+  expect(new URL(page.url()).searchParams.has('pro')).toBe(true);
   expect(await page.evaluate(() => window.ScoreModel.measures(window.scoreEditor.score).length)).toBe(36);
 });

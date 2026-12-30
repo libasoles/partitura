@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-async function open(page, hash = '#pro') {
+async function open(page, hash = '?pro') {
   await page.goto('/es/' + hash);
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
 }
@@ -77,7 +77,7 @@ test('a pasted lyric is syllabified and spread over the notes and measures', asy
   await page.screenshot({ path: 'test-results/lyrics-pasted.png' });
 });
 
-test('lyrics are a Pro feature: no tool without #pro in the URL', async ({ page }) => {
+test('lyrics are a Pro feature: no tool without ?pro in the URL', async ({ page }) => {
   await open(page, '');
   await expect(page.locator('[data-tool="lyric"]')).toHaveCount(0);
 });
