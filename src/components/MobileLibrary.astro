@@ -23,7 +23,17 @@ const boot = `try{if(matchMedia(${JSON.stringify(PHONE_QUERY)}).matches){var c=d
     {t.title}
   </a>
   <h2 class="mobile-library__title">{t.title}</h2>
-  <div class="mobile-library__body"><p class="mobile-library__message" role="status">{t.loading}</p></div>
+  <div class="mobile-library__body" aria-busy="true">
+    <p class="mobile-library__message sr-only" role="status">{t.loading}</p>
+    <div class="mobile-library__skeleton" aria-hidden="true">
+      <span class="skeleton skeleton--heading"></span>
+      <span class="skeleton skeleton--card"></span>
+      <span class="skeleton skeleton--card"></span>
+      <span class="skeleton skeleton--heading"></span>
+      <span class="skeleton skeleton--card"></span>
+      <span class="skeleton skeleton--card"></span>
+    </div>
+  </div>
   <button type="button" class="mobile-library__retry" hidden>{t.retry}</button>
   <button type="button" class="mobile-library__install" aria-controls="mobileInstallHelp" hidden>
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13V7"/><path d="m9 10 3 3 3-3"/><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>

@@ -3,13 +3,14 @@
    phone turned sideways stays here. */
 .mobile-library { display: none; }
 
-html.phone-account .mobile-library { display: block; margin-top: 4.5rem; }
+html.phone-account .mobile-library { display: block; margin-top: -2.75rem; }
+html.phone-account .mobile-library > :is(.mobile-library__title, .mobile-library__back) { position: relative; z-index: 21; }
 html.phone-account :is(.mobile-gate, .welcome-banner, .score-editor, .beta-badge, .beta-popover),
 html.phone-account .site-header--editor :is(.brand, .site-menu) { display: none; }
 html.phone-account .site-header--editor .account { margin-left: auto; }
 
-.mobile-library__title { margin: 0 0 1rem; font-family: var(--serif); font-size: 1.6rem; }
-.mobile-library h3 { margin: 1.5rem 0 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
+.mobile-library__title { margin: 0 3.5rem 0.5rem 0; padding-top: 0.2rem; font-family: var(--serif); font-size: 1.6rem; }
+.mobile-library h3 { margin: 1.1rem 0 0.4rem; font-family: 'Special Elite', 'Courier New', monospace; font-size: 1rem; font-weight: 400; letter-spacing: 0.04em; color: var(--ink-soft); }
 .mobile-library ul { display: grid; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 .mobile-library li a {
   display: grid; gap: 0.15rem; padding: 0.85rem 1rem;
@@ -23,13 +24,13 @@ html.phone-account .site-header--editor .account { margin-left: auto; }
 .mobile-library :is(.mobile-library__install, .mobile-library__install-help)[hidden] { display: none; }
 .mobile-library__back { display: none; }
 
-html.phone-viewer .mobile-library { margin-top: 1rem; }
+html.phone-viewer .mobile-library { margin-top: -2.75rem; }
 html.phone-viewer .mobile-library__back { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0; color: var(--ink); font-weight: 600; text-decoration: none; }
 html.phone-viewer :is(.mobile-library__title, .mobile-library__body, .mobile-library__install, .mobile-library__install-help, .site-footer) { display: none; }
 html.phone-viewer .score-editor { display: block; }
 html.phone-viewer .score-editor .score-workspace { display: block; }
 html.phone-viewer .score-editor :is(.score-doc-tabs, .score-toolbar, .score-status, .score-side, .score-side-track, .score-rows, .score-playback, .score-voice-legend, .score-interval-toggle, .score-chord-names-toggle) { display: none; }
-html.phone-viewer .score-editor .score-title { grid-column: 1 / -1; grid-row: 1; margin: 0.25rem 12px 0; }
+html.phone-viewer .score-editor .score-title { grid-column: 1 / -1; grid-row: 1; margin: 0 12px; }
 html.phone-viewer .score-editor .score-author { grid-column: 1 / -1; grid-row: 2; margin: 0 12px; text-align: left; }
 html.phone-viewer .score-editor .score-author input { text-align: left; }
 /* Always at hand, however long the score is. */
@@ -41,3 +42,11 @@ html.phone-app .site-header--editor :is(.brand, .site-menu) { display: none; }
 html.phone-app .mobile-gate { display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 2rem; min-height: calc(100svh - 4rem); margin: 0; }
 html.phone-app .mobile-gate__hero { min-height: 0; padding: 0; }
 html.phone-app .mobile-gate__login { position: static; padding: 0 0.6rem; font-size: 1rem; }
+
+/* Loading: grey placeholders shaped like the list. */
+.mobile-library__skeleton { display: grid; gap: 0.5rem; }
+.skeleton { display: block; border-radius: 0.8rem; background: linear-gradient(90deg, var(--surface) 25%, color-mix(in srgb, var(--surface) 55%, var(--paper)) 50%, var(--surface) 75%); background-size: 200% 100%; animation: skeleton-shimmer 1.4s ease-in-out infinite; }
+.skeleton--heading { width: 40%; height: 1rem; margin: 0.9rem 0 0.1rem; border-radius: 0.3rem; }
+.skeleton--card { height: 3.9rem; border: 1px solid var(--rule); }
+@keyframes skeleton-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
