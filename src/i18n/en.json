@@ -1085,6 +1085,8 @@
   },
   "termsPath": "terms",
   "account": {
+    "loginNote": "Sign in to see and play your scores. Accounts are created from a computer.",
+    "loginCheckBody": "If {email} has an account, we sent it a link. Open it in this browser to sign in; it expires in 15 minutes.",
     "signIn": "Sign in",
     "title": "Sign in",
     "note": "With an account, your scores are saved in the cloud and open from any browser. When you create the account, the scores saved in this browser move to your account.",
@@ -1109,6 +1111,7 @@
     "pendingConfirm": "Sign out anyway",
     "deleteFailed": "The account could not be deleted. Please try again.",
     "errors": {
+      "no_account": "There is no account with that email. Accounts are created from a computer.",
       "rate_limited": "Too many attempts. Try again in a minute.",
       "email_unavailable": "Signing in by email is not available yet.",
       "email_send_failed": "Signing in by email is not available yet.",
@@ -1164,6 +1167,14 @@
         "We may update these terms. The date above shows the latest revision; continuing to use Partitura after a change means you accept it."
       ]
     ]
+  },
+  "mobileLibrary": {
+    "title": "My scores",
+    "loading": "Loading your scores…",
+    "empty": "You have no scores yet. Create the first one from a computer.",
+    "untitled": "Untitled",
+    "error": "Your scores could not be loaded. Check your connection.",
+    "retry": "Try again"
   },
   "mobileGate": {
     "title": "Desktop only",

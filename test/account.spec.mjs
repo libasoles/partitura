@@ -60,7 +60,7 @@ async function signIn(page, email) {
   await page.locator('#accountSignIn').click();
   await page.locator('#accountEmailInput').fill(email);
   await page.locator('#accountSend').click();
-  await expect(page.locator('#accountDialog')).toContainText('Revisá tu correo');
+  await expect(page.locator('#accountDialog [data-step="check"]')).toBeVisible(); // shown once the link is out
   const { url } = await (await page.request.get(`/api/dev/last-magic-link?email=${encodeURIComponent(email)}`)).json();
   await page.goto(url);
   await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();

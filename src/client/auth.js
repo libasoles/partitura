@@ -61,14 +61,15 @@ export function currentUser() {
   return me;
 }
 
-export async function signInGoogle(callbackURL, errorCallbackURL = callbackURL) {
-  const data = await post('/api/auth/sign-in/social', { provider: 'google', callbackURL, errorCallbackURL });
+// `loginOnly` (phones): an existing account signs in, none is created (the Worker enforces it).
+export async function signInGoogle(callbackURL, errorCallbackURL = callbackURL, { loginOnly = false } = {}) {
+  const data = await post('/api/auth/sign-in/social', { provider: 'google', callbackURL, errorCallbackURL, loginOnly });
   if (!data || !data.url) throw Object.assign(new Error('unknown'), { code: 'unknown' });
   location.assign(data.url);
 }
 
-export function sendMagicLink(email, lang, callbackURL, errorCallbackURL = callbackURL) {
-  return post('/api/auth/sign-in/magic-link', { email, callbackURL, errorCallbackURL, metadata: { lang } });
+export function sendMagicLink(email, lang, callbackURL, errorCallbackURL = callbackURL, { loginOnly = false } = {}) {
+  return post('/api/auth/sign-in/magic-link', { email, callbackURL, errorCallbackURL, metadata: { lang, loginOnly } });
 }
 
 export async function signOut() {

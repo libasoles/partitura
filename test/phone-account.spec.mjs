@@ -1,0 +1,84 @@
+// A signed-in phone (phone-account.js) and the sign-in-only button of the signed-out one. The API is mocked, so it runs
+// under `astro preview`; the Worker side of "sign-in only" is in worker-auth.test.mjs.
+import { test, expect, devices } from '@playwright/test';
+import { createScoreModel } from '../src/client/score-model.js';
+
+const M = createScoreModel({ grandStaff: true, choir: true });
+const score = (uid, title, folder) => {
+  const one = M.emptyScore();
+  one.rows[0][0].push({ d: 'q', n: 30, at: 0 });
+  return { ...one, uid, title, updated: 1, ...(folder ? { folder } : {}) };
+};
+const { viewport, userAgent, isMobile, hasTouch } = devices['Pixel 7'];
+test.use({ viewport, userAgent, isMobile, hasTouch });
+
+async function api(page, writes) {
+  const json = (body, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/api/**', (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (request.method() !== 'GET') writes.push(`${request.method()} ${path} ${request.postData()}`);
+    if (path === '/api/me') return route.fulfill(json({ user: { id: 'u1', email: 'ana@example.com' }, migrated: true }));
+    if (path === '/api/workspace') return route.fulfill(json({ active: 0, scores: [score('uno01', 'Primera'), score('dos02', 'Segunda', 'fold1')], folders: [{ id: 'fold1', name: 'Coro' }] }));
+    return route.fulfill(json({ status: true }));
+  });
+}
+
+test('a score that is not there shows the list; an expired session, the signed-out page', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
+  await api(page, []);
+  await page.goto('/es/?score=nohay');
+  await expect(page.locator('.mobile-library li')).toHaveCount(2);
+  await expect(page.locator('.mobile-library li').first()).toBeVisible();
+  await page.route('**/api/me', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }));
+  await page.goto('/es/');
+  await expect(page.locator('#mobileSignIn')).toBeVisible();
+  await expect(page.locator('.mobile-library')).toBeHidden();
+});
+
+test('signed in: the list of scores, one of them to play, nothing written', async ({ page, context, baseURL }) => {
+  const writes = [];
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
+  await api(page, writes);
+  await page.goto('/es/');
+  await expect(page.locator('.mobile-library')).toContainText('Coro');
+  await expect(page.locator('.mobile-library li')).toHaveCount(2);
+  await expect(page.locator('.mobile-gate')).toBeHidden();
+  await expect(page.locator('.score-editor')).toBeHidden();
+  await expect(page.locator('#accountToggle')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Primera' }).click();
+  await expect(page).toHaveURL(/score=uno01/);
+  await page.locator('#scoreStage:not([aria-busy]) g.note').first().waitFor();
+  await expect(page.locator('#scoreTitle')).toHaveValue('Primera');
+  await expect(page.locator('.score-toolbar')).toBeHidden();
+  expect(await page.locator('#scoreStage').evaluate((node) => node.inert)).toBe(true);
+  await page.locator('#mobilePlay').click();
+  await expect(page.locator('#mobilePlay')).toHaveAttribute('aria-pressed', 'true');
+
+  // Turned sideways it is still the phone page.
+  await page.setViewportSize({ width: 915, height: 412 });
+  await expect(page.locator('.score-toolbar')).toBeHidden();
+  await expect(page.locator('#mobilePlay')).toBeVisible();
+
+  await page.locator('.mobile-library__back').click();
+  await expect(page.locator('.mobile-library li')).toHaveCount(2);
+  expect(writes).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('signed out: the button signs in only', async ({ page }) => {
+  const writes = [];
+  await api(page, writes);
+  await page.goto('/es/');
+  await expect(page.locator('.mobile-library')).toBeHidden();
+  await page.locator('#mobileSignIn').click();
+  await expect(page.locator('#accountDialog')).toContainText('Las cuentas se crean desde una computadora');
+  await page.locator('#accountEmailInput').fill('ana@example.com');
+  await page.locator('#accountSend').click();
+  await expect(page.locator('#accountDialog')).toContainText('Si ana@example.com tiene una cuenta');
+  expect(writes).toHaveLength(1);
+  expect(writes[0]).toContain('"loginOnly":true');
+});

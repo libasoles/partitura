@@ -1085,6 +1085,8 @@
   },
   "termsPath": "termos",
   "account": {
+    "loginNote": "Entre na sua conta para ver e ouvir suas partituras. As contas são criadas em um computador.",
+    "loginCheckBody": "Se {email} tiver uma conta, enviamos um link. Abra-o neste navegador para entrar; ele expira em 15 minutos.",
     "signIn": "Entrar",
     "title": "Entrar",
     "note": "Com uma conta, suas partituras ficam salvas na nuvem e você as abre em qualquer navegador. Ao criar a conta, as partituras salvas neste navegador passam para a sua conta.",
@@ -1109,6 +1111,7 @@
     "pendingConfirm": "Sair mesmo assim",
     "deleteFailed": "Não foi possível excluir a conta. Tente novamente.",
     "errors": {
+      "no_account": "Não há uma conta com esse e-mail. As contas são criadas em um computador.",
       "rate_limited": "Muitas tentativas. Tente de novo em um minuto.",
       "email_unavailable": "O login por e-mail ainda não está disponível.",
       "email_send_failed": "O login por e-mail ainda não está disponível.",
@@ -1164,6 +1167,14 @@
         "Podemos atualizar estes termos. A data acima indica a última revisão; continuar usando o Partitura após uma mudança significa que você a aceita."
       ]
     ]
+  },
+  "mobileLibrary": {
+    "title": "Minhas partituras",
+    "loading": "Carregando suas partituras…",
+    "empty": "Você ainda não tem partituras. Crie a primeira em um computador.",
+    "untitled": "Sem título",
+    "error": "Não foi possível carregar suas partituras. Verifique sua conexão.",
+    "retry": "Tentar de novo"
   },
   "mobileGate": {
     "title": "Só no computador",
