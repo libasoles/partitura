@@ -3,6 +3,7 @@
   "partDownloadsHeading": "Downloads",
   "saveSaving": "Saving…",
   "saveSaved": "Saved",
+  "saveOffline": "Offline: will save when you reconnect",
   "toastLabel": "Notification",
   "toastViewportLabel": "Notifications ({hotkey})",
   "toastClose": "Dismiss notification",
@@ -1081,11 +1082,46 @@
     "back": "Back to the editor"
   },
   "termsPath": "terms",
+  "account": {
+    "signIn": "Sign in",
+    "title": "Sign in",
+    "note": "With an account, your scores are saved in the cloud and open from any browser. When you create the account, the scores saved in this browser move to your account.",
+    "google": "Continue with Google",
+    "orLabel": "or",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "sendLink": "Send link",
+    "sending": "Sending…",
+    "checkTitle": "Check your email",
+    "checkBody": "We sent a link to {email}. Open it in this browser to sign in; it expires in 15 minutes.",
+    "close": "Close",
+    "menu": "Account",
+    "signOut": "Sign out",
+    "deleteAccount": "Delete account",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "Your account and every score saved in the cloud will be deleted. This cannot be undone.",
+    "cancel": "Cancel",
+    "pendingTitle": "Some changes are not uploaded",
+    "pendingBody": "Some changes have not reached the cloud yet. If you sign out now, they will be lost.",
+    "pendingConfirm": "Sign out anyway",
+    "deleteFailed": "The account could not be deleted. Please try again.",
+    "errors": {
+      "rate_limited": "Too many attempts. Try again in a minute.",
+      "email_unavailable": "Signing in by email is not available yet.",
+      "email_send_failed": "Signing in by email is not available yet.",
+      "google_unavailable": "Signing in with Google is not available yet.",
+      "auth_unavailable": "Accounts are not available right now. Try again later.",
+      "network": "You are offline. Check your connection and try again.",
+      "invalid_email": "Check the email address.",
+      "link": "The link expired or was already used. Ask for a new one.",
+      "unknown": "Could not sign in. Please try again."
+    }
+  },
   "terms": {
     "metaTitle": "Terms and conditions · Partitura",
     "metaDescription": "Terms of use for Partitura, the free online score editor with no sign-up: using the service, your scores, intellectual property and liability.",
     "h1": "Terms and conditions",
-    "updated": "Last updated: November 3, 2026",
+    "updated": "Last updated: December 29, 2026",
     "back": "Back to the editor",
     "sections": [
       [
@@ -1098,7 +1134,11 @@
       ],
       [
         "Your scores and your data",
-        "The scores you write are stored only in your browser (local storage) and are not sent to any server. Because we hold no copy, we cannot recover them: clearing your browser data or switching devices loses them. Export your work (PDF, MusicXML or MIDI) to keep it. Partitura is in its beta phase: we are not responsible for any loss of data during this phase, nor if you clear your browser cache or data."
+        "Without an account, the scores you write are stored only in your browser (local storage) and are not sent to any server. Because we hold no copy, we cannot recover them: clearing your browser data or switching devices loses them. Export your work (PDF, MusicXML or MIDI) to keep it. Partitura is in its beta phase: we are not responsible for any loss of data during this phase, nor if you clear your browser cache or data."
+      ],
+      [
+        "Accounts",
+        "You can use Partitura without an account. If you create one (with Google or with an email link), we store your email address, your name and profile picture if Google shares them, and your scores, so they are available in any browser where you sign in. When you create the account, the scores saved in that browser are copied to your account and, once the copy is confirmed, removed from the browser; when you sign out, the editor saves in the browser again. We do not sell or share this data. You can delete your account and all its scores at any time from the account menu (\"Delete account\")."
       ],
       [
         "Intellectual property",
