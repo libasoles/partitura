@@ -2,7 +2,8 @@ name: Deploy
 
 # Build y tests acá; después se aplican las migraciones de D1 (worker/migrations) y `cf deploy` (desde worker/, el
 # proyecto de Cloudflare) sube el Worker `partitura` con dist/ como static assets. Requiere los secrets
-# CLOUDFLARE_API_TOKEN (Workers Scripts Edit, Workers Routes Edit, D1 Edit) y CLOUDFLARE_ACCOUNT_ID.
+# CLOUDFLARE_API_TOKEN (Workers Scripts Edit, Workers Routes Edit, D1 Edit, Account Settings Read) y
+# CLOUDFLARE_ACCOUNT_ID. Los Custom Domains de worker/cloudflare.config.ts ya existen: el deploy solo los reafirma.
 
 on:
   push:

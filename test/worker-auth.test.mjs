@@ -9,7 +9,7 @@ const ready = existsSync(new URL('../worker/node_modules/better-auth/package.jso
 const worker = ready ? (await import('../worker/index.ts')).default : null;
 const skip = ready ? false : 'sin worker/node_modules (npm ci --prefix worker)';
 
-const ORIGIN = 'https://partitura.juanacabrera.workers.dev';
+const ORIGIN = 'https://partitura.com.ar';
 const assets = { fetch: async () => new Response('asset') };
 
 function setup(extra = {}) {

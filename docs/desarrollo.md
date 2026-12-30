@@ -57,7 +57,18 @@ cd worker && npx cf deploy        # deploy manual (requiere `npx cf auth login`)
 
 `public/.assetsignore` deja afuera los `.br`/`.gz` de `scripts/compress.mjs` (Cloudflare comprime en el borde; siguen sirviendo para `npm run serve`). El `.wasm` de Verovio (~7 MB) está bajo el límite de 25 MiB por archivo.
 
-En cada push a `main`, GitHub Actions (`.github/workflows/deploy.yml`) hace `npm ci`, build y `npm test`, y después `npx cf deploy` desde `worker/`. Secrets del repo: `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit, Workers Routes Edit, D1 Edit) y `CLOUDFLARE_ACCOUNT_ID`. URL de respaldo: https://partitura.juanacabrera.workers.dev.
+En cada push a `main`, GitHub Actions (`.github/workflows/deploy.yml`) hace `npm ci`, build y `npm test`, y después `npx cf deploy` desde `worker/`. Secrets del repo: `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit, Workers Routes Edit, D1 Edit, Account Settings Read) y `CLOUDFLARE_ACCOUNT_ID`.
+
+Dominio: `partitura.com.ar` y `www.partitura.com.ar` son Custom Domains del Worker (`domains` en `worker/cloudflare.config.ts`); `workersDev: false` y `previewUrls: false`, así que no hay URL `workers.dev`. `www` redirige (301, conserva ruta y query) a `https://partitura.com.ar` con una Redirect Rule de la zona y «Always Use HTTPS» está activo; ambos son ajustes de la zona, fuera del repo:
+
+```bash
+cd worker
+npx cf rulesets entrypoint get http_request_dynamic_redirect -z partitura.com.ar   # la regla www → apex
+npx cf zones settings get always_use_https -z partitura.com.ar
+npx cf dns records list -z partitura.com.ar
+```
+
+Agregar un hostname nuevo a `domains` crea registros DNS: el token de CI no tiene DNS Edit, así que ese primer deploy se hace en local (`npx cf deploy` con `cf auth login`); después CI solo reafirma los existentes.
 
 Para un secret suelto (cf todavía no lo soporta): `npx wrangler secret put <NOMBRE> --name partitura` (desde `worker/`), o `cf deploy --secrets-file <archivo>`.
 
