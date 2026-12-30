@@ -1,7 +1,25 @@
-import { migrateProHash } from './pro.js';
+import { isPro, migrateProHash, tidyProParam } from './pro.js';
 
 // Old `#pro` links become `?pro` before anything reads the URL (handoff fragment included).
 migrateProHash();
+
+// Accounts (Pro): `pa=1` is the readable cookie that comes with a session. Without it (every anonymous visit) no account
+// code is downloaded and the API is never called. `?auth=1` / `?auth=error&error=…` mark the landing of a sign-in
+// (account-ui.js); they are read once and taken out of the address.
+const hasSession = () => /(?:^|;\s*)pa=1(?:;|$)/.test(document.cookie);
+const signedIn = hasSession();
+const landing = new URL(location.href);
+const authResult = landing.searchParams.get('auth');
+const authError = landing.searchParams.get('error');
+if (authResult) {
+  landing.searchParams.delete('auth');
+  landing.searchParams.delete('error');
+  window.history.replaceState(window.history.state, '', tidyProParam(landing.href));
+}
+// Another tab signed in or out: this one reloads when it is shown again, so it never mixes the local and cloud stores.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && hasSession() !== signedIn) location.reload();
+});
 
 // Below this width the page shows the "desktop only" screen (see mobile-gate.css) and there is no editor, so none of
 // its code, IndexedDB read or Verovio is fetched: this file is all a phone downloads. If the window is later widened
@@ -13,6 +31,14 @@ let starting;
 
 async function start() {
   import('./tooltip-bounds.js');
+  if (isPro() || signedIn || authResult) import('./account-ui.js').then(({ mountAccount }) => mountAccount({ authResult, authError }));
+  if (signedIn) {
+    try {
+      await (await import('./account-start.js')).connectAccount({ fromSignIn: authResult === '1' });
+    } catch (error) {
+      console.error(error); // the editor still starts (local store) rather than not at all
+    }
+  }
   const { startEditor } = await import('./runtime.js');
   const { bindSiteActions } = await import('./site-actions.js');
   const { readUrlDefaults } = await import('./url-defaults.js');

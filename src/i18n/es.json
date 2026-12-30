@@ -3,6 +3,7 @@
   "partDownloadsHeading": "Descargas",
   "saveSaving": "Guardando…",
   "saveSaved": "Guardado",
+  "saveOffline": "Sin conexión: se guardará al reconectar",
   "toastLabel": "Notificación",
   "toastViewportLabel": "Notificaciones ({hotkey})",
   "toastClose": "Cerrar notificación",
@@ -1078,11 +1079,46 @@
     "back": "Volver al editor"
   },
   "termsPath": "terminos",
+  "account": {
+    "signIn": "Iniciar sesión",
+    "title": "Iniciar sesión",
+    "note": "Con una cuenta, tus partituras se guardan en la nube y las abrís desde cualquier navegador. Al crear la cuenta, las partituras guardadas en este navegador pasan a tu cuenta.",
+    "google": "Continuar con Google",
+    "orLabel": "o",
+    "emailLabel": "Correo electrónico",
+    "emailPlaceholder": "tu@correo.com",
+    "sendLink": "Enviar enlace",
+    "sending": "Enviando…",
+    "checkTitle": "Revisá tu correo",
+    "checkBody": "Te enviamos un enlace a {email}. Abrilo en este navegador para entrar; vence en 15 minutos.",
+    "close": "Cerrar",
+    "menu": "Cuenta",
+    "signOut": "Cerrar sesión",
+    "deleteAccount": "Eliminar cuenta",
+    "deleteTitle": "¿Eliminar tu cuenta?",
+    "deleteBody": "Se borran tu cuenta y todas las partituras guardadas en la nube. No se puede deshacer.",
+    "cancel": "Cancelar",
+    "pendingTitle": "Hay cambios sin subir",
+    "pendingBody": "Algunos cambios todavía no llegaron a la nube. Si cerrás sesión ahora, se pierden.",
+    "pendingConfirm": "Cerrar sesión igual",
+    "deleteFailed": "No se pudo eliminar la cuenta. Probá de nuevo.",
+    "errors": {
+      "rate_limited": "Demasiados intentos. Probá de nuevo en un minuto.",
+      "email_unavailable": "El inicio de sesión por correo todavía no está disponible.",
+      "email_send_failed": "El inicio de sesión por correo todavía no está disponible.",
+      "google_unavailable": "El inicio de sesión con Google todavía no está disponible.",
+      "auth_unavailable": "Las cuentas no están disponibles en este momento. Probá más tarde.",
+      "network": "Sin conexión. Revisá tu conexión y probá de nuevo.",
+      "invalid_email": "Revisá la dirección de correo.",
+      "link": "El enlace venció o ya se usó. Pedí uno nuevo.",
+      "unknown": "No se pudo iniciar sesión. Probá de nuevo."
+    }
+  },
   "terms": {
     "metaTitle": "Términos y condiciones · Partitura",
     "metaDescription": "Condiciones de uso de Partitura, el editor de partituras online, gratuito y sin registro: uso del servicio, tus partituras, propiedad intelectual y responsabilidad.",
     "h1": "Términos y condiciones",
-    "updated": "Última actualización: 3 de noviembre de 2026",
+    "updated": "Última actualización: 29 de diciembre de 2026",
     "back": "Volver al editor",
     "sections": [
       [
@@ -1095,7 +1131,11 @@
       ],
       [
         "Tus partituras y tus datos",
-        "Las partituras que escribís se guardan solo en tu navegador (almacenamiento local) y no se envían a ningún servidor. Como no tenemos una copia, no podemos recuperarlas: si borrás los datos del navegador o cambiás de dispositivo se pierden. Exportá tu trabajo (PDF, MusicXML o MIDI) para conservarlo. Partitura está en fase beta: no nos responsabilizamos por la pérdida de datos durante esta fase, ni tampoco si borrás la caché o los datos del navegador."
+        "Sin una cuenta, las partituras que escribís se guardan solo en tu navegador (almacenamiento local) y no se envían a ningún servidor. Como no tenemos una copia, no podemos recuperarlas: si borrás los datos del navegador o cambiás de dispositivo se pierden. Exportá tu trabajo (PDF, MusicXML o MIDI) para conservarlo. Partitura está en fase beta: no nos responsabilizamos por la pérdida de datos durante esta fase, ni tampoco si borrás la caché o los datos del navegador."
+      ],
+      [
+        "Cuentas",
+        "Podés usar Partitura sin cuenta. Si creás una (con Google o con un enlace por correo), guardamos tu dirección de correo, tu nombre y tu foto de perfil si Google los comparte, y tus partituras, para que estén disponibles desde cualquier navegador en el que inicies sesión. Al crear la cuenta, las partituras guardadas en ese navegador se copian a tu cuenta y, cuando la copia se confirma, se borran del navegador; al cerrar sesión el editor vuelve a guardar en el navegador. No vendemos ni compartimos estos datos. Podés eliminar tu cuenta y todas sus partituras cuando quieras desde el menú de la cuenta («Eliminar cuenta»)."
       ],
       [
         "Propiedad intelectual",

@@ -100,3 +100,15 @@ cd worker && npx wrangler secret put GOOGLE_CLIENT_ID --name partitura
 **Correo**: el enlace sale por Cloudflare Email Service (binding `EMAIL`, remitente `no-reply@partitura.com.ar`). Requiere la zona `partitura.com.ar` activa en Cloudflare y el dominio dado de alta en Email Service (registros SPF/DKIM); en el plan Free de Workers solo se puede enviar a direcciones verificadas. Mientras tanto, pedir un enlace en producción responde 503 (`email_send_failed`).
 
 Tests de la API sin servidor: `node --test test/worker-scores.test.mjs test/worker-auth.test.mjs` (incluidos en `npm test`; usan `node:sqlite` con las migraciones reales).
+
+### Tests de cuentas en el navegador
+
+`test/account.spec.mjs` necesita la API: se corre contra `cf dev` (con `DEV_MAGIC_LINKS=1` en `worker/.dev.vars`) con una config de Playwright sin `webServer` y con `baseURL` apuntando al Worker (con la config de siempre, sobre `astro preview`, se saltea solo):
+
+```bash
+npm run build && (cd worker && npx cf dev -- --port 8788)      # en otra terminal
+echo "export default { testDir: '$PWD/test', testMatch: 'account.spec.mjs', workers: 1, use: { baseURL: 'http://localhost:8788', viewport: { width: 1440, height: 1000 } } };" > /tmp/pw-worker.config.mjs
+npx playwright test -c /tmp/pw-worker.config.mjs
+```
+
+Cada test usa un email nuevo (el D1 local persiste) y su propio `CF-Connecting-IP` (el Worker limita los enlaces a 3 por minuto por IP).

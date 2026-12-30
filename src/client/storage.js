@@ -37,13 +37,13 @@ function put(value) {
   });
 }
 
-function readLegacy() {
+function readLegacy(sanitize = (one, divisions) => window.ScoreModel.sanitize(one, divisions)) {
   try {
     const tabs = JSON.parse(localStorage.getItem(LEGACY_TABS_KEY));
     if (tabs && Array.isArray(tabs.scores) && tabs.scores.length) return tabs;
     for (const [key, divisions] of [['scoreEditor.v2', undefined], ['scoreEditor.v1', 8]]) {
       const one = JSON.parse(localStorage.getItem(key));
-      if (one) return { active: 0, scores: [window.ScoreModel.sanitize(one, divisions)] };
+      if (one) return { active: 0, scores: [sanitize(one, divisions)] };
     }
     return null;
   } catch (e) {
@@ -55,8 +55,9 @@ function fallback(value) {
   try { localStorage.setItem(LEGACY_TABS_KEY, JSON.stringify(value)); } catch (e) { /* Storage unavailable. */ }
 }
 
-// Feedback del autoguardado: el host aporta #saveStatus con los textos en data-saving / data-saved.
-function showStatus(state) {
+// Feedback del autoguardado: el host aporta #saveStatus con los textos en data-saving / data-saved (y data-offline, que
+// usa el guardado en la nube: remote-storage.js).
+export function showStatus(state) {
   const el = document.getElementById('saveStatus');
   if (!el) return;
   el.dataset.state = state;
@@ -125,4 +126,54 @@ export async function initStorage({ saveDelay = 300 } = {}) {
       else flush();
     },
   };
+}
+
+const LOCAL_KEYS = [LEGACY_TABS_KEY, 'scoreEditor.v2', 'scoreEditor.v1'];
+
+// The scores saved in this browser ({ active, scores, folders } as stored, or null), without starting the autosave: the
+// account sign-up (account-start.js) uploads them. Mirrors initStorage: IndexedDB first, then the localStorage keys.
+export async function readLocalWorkspace() {
+  let stored = null;
+  let connection = null;
+  try {
+    connection = await open();
+    stored = await request(connection.transaction(STORE).objectStore(STORE).get(TABS_RECORD));
+  } catch (e) {
+    stored = null;
+  } finally {
+    if (connection) connection.close();
+  }
+  if (!stored) {
+    let sanitize;
+    try {
+      if (!window.ScoreModel && LOCAL_KEYS.slice(1).some((key) => localStorage.getItem(key))) {
+        const { createScoreModel } = await import('./score-model.js');
+        const M = createScoreModel();
+        sanitize = (one, divisions) => M.sanitize(one, divisions);
+      }
+    } catch (e) { /* Storage unavailable. */ }
+    stored = readLegacy(sanitize);
+  }
+  return stored && Array.isArray(stored.scores) ? stored : null;
+}
+
+// Deletes the scores saved in this browser (the IndexedDB record and the localStorage copies), nothing else: settings,
+// demo tempos and the debugger keep their own keys.
+export async function clearLocalWorkspace() {
+  let connection = null;
+  try {
+    connection = await open();
+    const tx = connection.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).delete(TABS_RECORD);
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } catch (e) {
+    /* IndexedDB unavailable: only the localStorage copies exist. */
+  } finally {
+    if (connection) connection.close();
+  }
+  try { LOCAL_KEYS.forEach((key) => localStorage.removeItem(key)); } catch (e) { /* nothing to clean */ }
 }
