@@ -1095,6 +1095,7 @@
     "checkTitle": "Confira seu e-mail",
     "checkBody": "Enviamos um link para {email}. Abra-o neste navegador para entrar; ele vence em 15 minutos.",
     "close": "Fechar",
+    "migrating": "Passando suas partituras para sua conta…",
     "menu": "Conta",
     "signOut": "Sair",
     "deleteAccount": "Excluir conta",

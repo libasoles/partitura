@@ -33,6 +33,9 @@ async function start() {
   import('./tooltip-bounds.js');
   if (isPro() || signedIn || authResult) import('./account-ui.js').then(({ mountAccount }) => mountAccount({ authResult, authError }));
   if (signedIn) {
+    // The session check, the sign-up upload and the cloud read come before the editor: the spinner covers them (the
+    // editor takes it off once Verovio draws).
+    document.getElementById('scoreStage')?.classList.add('is-loading');
     try {
       await (await import('./account-start.js')).connectAccount({ fromSignIn: authResult === '1' });
     } catch (error) {

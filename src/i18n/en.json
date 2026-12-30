@@ -1095,6 +1095,7 @@
     "checkTitle": "Check your email",
     "checkBody": "We sent a link to {email}. Open it in this browser to sign in; it expires in 15 minutes.",
     "close": "Close",
+    "migrating": "Moving your scores to your account…",
     "menu": "Account",
     "signOut": "Sign out",
     "deleteAccount": "Delete account",

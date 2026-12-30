@@ -797,6 +797,17 @@
   border-radius: 50%;
   animation: score-spin 0.9s linear infinite;
 }
+/* At sign-up, while this browser's scores go up to the account (account-start.js). */
+.score-stage.is-loading[data-loading-label]::before {
+  content: attr(data-loading-label);
+  position: absolute;
+  top: calc(50% + 3.25rem);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.95rem;
+  color: #333;
+}
 @keyframes score-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .score-stage.is-loading::after { animation-duration: 2.4s; }
