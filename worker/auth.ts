@@ -2,7 +2,7 @@
 // instancia por pedido porque `env` y el origen (partitura.com.ar, www o localhost) cambian por pedido.
 import { betterAuth } from 'better-auth';
 import { magicLink } from 'better-auth/plugins/magic-link';
-import { devSender, emailServiceSender, pickLang, type MailSender, type SendEmailBinding } from './email.ts';
+import { brevoSender, devSender, emailServiceSender, pickLang, type MailSender, type SendEmailBinding } from './email.ts';
 
 export interface AuthEnv {
   DB: D1Database;
@@ -12,6 +12,7 @@ export interface AuthEnv {
   /** Binding `send_email` de Email Service y su remitente (dominio dado de alta en Email Service). */
   EMAIL?: SendEmailBinding;
   EMAIL_FROM?: string;
+  BREVO_API_KEY?: string;
   /** Solo en desarrollo (.dev.vars): los enlaces se guardan en D1 en vez de enviarse. */
   DEV_MAGIC_LINKS?: string;
 }
@@ -32,9 +33,10 @@ export function trustedOrigins(requestOrigin: string) {
 
 export const devLinks = (env: AuthEnv) => env.DEV_MAGIC_LINKS === '1';
 
-/** Quién envía el enlace: en desarrollo se guarda; en producción, Email Service; sin ninguno, null (503). */
+/** Quién envía el enlace: en desarrollo se guarda; en producción, Brevo (con `BREVO_API_KEY`) o si no Email Service; sin ninguno, null (503). */
 export function mailSender(env: AuthEnv): MailSender | null {
   if (devLinks(env)) return devSender(env.DB);
+  if (env.BREVO_API_KEY && env.EMAIL_FROM) return brevoSender(env.BREVO_API_KEY, env.EMAIL_FROM);
   if (env.EMAIL && env.EMAIL_FROM) return emailServiceSender(env.EMAIL, env.EMAIL_FROM);
   return null;
 }

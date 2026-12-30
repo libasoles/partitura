@@ -115,6 +115,37 @@ test('sin proveedor de correo, pedir el enlace responde 503; con un envío que f
   assert.match(sent[0].text, /magic-link\/verify\?token=/);
 });
 
+test('con BREVO_API_KEY el enlace sale por la API de Brevo (antes que Email Service); un error de Brevo da 503', { skip }, async () => {
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  let status = 201;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).startsWith('https://api.brevo.com/')) { calls.push({ url: String(url), init }); return new Response('{}', { status }); }
+    return realFetch(url, init);
+  };
+  try {
+    const emailService = [];
+    const { req } = setup({ BREVO_API_KEY: 'k-test', EMAIL: { send: async (m) => { emailService.push(m); } }, EMAIL_FROM: 'no-reply@partitura.com.ar' });
+    const ok = await req('/api/auth/sign-in/magic-link', { method: 'POST', body: { email: 'e@example.com', callbackURL: '/en/' } });
+    assert.equal(ok.status, 200);
+    assert.equal(emailService.length, 0);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, 'https://api.brevo.com/v3/smtp/email');
+    assert.equal(calls[0].init.headers['api-key'], 'k-test');
+    const body = JSON.parse(calls[0].init.body);
+    assert.deepEqual(body.sender, { email: 'no-reply@partitura.com.ar', name: 'Partitura' });
+    assert.deepEqual(body.to, [{ email: 'e@example.com' }]);
+    assert.match(body.subject, /sign-in link/);
+    assert.match(body.textContent, /magic-link\/verify\?token=/);
+    status = 401;
+    const fail = await req('/api/auth/sign-in/magic-link', { method: 'POST', body: { email: 'f@example.com', callbackURL: '/es/' } });
+    assert.equal(fail.status, 503);
+    assert.equal((await fail.json()).error, 'email_send_failed');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test('Google sin secrets responde 503 sin romper', { skip }, async () => {
   const { req } = setup({ DEV_MAGIC_LINKS: '1' });
   const res = await req('/api/auth/sign-in/social', { method: 'POST', body: { provider: 'google', callbackURL: '/es/' } });

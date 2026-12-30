@@ -186,7 +186,7 @@ export function withoutUploaded(record, uploaded) {
 // Removes from this browser only the scores that are already safe elsewhere (`uploaded`: the JSON text of each one as
 // it was read by readLocalWorkspace). Compare and delete happen in a single IndexedDB readwrite transaction, so a save
 // from another (anonymous) tab lands either before (and then it no longer matches: it stays) or after; the localStorage
-// fallback is compared the same way. `legacy`: the snapshot came from the old single-score keys, which are removed.
+// fallback is compared the same way. `legacy`: also remove the old single-score keys (scoreEditor.v2 / v1).
 export async function removeLocalScores(uploaded, { legacy = false } = {}) {
   let connection = null;
   try {

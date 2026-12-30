@@ -136,7 +136,9 @@ async function moveOnce(user, first) {
     else rest = true;
   }
   const everything = confirmed.length === scores.length;
-  await removeLocalScores(confirmed.map((one) => texts.get(one)), { legacy: Boolean(local.legacy) && everything });
+  // The old single-score keys go when they were not the source (IndexedDB or the tabs record shadowed them: stale,
+  // the editor never reads them) or when all of them is safe.
+  await removeLocalScores(confirmed.map((one) => texts.get(one)), { legacy: !local.legacy || everything });
   return { migrated, moved: confirmed.length, rest: rest || !everything };
 }
 

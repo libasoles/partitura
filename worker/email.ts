@@ -84,6 +84,21 @@ export function emailServiceSender(binding: SendEmailBinding, from: string): Mai
   };
 }
 
+/** Brevo (API HTTP transaccional): `BREVO_API_KEY` es un secret del Worker; el remitente, de un dominio autenticado en Brevo. */
+export function brevoSender(apiKey: string, from: string, fetcher: typeof fetch = fetch): MailSender {
+  return {
+    async send(mail) {
+      const { subject, html, text } = magicLinkMessage(mail);
+      const response = await fetcher('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': apiKey, 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ sender: { email: from, name: 'Partitura' }, to: [{ email: mail.to }], subject, htmlContent: html, textContent: text, tags: ['magic-link'] }),
+      });
+      if (!response.ok) throw Object.assign(new Error(`brevo ${response.status}: ${(await response.text()).slice(0, 200)}`), { code: 'E_BREVO' });
+    },
+  };
+}
+
 /** Solo desarrollo (`DEV_MAGIC_LINKS=1`): no envía nada, guarda el enlace para `/api/dev/last-magic-link`. */
 export function devSender(db: D1Database): MailSender {
   return {
