@@ -45,6 +45,8 @@ function renderList(root, data) {
     return ul;
   };
   body.textContent = '';
+  body.removeAttribute('aria-busy');
+  document.fonts?.load("1rem 'Special Elite'");
   if (!scores.length) body.append(Object.assign(document.createElement('p'), { textContent: t.empty }));
   for (const folder of folders) {
     const inside = scores.filter((one) => one.folder === folder.id);
