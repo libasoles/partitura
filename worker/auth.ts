@@ -1,5 +1,5 @@
 // Better Auth sobre D1: Google (solo si están sus secrets) y enlace por email (plugin magic link). Se crea una
-// instancia por pedido porque `env` y el origen (partitura.com.ar, el workers.dev o localhost) cambian por pedido.
+// instancia por pedido porque `env` y el origen (partitura.com.ar, www o localhost) cambian por pedido.
 import { betterAuth } from 'better-auth';
 import { magicLink } from 'better-auth/plugins/magic-link';
 import { devSender, emailServiceSender, pickLang, type MailSender, type SendEmailBinding } from './email.ts';
@@ -17,7 +17,7 @@ export interface AuthEnv {
 }
 
 /** Orígenes de confianza además del propio del pedido (que siempre lo es: mismo origen). */
-export const TRUSTED_ORIGINS = ['https://partitura.com.ar', 'https://www.partitura.com.ar', 'https://partitura.juanacabrera.workers.dev'];
+export const TRUSTED_ORIGINS = ['https://partitura.com.ar', 'https://www.partitura.com.ar'];
 
 export const SESSION_SECONDS = 60 * 60 * 24 * 30;
 export const MAGIC_LINK_SECONDS = 60 * 15;

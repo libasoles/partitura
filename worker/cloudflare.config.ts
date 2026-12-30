@@ -10,6 +10,12 @@ export default defineConfig({
     compatibilityDate: '2026-12-29',
     // Better Auth usa AsyncLocalStorage (node:async_hooks).
     compatibilityFlags: ['nodejs_compat'],
+    // Custom Domains: cf deploy los crea (con sus registros DNS y certificados) y en cada deploy los reafirma.
+    // www redirige a partitura.com.ar con una Redirect Rule de la zona, antes del Worker (ver AGENTS.md, «Hosting»).
+    domains: ['partitura.com.ar', 'www.partitura.com.ar'],
+    // Sin <nombre>.<subdominio>.workers.dev ni URLs de versión/preview: el sitio solo se sirve en su dominio.
+    workersDev: false,
+    previewUrls: false,
     assets: {
       // Astro usa trailingSlash: 'always' y build.format 'directory' (/es/ -> es/index.html).
       htmlHandling: 'force-trailing-slash',
