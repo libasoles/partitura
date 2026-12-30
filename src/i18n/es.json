@@ -4,6 +4,7 @@
   "saveSaving": "Guardando…",
   "saveSaved": "Guardado",
   "saveOffline": "Sin conexión: se guardará al reconectar",
+  "saveHeld": {"title": "Guardado solo en este navegador", "too_large": "«{title}» es demasiado grande para guardarla en tu cuenta.", "too_many": "«{title}» no entra en tu cuenta: llegaste al máximo de 1000 partituras.", "invalid": "«{title}» no se pudo guardar en tu cuenta.", "untitled": "Sin título"},
   "toastLabel": "Notificación",
   "toastViewportLabel": "Notificaciones ({hotkey})",
   "toastClose": "Cerrar notificación",
@@ -1100,7 +1101,7 @@
     "deleteBody": "Se borran tu cuenta y todas las partituras guardadas en la nube. No se puede deshacer.",
     "cancel": "Cancelar",
     "pendingTitle": "Hay cambios sin subir",
-    "pendingBody": "Algunos cambios todavía no llegaron a la nube. Si cerrás sesión ahora, se pierden.",
+    "pendingBody": "Algunos cambios todavía no llegaron a la nube o hay partituras guardadas solo en este navegador. Si cerrás sesión ahora, se pierden.",
     "pendingConfirm": "Cerrar sesión igual",
     "deleteFailed": "No se pudo eliminar la cuenta. Probá de nuevo.",
     "errors": {

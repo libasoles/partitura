@@ -118,6 +118,32 @@ test('a failed upload keeps the local scores; the next load retries and then del
   expect(titles).toEqual(expect.arrayContaining(['A', 'B']));
 });
 
+test('a score too large for the cloud stays in this browser with a notice; the rest migrates', async ({ page }) => {
+  await open(page, '/es/?pro');
+  await writeScores(page, ['Chica']);
+  // A second score over the 1 MiB limit, written straight into the anonymous store.
+  await page.evaluate(() => new Promise((resolve) => {
+    const req = indexedDB.open('partitura', 1);
+    req.onsuccess = () => {
+      const tx = req.result.transaction('workspace', 'readwrite');
+      const store = tx.objectStore('workspace');
+      const get = store.get('tabs');
+      get.onsuccess = () => {
+        const tabs = get.result;
+        tabs.scores.push({ ...tabs.scores[0], uid: 'grande01', title: 'Grande', pad: 'x'.repeat(1100 * 1024) });
+        store.put(tabs, 'tabs');
+      };
+      tx.oncomplete = () => { req.result.close(); resolve(); };
+    };
+  }));
+  await signIn(page, freshEmail());
+  await expect(page.locator('#saveHeld')).toContainText('«Grande» es demasiado grande para guardarla en tu cuenta.');
+  expect(await tabTitles(page)).toEqual(['Chica', 'Grande']);
+  expect(await cloudTitles(page)).toEqual(['Chica']);
+  expect(await localTabs(page)).toBeNull();
+  expect(await page.evaluate(() => window.ScoreStore.pending())).toBeGreaterThan(0); // sign-out asks first
+});
+
 test('sign-out goes back to the local store; signing in again shows the cloud without importing or deleting local', async ({ page }) => {
   const email = freshEmail();
   await open(page, '/es/?pro');

@@ -8,11 +8,16 @@ export const MAX_SCORE_BYTES = 1024 * 1024;
 export const MAX_SCORES = 1000;
 export const MAX_FOLDERS = 100;
 export const MAX_BODY_BYTES = MAX_SCORE_BYTES + 64 * 1024;
-export const MAX_MIGRATE_BYTES = 48 * 1024 * 1024;
+/**
+ * Tope de una petición en bloque (`/api/migrate`, `POST /api/scores`). El cliente parte la subida en tandas de unos
+ * 4 MB; 16 MB deja margen sin acercarse a los 128 MB de memoria de un isolate (texto + objetos + JSON por fila).
+ */
+export const MAX_MIGRATE_BYTES = 16 * 1024 * 1024;
 /** Un `updated` más adelantado que esto respecto del reloj del servidor se rechaza (bloquearía otras ediciones). */
 export const MAX_CLOCK_SKEW = 24 * 60 * 60 * 1000;
 /** D1 admite 100 parámetros por consulta: 4 por fila. */
 const ROWS_PER_INSERT = 25;
+const STATEMENT_BYTES = 1_900_000;
 
 export interface Folder {
   id: string;
@@ -198,39 +203,67 @@ export async function putWorkspace(db: D1Database, userId: string, request: Requ
   return { activeUid, folders, order };
 }
 
+interface Row {
+  uid: string;
+  updated: number;
+  text: string;
+  bytes: number;
+}
+
+export interface Rejected {
+  uid: string | null;
+  index: number;
+  error: string;
+}
+
 /**
- * Sube de una vez las partituras locales de quien se registra. La fila de `migrations` va en el mismo batch (una
- * transacción de D1): si ya existe, falla todo el batch y responde 409, así la migración ocurre una sola vez.
+ * Valida una por una las partituras de una subida en bloque (migración o su continuación): las válidas pasan a filas y
+ * el resto queda en `rejected` con su motivo, sin frenar a las demás. Un `updated` adelantado se recorta a `now` (una
+ * migración no debe trabarse por el reloj de un navegador). El tope de 1000 vivas acepta hasta llenarlo, en el orden
+ * recibido, y rechaza lo que sigue con `too_many_scores`.
  */
-export async function migrate(db: D1Database, userId: string, request: Request, now = Date.now()) {
-  const body = await readJson(request, MAX_MIGRATE_BYTES);
-  if (!isObject(body) || !Array.isArray(body.scores)) throw fail(400, 'invalid_body');
-  if (body.scores.length > MAX_SCORES) throw fail(403, 'too_many_scores');
-  if (await isMigrated(db, userId)) throw fail(409, 'already_migrated');
+function prepareRows(list: unknown[], existing: Set<string>, now: number) {
+  const rows: Row[] = [];
+  const rejected: Rejected[] = [];
   const seen = new Set<string>();
-  const rows = body.scores.map((one: unknown, i: number) => {
-    if (!isObject(one) || typeof one.uid !== 'string' || !UID.test(one.uid)) throw fail(400, 'invalid_uid', { index: i });
-    if (seen.has(one.uid)) throw fail(400, 'duplicate_uid', { index: i });
-    seen.add(one.uid);
-    const updated = one.updated === undefined ? now : checkUpdated(one.updated, now);
-    return { uid: one.uid, updated, text: scoreText(one, one.uid, updated) };
+  let live = existing.size;
+  list.forEach((one, index) => {
+    const uid = isObject(one) && typeof one.uid === 'string' ? one.uid : null;
+    const reject = (error: string) => rejected.push({ uid, index, error });
+    if (!isObject(one) || uid === null || !UID.test(uid)) return reject('invalid_uid');
+    if (seen.has(uid)) return reject('duplicate_uid');
+    let updated: number;
+    try {
+      updated = one.updated === undefined ? now : Math.min(checkUpdated(one.updated, Infinity), now);
+    } catch (error) {
+      return reject(error instanceof HttpError ? String(error.body.error) : 'invalid_updated');
+    }
+    let text: string;
+    try {
+      text = scoreText(one, uid, updated);
+    } catch (error) {
+      return reject(error instanceof HttpError ? String(error.body.error) : 'invalid_score');
+    }
+    if (!existing.has(uid)) {
+      if (live >= MAX_SCORES) return reject('too_many_scores');
+      live += 1;
+    }
+    seen.add(uid);
+    rows.push({ uid, updated, text, bytes: byteLength(text) });
   });
-  const index = Number.isInteger(body.active) ? (body.active as number) : 0;
-  const activeUid = rows.length ? rows[Math.min(Math.max(index, 0), rows.length - 1)].uid : null;
+  return { rows, rejected };
+}
 
-  // Si ya había algo en la nube (p. ej. una migración anterior que falló y se siguió en remoto), se suma sin pisar.
-  const ws = await db.prepare('SELECT active_uid, folders, "order" AS ord FROM workspaces WHERE user_id = ?').bind(userId).first<{ active_uid: string | null; folders: string | null; ord: string | null }>();
-  const existing = new Set(((await db.prepare('SELECT uid FROM scores WHERE user_id = ? AND deleted = 0').bind(userId).all<{ uid: string }>()).results || []).map((one) => one.uid));
-  const fresh = rows.filter((row: { uid: string }) => !existing.has(row.uid)).length;
-  if (existing.size + fresh > MAX_SCORES) throw fail(403, 'too_many_scores');
-  const keptFolders = cleanFolders(parseJson(ws && ws.folders, []));
-  const folders = cleanFolders([...keptFolders, ...cleanFolders(body.folders).filter((f) => !keptFolders.some((k) => k.id === f.id))]);
-  const keptOrder = cleanOrder(parseJson(ws && ws.ord, []));
-  const order = [...new Set([...keptOrder, ...rows.map((row: { uid: string }) => row.uid)])];
-
-  const statements = [db.prepare('INSERT INTO migrations (user_id, at, count) VALUES (?, ?, ?)').bind(userId, now, rows.length)];
-  for (let i = 0; i < rows.length; i += ROWS_PER_INSERT) {
-    const chunk = rows.slice(i, i + ROWS_PER_INSERT);
+/**
+ * Sentencias de inserción con last-write-wins: hasta 25 filas (100 parámetros, el tope de D1) y hasta ~1,9 MB de datos
+ * por sentencia (D1 limita cada fila a 2 MB; se agrupan por tamaño para no armar sentencias enormes).
+ */
+function insertStatements(db: D1Database, userId: string, rows: Row[]) {
+  const statements: D1PreparedStatement[] = [];
+  let chunk: Row[] = [];
+  let bytes = 0;
+  const push = () => {
+    if (!chunk.length) return;
     statements.push(
       db
         .prepare(
@@ -238,9 +271,52 @@ export async function migrate(db: D1Database, userId: string, request: Request, 
            ON CONFLICT (user_id, uid) DO UPDATE SET data = excluded.data, updated = excluded.updated, deleted = 0
            WHERE (scores.deleted = 0 AND excluded.updated >= scores.updated) OR (scores.deleted = 1 AND excluded.updated > scores.updated)`,
         )
-        .bind(...chunk.flatMap((row: { uid: string; text: string; updated: number }) => [userId, row.uid, row.text, row.updated])),
+        .bind(...chunk.flatMap((row) => [userId, row.uid, row.text, row.updated])),
     );
+    chunk = [];
+    bytes = 0;
+  };
+  for (const row of rows) {
+    const size = row.bytes;
+    if (chunk.length >= ROWS_PER_INSERT || (chunk.length && bytes + size > STATEMENT_BYTES)) push();
+    chunk.push(row);
+    bytes += size;
   }
+  push();
+  return statements;
+}
+
+async function liveUids(db: D1Database, userId: string) {
+  return new Set(((await db.prepare('SELECT uid FROM scores WHERE user_id = ? AND deleted = 0').bind(userId).all<{ uid: string }>()).results || []).map((one) => one.uid));
+}
+
+/**
+ * Sube las partituras locales de quien se registra. La fila de `migrations` va en el mismo batch (una transacción de
+ * D1) que las partituras válidas y el workspace: si ya existe, falla todo el batch y responde 409, así la migración
+ * ocurre una sola vez. Cada partitura se valida por separado: responde `{ uids, rejected: [{ uid, index, error }] }`.
+ * El cliente manda en esta petición solo una parte (hasta unos MB) y el resto con `POST /api/scores`; `order` y
+ * `activeUid` describen el workspace completo.
+ */
+export async function migrate(db: D1Database, userId: string, request: Request, now = Date.now()) {
+  const body = await readJson(request, MAX_MIGRATE_BYTES);
+  if (!isObject(body) || !Array.isArray(body.scores)) throw fail(400, 'invalid_body');
+  if (await isMigrated(db, userId)) throw fail(409, 'already_migrated');
+
+  // Si ya había algo en la nube (p. ej. una migración anterior que falló y se siguió en remoto), se suma sin pisar.
+  const ws = await db.prepare('SELECT active_uid, folders, "order" AS ord FROM workspaces WHERE user_id = ?').bind(userId).first<{ active_uid: string | null; folders: string | null; ord: string | null }>();
+  const { rows, rejected } = prepareRows(body.scores, await liveUids(db, userId), now);
+  let activeUid: string | null = typeof body.activeUid === 'string' && UID.test(body.activeUid) ? body.activeUid : null;
+  if (!activeUid && rows.length) {
+    const wanted = Number.isInteger(body.active) ? (body.scores as unknown[])[body.active as number] : null;
+    const uid = isObject(wanted) && typeof wanted.uid === 'string' ? wanted.uid : null;
+    activeUid = rows.some((row) => row.uid === uid) ? uid : rows[0].uid;
+  }
+  const keptFolders = cleanFolders(parseJson(ws && ws.folders, []));
+  const folders = cleanFolders([...keptFolders, ...cleanFolders(body.folders).filter((f) => !keptFolders.some((k) => k.id === f.id))]);
+  const keptOrder = cleanOrder(parseJson(ws && ws.ord, []));
+  const order = cleanOrder([...keptOrder, ...cleanOrder(body.order), ...rows.map((row) => row.uid)]);
+
+  const statements = [db.prepare('INSERT INTO migrations (user_id, at, count) VALUES (?, ?, ?)').bind(userId, now, rows.length), ...insertStatements(db, userId, rows)];
   statements.push(
     db
       .prepare(
@@ -255,7 +331,21 @@ export async function migrate(db: D1Database, userId: string, request: Request, 
     if (/UNIQUE|PRIMARY KEY|constraint/i.test(String(error instanceof Error ? error.message : error))) throw fail(409, 'already_migrated');
     throw error;
   }
-  return { uids: rows.map((row: { uid: string }) => row.uid) };
+  return { uids: rows.map((row) => row.uid), rejected };
+}
+
+/**
+ * `POST /api/scores` `{ scores }`: varias partituras de una vez, con las mismas reglas que un PUT por partitura
+ * (last-write-wins, tope de 1000) validadas una por una. La usa el cliente para el resto de una migración que no
+ * entra en una petición y para lo que otra pestaña guardó durante ella. No toca el workspace ni la migración.
+ */
+export async function putScores(db: D1Database, userId: string, request: Request, now = Date.now()) {
+  const body = await readJson(request, MAX_MIGRATE_BYTES);
+  if (!isObject(body) || !Array.isArray(body.scores)) throw fail(400, 'invalid_body');
+  const { rows, rejected } = prepareRows(body.scores, await liveUids(db, userId), now);
+  const statements = insertStatements(db, userId, rows);
+  if (statements.length) await db.batch(statements);
+  return { uids: rows.map((row) => row.uid), rejected };
 }
 
 /** Borra la cuenta y todo lo suyo (sesiones y cuentas de proveedor caen en cascada con el usuario). */
@@ -287,6 +377,10 @@ export async function routeScores(request: Request, db: D1Database, userId: stri
       const uid = decodeURIComponent(match[1]);
       if (method === 'PUT') return json(await putScore(db, userId, uid, request));
       if (method === 'DELETE') return json(await deleteScore(db, userId, uid, url));
+      return json({ error: 'method_not_allowed' }, 405);
+    }
+    if (pathname === '/api/scores') {
+      if (method === 'POST') return json(await putScores(db, userId, request));
       return json({ error: 'method_not_allowed' }, 405);
     }
     if (pathname === '/api/migrate') {

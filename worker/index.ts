@@ -3,7 +3,7 @@
 // resuelven los assets directamente, con _headers, _redirects y 404.html.
 //
 // /api/auth/*  Better Auth (Google, enlace por email, sesión, sign-out) — auth.ts
-// /api/me, /api/workspace, /api/scores/:uid, /api/migrate, /api/account — scores.ts (exigen sesión)
+// /api/me, /api/workspace, /api/scores (POST), /api/scores/:uid, /api/migrate, /api/account — scores.ts (exigen sesión)
 // /api/dev/last-magic-link — solo con DEV_MAGIC_LINKS=1 (desarrollo local)
 import { createAuth, devLinks, hasGoogle, isLocalOrigin, mailSender, presenceCookie, trustedOrigins, withPresenceCookie, type AuthEnv, type AuthRequestState } from './auth.ts';
 import { lastDevMagicLink } from './email.ts';
