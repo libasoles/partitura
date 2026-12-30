@@ -1,7 +1,5 @@
 # Partitura
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/1911e1be-e278-4bb7-9eb3-ece8b8bb9d25/deploy-status)](https://app.netlify.com/projects/editordepartituras/deploys)
-
 **Editor de partituras online, gratis y sin registro.** Escribí notas, silencios, compases, clave y armadura directo en el pentagrama, sin instalar nada, y descargá tu partitura en PDF o MusicXML.
 
 👉 **[partitura.com.ar](https://partitura.com.ar)** · [Probar la demo «Canto en la rama»](https://partitura.com.ar/es/demos/canto-en-la-rama/?tools=voices,play,intervals&sound=uh&banner=hide)

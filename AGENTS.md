@@ -24,6 +24,11 @@
 
 ## Arquitectura y decisiones internas
 
+### Hosting
+
+- **Cloudflare Workers**: el Worker `partitura` sirve `dist/` como static assets (`_headers`, `_redirects`, `404.html`) y reserva `/api/*` para la API de cuentas y partituras (hoy 404 JSON). Solo `/api/*` pasa por el código (`runWorkerFirst`); lo demás se sirve directo.
+- Proyecto de `cf` aparte en `worker/` (`cloudflare.config.ts`, `wrangler.config.ts` con `assetsDirectory: '../dist'`, `index.ts`, su propio `package.json`): en la raíz `cf` detecta Astro y exige su adaptador. Sin config de Wrangler (`wrangler.jsonc`/`toml`). Comandos, CI y secrets: `docs/desarrollo.md`.
+
 ### Cómo se renderiza
 
 - **Astro, salida estática**: cada página (`/es/`, `/en/`, `/pt/` y sus tutoriales) se renderiza a HTML completo en el build. Título,
@@ -45,8 +50,8 @@
   es una página con enlaces a los tres idiomas.
 - Google muestra en los resultados la URL del idioma que corresponde a cada búsqueda (por `hreflang`), por eso el
   visitante orgánico casi nunca pasa por `/`.
-- Si el hosting permite reglas en el borde, lo ideal es sumar un 302 de `/` según `Accept-Language` con
-  `Vary: Accept-Language` (mismo criterio que el script); el script queda como respaldo.
+- Pendiente: con el Worker (ver «Hosting») ya se puede sumar en el borde un 302 de `/` según `Accept-Language` con
+  `Vary: Accept-Language` (mismo criterio que el script; agregar `/` a `runWorkerFirst`); el script queda como respaldo.
 
 ### Pro por URL (`?pro`)
 
@@ -72,7 +77,7 @@
 
 ### Partitura enviada desde guitar-chords (`#import=`)
 
-- El banner de partitura.com.ar en guitar-chords (`/partitura`) lleva la partitura abierta en el fragmento: `https://partitura.com.ar/<idioma>/?utm_source=guitar-chords&utm_medium=banner#import=<datos>`. `<datos>` es el JSON `{ v: 1, score, cut? }` comprimido con `deflate-raw` (`CompressionStream`) en base64url (`src/client/score-handoff.js`). El fragmento no llega al servidor: no hay backend (el sitio es estático en Netlify, un POST no tendría quién lo lea) y la partitura no queda en logs.
+- El banner de partitura.com.ar en guitar-chords (`/partitura`) lleva la partitura abierta en el fragmento: `https://partitura.com.ar/<idioma>/?utm_source=guitar-chords&utm_medium=banner#import=<datos>`. `<datos>` es el JSON `{ v: 1, score, cut? }` comprimido con `deflate-raw` (`CompressionStream`) en base64url (`src/client/score-handoff.js`). El fragmento no llega al servidor: no hay backend que la reciba (el sitio es estático; `/api/*` todavía no tiene rutas) y la partitura no queda en logs.
 - **Tope de 36 compases** (`HANDOFF_MEASURES`), para que la dirección no crezca: se quitan los del final con `removeMeasureAt` sobre una copia (se lleva también sus acordes, cejillas, tabs, etc.) y `cut: true` hace que partitura avise (`handoffCut`). Una partitura sin notas no se envía (queda el enlace sin fragmento).
 - El consumidor arma el enlace con la acción compartida `handoffUrl(base)` de `bindActions` (asíncrona). Lo actualiza al pasar el mouse, enfocar o presionar el enlace, así funciona también al abrirlo en otra pestaña.
 - **Al aterrizar** (`readHandoff` en `main.js`): se decodifica antes de arrancar el editor, se limpia el fragmento para que recargar no la importe de nuevo y se envía el evento GA4 `score_handoff_import` (`source` = `utm_source`, `cut`). El editor (`handoff` en `start`) la pasa por `sanitize`, le quita el `uid`, fija guitarra (`setInstrument`), enciende Voces, Reproducción e Intervalos (`score.tools`), elige las voces 1 y 2 de la leyenda y la abre en una pestaña nueva; en una primera visita reemplaza a la partitura vacía. Tests: `test/handoff.test.mjs` y `test/handoff.spec.mjs`.
@@ -223,7 +228,7 @@ Tercer instrumento (`score.instrument === 'voices'`): 2 a 4 pentagramas en clave
 
 `npm run build` deja junto a cada archivo de texto de `dist/` su `.br` y `.gz` (`scripts/compress.mjs`). El servidor debe enviarlos tal cual
 (nginx: `gzip_static on` / `brotli_static on`) y cachear `/_astro/*` y `/vendor/*` como `immutable` (nombres con hash o versión);
-`public/_headers` lo declara para Netlify / Cloudflare Pages. `npm run serve` levanta `dist/` así, para medir con Lighthouse (`node scripts/lighthouse.mjs http://localhost:4323`).
+`public/_headers` lo declara y Workers static assets lo aplica. En Cloudflare los `.br`/`.gz` no se suben (`public/.assetsignore`): el borde comprime solo. `npm run serve` levanta `dist/` así, para medir con Lighthouse (`node scripts/lighthouse.mjs http://localhost:4323`).
 No es una PWA: no hay manifest ni service worker.
 - `public/og-{es,en,pt}.png` (`npm run og`), `apple-touch-icon.png`  — generados con el editor real (ejercicio cargado) y `favicon.svg`.
 

@@ -1,0 +1,15 @@
+{
+  "name": "partitura-worker",
+  "private": true,
+  "type": "module",
+  "description": "Worker de Cloudflare que sirve dist/ y la API (/api/*). Proyecto de cf aparte: el de la raíz es Astro y cf lo trataría como tal.",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "cf": "1.4.0",
+    "wrangler": "4.177.0"
+  }
+}

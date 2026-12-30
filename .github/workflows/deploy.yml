@@ -1,7 +1,8 @@
 name: Deploy
 
-# El build corre acá y Netlify solo recibe dist/ ya armado (no consume minutos de build de Netlify).
-# Requiere los secrets NETLIFY_AUTH_TOKEN y NETLIFY_SITE_ID, y los builds automáticos de Netlify desactivados.
+# Build y tests acá; después `cf deploy` (desde worker/, el proyecto de Cloudflare) sube el Worker `partitura` con dist/
+# como static assets. Requiere los secrets CLOUDFLARE_API_TOKEN (Workers Scripts Edit, Workers Routes Edit) y
+# CLOUDFLARE_ACCOUNT_ID.
 
 on:
   push:
@@ -16,22 +17,33 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      CF_SEND_TELEMETRY: 'false'
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
         with:
+          # cf pide Node >= 22.18 y Astro >= 22.22: con check-latest se usa el último 22.x.
           node-version-file: .nvmrc
+          check-latest: true
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            worker/package-lock.json
 
       - run: npm ci
+
+      - run: npm ci --prefix worker
 
       - run: npm run build
 
       - run: npm test
 
-      - name: Publicar en Netlify
+      - name: Publicar en Cloudflare Workers
+        working-directory: worker
         env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: npx --yes netlify-cli deploy --prod --no-build --dir=dist --message "${GITHUB_SHA::7} ${{ github.event.head_commit.message }}"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: npx cf deploy --message "${GITHUB_SHA::7} $(printf '%s' "$COMMIT_MESSAGE" | head -n1 | cut -c1-80)"
