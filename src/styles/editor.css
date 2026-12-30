@@ -2503,6 +2503,12 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .drawer-tool.tooltip::after { bottom: auto; top: calc(100% + 0.45rem); left: auto; right: 0; transform: none; }
 .drawer-tool.tooltip::before { bottom: auto; top: calc(100% + 0.1rem); left: auto; right: calc(50% - 0.25rem); transform: rotate(45deg); }
 
+/* Info activo: una solapa que baja hasta el banner (la separacion es 0.4rem de la cabecera + 0.2rem) y tapa su borde.
+   El margen negativo compensa el alto, asi el icono no se mueve. */
+.score-library .score-library-info[aria-expanded="true"] {
+  position: relative; z-index: 1; height: calc(3.1rem + 1px); margin-bottom: calc(-0.6rem - 1px); padding-bottom: calc(0.6rem + 1px);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 0.6rem 0.6rem 0 0; background: var(--surface); color: var(--ink);
+}
 /* Sin fondo: la partitura sigue disponible con la biblioteca abierta. */
 .score-library {
   position: fixed; inset: 0 auto 0 0; z-index: 55;
@@ -2518,12 +2524,12 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-library-body { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0.8rem 1rem 1rem; }
 .score-library-body > * { flex: none; }
 .score-library-list { padding-left: 1.5rem; }
-.score-library-help { margin: 0.2rem 0 0.4rem; padding: 0.85rem 1rem; border: 1px solid var(--rule); border-radius: 0.6rem; background: var(--surface); font-size: 0.85rem; line-height: 1.7; color: var(--ink); }
+.score-library-help { flex: none; margin: 0.2rem 0.8rem 0.6rem 1rem; padding: 0.85rem 1rem; border: 1px solid var(--rule); border-radius: 0.6rem; background: var(--surface); font-size: 0.85rem; line-height: 1.7; color: var(--ink); }
 .score-library-help[hidden] { display: none; }
 .score-library-help p { margin: 0 0 0.6rem; }
 .score-library-help kbd { display: inline-block; padding: 0 0.4rem; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 0.3rem; background: var(--paper); font-size: 0.8rem; line-height: 1.5; white-space: nowrap; }
-.score-library-help a { display: inline-block; color: inherit; font-weight: 700; text-decoration: none; }
-.score-library-help a::after { content: ' →'; }
+.score-library-help a { display: inline-flex; align-items: center; gap: 0.35rem; color: inherit; font-weight: 700; text-decoration: none; }
+.score-library-help a svg { width: 0.9rem; height: 0.9rem; }
 .score-library-help a:hover, .score-library-help a:focus-visible { text-decoration: underline; }
 .score-library-empty { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; margin: 0; padding: 2rem 0 1rem; font-size: 0.85rem; text-align: center; color: var(--ink-soft); }
 .score-library-empty[hidden] { display: none; }
@@ -2599,7 +2605,17 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-pattern button.score-pattern-remove:hover, .score-pattern button.score-pattern-remove:focus-visible { color: #c0392b; }
 .score-pattern-remove:hover svg, .score-pattern-remove:focus-visible svg { transform: scale(1.35); }
 /* La biblioteca no recorta: el tooltip del ritmo sale hacia la izquierda. */
+/* Debajo del patron; el de arriba de la lista no tiene lugar hacia arriba. */
+.score-pattern-melody { display: grid; min-width: 0; }
+.score-pattern :is(.score-pattern-melody, .score-pattern-rhythm).tooltip::after { bottom: auto; top: calc(100% + 0.3rem); }
+.score-pattern :is(.score-pattern-melody, .score-pattern-rhythm).tooltip::before { bottom: auto; top: calc(100% - 0.05rem); }
 .score-pattern-rhythm.tooltip::after { left: auto; right: 0; transform: none; }
+/* Junto a las notas, no en el medio de la columna. */
+.score-pattern .score-pattern-melody.tooltip::after { left: 0; transform: none; }
+.score-pattern .score-pattern-melody.tooltip::before { left: 1.2rem; }
+.score-dragging .score-library .tooltip::after, .score-dragging .score-library .tooltip::before { display: none; }
+.score-library-hint { margin: 0 0 0.4rem; font-size: 0.82rem; color: var(--ink-soft); }
+.score-library-hint[hidden] { display: none; }
 .score-settings-category[data-category="voices"] { flex-wrap: wrap; }
 .score-settings-action {
   display: inline-flex;
