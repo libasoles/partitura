@@ -72,3 +72,24 @@ test('closing the scores drawer restores page interaction', async ({ page }) => 
   await expect(page.locator('#siteMenuToggle')).toHaveAttribute('aria-expanded', 'true');
   expect(errors).toEqual([]);
 });
+
+test('Pro: a tab on the left edge opens the scores drawer, with the same header as the pattern library', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('partitura.settings.v1', JSON.stringify({ patterns: true })));
+  await open(page, '/es/?pro');
+  const scores = page.getByRole('button', { name: 'Partituras', exact: true });
+  const patterns = page.locator('.score-library-handle');
+  expect((await patterns.boundingBox()).y).toBeGreaterThan((await scores.boundingBox()).y + (await scores.boundingBox()).height);
+  const look = (selector) => page.locator(selector).evaluate((el) => {
+    const title = el.querySelector('.drawer-title'), close = el.querySelector('.drawer-tools + .drawer-tool svg'), style = getComputedStyle(title);
+    return [style.fontFamily, style.fontSize, close.getBoundingClientRect().width, el.getBoundingClientRect().width];
+  });
+  await scores.click();
+  await page.waitForTimeout(400);
+  const first = await look('.scores-drawer-panel');
+  expect(first[0]).toContain('Special Elite');
+  await page.locator('.scores-drawer-close').click();
+  await expect(page.locator('.scores-drawer')).toBeHidden();
+  await patterns.click();
+  await page.waitForTimeout(400);
+  expect(await look('.score-library')).toEqual(first);
+});

@@ -2480,24 +2480,32 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 }
 
 /* ----- Pattern library: a drawer on the left edge, turned on from the settings ----- */
-/* Sin fondo: la partitura sigue disponible con el drawer abierto. El boton del borde queda siempre en el mismo lugar. */
-.score-library-handle {
-  position: fixed; left: 0; top: 40%; z-index: 7;
+/* ----- Drawer template (scores and patterns): see drawer-template.js ----- */
+/* Solapas en el borde izquierdo, cada una en su lugar fijo (`--drawer-slot`). */
+.drawer-handle {
+  position: fixed; left: 0; top: calc(40% + var(--drawer-slot, 0) * 3.2rem); z-index: 7;
   display: grid; place-items: center; width: 2.4rem; height: 2.8rem; padding: 0;
   border: 1px solid var(--rule); border-left: 0; border-radius: 0 0.5rem 0.5rem 0;
   background: var(--paper); color: var(--ink-soft); cursor: pointer;
 }
-.score-library-handle[hidden] { display: none; }
-.score-library-handle:hover, .score-library-handle:focus-visible { background: var(--surface); color: var(--ink); }
-.score-library-handle svg { width: 1.3rem; height: 1.3rem; }
-.score-library-handle.tooltip::after { left: calc(100% + 0.45rem); bottom: auto; top: 50%; transform: translateY(-50%); }
-.score-library-handle.tooltip::before { display: none; }
+.drawer-handle[hidden] { display: none; }
+.drawer-handle:hover, .drawer-handle:focus-visible { background: var(--surface); color: var(--ink); }
+.drawer-handle svg { width: 1.3rem; height: 1.3rem; }
+.drawer-handle.tooltip::after { left: calc(100% + 0.45rem); bottom: auto; top: 50%; transform: translateY(-50%); }
+.drawer-handle.tooltip::before { display: none; }
+.drawer-panel { display: flex; flex-direction: column; width: min(24rem, 100vw); box-sizing: border-box; background: var(--paper); border-right: 1px solid var(--rule); box-shadow: 0 0 2rem rgba(0, 0, 0, 0.15); }
+.drawer-head { display: flex; flex: none; align-items: center; gap: 0.4rem; padding: 0.8rem 0.8rem 0.4rem 1rem; }
+.drawer-title { flex: 1; margin: 0; font-size: 1.35rem; font-family: 'Special Elite', 'Courier New', monospace; font-weight: 700; }
+.drawer-tools { display: flex; gap: 0.2rem; }
+.drawer-tool { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 0.4rem; background: transparent; color: var(--ink-soft); cursor: pointer; }
+.drawer-tool:hover, .drawer-tool:focus-visible, .drawer-tool[aria-expanded="true"] { background: var(--surface); color: var(--ink); }
+.drawer-head .drawer-tool .lucide { width: 1.4rem; height: 1.4rem; }
+.drawer-tool.tooltip::after { bottom: auto; top: calc(100% + 0.45rem); left: auto; right: 0; transform: none; }
+.drawer-tool.tooltip::before { bottom: auto; top: calc(100% + 0.1rem); left: auto; right: calc(50% - 0.25rem); transform: rotate(45deg); }
+
+/* Sin fondo: la partitura sigue disponible con la biblioteca abierta. */
 .score-library {
   position: fixed; inset: 0 auto 0 0; z-index: 55;
-  width: min(18rem, 100vw); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
-  /* A la izquierda queda lugar para la x de borrar de cada patron. */
-  padding: 0.8rem 0.8rem 1rem 2.25rem;
-  background: var(--paper); border-right: 1px solid var(--rule); box-shadow: 0 0 2rem rgba(0, 0, 0, 0.15);
   animation: scores-drawer-slide 0.22s ease-out;
   transition: translate 0.18s ease-out;
 }
@@ -2505,29 +2513,17 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-library.is-closing { animation: scores-drawer-slide-out 0.18s ease-in forwards; }
 .score-library.is-tucked { translate: -100% 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .score-library { animation: none; transition: none; } }
-.score-editor.is-no-score ~ :is(.score-library, .score-library-handle), .score-page:has(.score-editor.is-no-score) > :is(.score-library, .score-library-handle) { display: none; }
-.score-library-title {
-  margin: 0 0 0.5rem;
-  font: 600 0.72rem/1 system-ui, sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.score-library-title { display: flex; align-items: center; gap: 0.3rem; }
-.score-library-title > span { flex: 1; }
-.score-library-info, .score-library-close {
-  display: grid; place-items: center; width: 1.4rem; height: 1.4rem; padding: 0;
-  border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); cursor: pointer;
-}
-.score-library-info:hover, .score-library-info[aria-expanded="true"] { background: var(--surface); color: var(--ink); }
-.score-library-close:hover, .score-library-close:focus-visible { background: var(--surface); color: var(--ink); }
-.score-library-info svg, .score-library-close svg { width: 1rem; height: 1rem; }
+.score-page:has(.score-editor.is-no-score) > :is(.score-library, .score-library-handle) { display: none; }
+/* A la izquierda queda lugar para la x de borrar de cada patron. La importacion se apoya al pie. */
+.score-library-body { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0.8rem 1rem 1rem; }
+.score-library-body > * { flex: none; }
+.score-library-list { padding-left: 1.5rem; }
 .score-library-help { margin: 0 0 0.6rem; font-size: 0.8rem; line-height: 1.4; color: var(--ink-soft); }
 .score-library-help p { margin: 0 0 0.35rem; }
 .score-library-help a { color: inherit; text-decoration: underline; }
 .score-library-empty { margin: 0; font-size: 0.82rem; color: var(--ink-soft); }
-.score-library-import { margin-top: 1.2rem; }
-.score-library-import h3 { margin: 0 0 0.3rem; font-size: 0.82rem; }
+.score-library-import { margin-top: auto; padding-top: 1.2rem; }
+.score-library-import h3 { margin: 0 0 0.3rem; font-size: 1.1rem; font-family: 'Special Elite', 'Courier New', monospace; font-weight: 700; }
 .score-library-import ul { margin: 0; padding: 0; list-style: none; }
 .score-library-import button {
   display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.4rem 0.5rem;
@@ -2536,7 +2532,7 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-library-import button:hover, .score-library-import button:focus-visible { background: var(--surface); }
 .score-library-import button > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .score-library-count { color: var(--ink-soft); font-size: 0.75rem; }
-.score-library-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.score-library-list { display: flex; flex-direction: column; margin: 0; padding-block: 0; padding-right: 0; list-style: none; }
 .score-pattern {
   display: grid;
   min-width: 0;
@@ -2944,15 +2940,10 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 @keyframes scores-drawer-slide-out { from { transform: none; } to { transform: translateX(-100%); } }
 @keyframes scores-drawer-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .scores-drawer-backdrop, .scores-drawer-panel { animation: none; } }
-.scores-drawer-panel { position: relative; display: flex; flex-direction: column; width: min(24rem, 100vw); height: 100%; background: var(--paper); border-right: 1px solid var(--rule); box-shadow: 0 0 2rem rgba(0, 0, 0, 0.15); }
-.scores-drawer-head { display: flex; align-items: center; gap: 0.4rem; padding: 0.8rem 0.8rem 0.4rem 1rem; }
-.scores-drawer-title { flex: 1; margin: 0; font-size: 1.35rem; font-family: 'Special Elite', 'Courier New', monospace; font-weight: 700; }
-.scores-drawer-tools { display: flex; gap: 0.2rem; }
+.scores-drawer-panel { position: relative; height: 100%; }
 .scores-drawer-tool { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 0.4rem; background: transparent; color: var(--ink-soft); cursor: pointer; }
 .scores-drawer-tool:hover, .scores-drawer-tool:focus-visible { background: var(--surface); color: var(--ink); }
 /* Cabecera del drawer: botones e iconos mas grandes, y el tooltip va debajo (arriba se sale del viewport), alineado a la derecha del boton. */
-.scores-drawer-head .scores-drawer-tool { width: 2.5rem; height: 2.5rem; }
-.scores-drawer-head .scores-drawer-tool .lucide { width: 1.4rem; height: 1.4rem; }
 .scores-drawer-tool.tooltip::after { bottom: auto; top: calc(100% + 0.45rem); left: auto; right: 0; transform: none; }
 .scores-drawer-tool.tooltip::before { bottom: auto; top: calc(100% + 0.1rem); left: auto; right: calc(50% - 0.25rem); transform: rotate(45deg); }
 .scores-drawer-hint { margin: 0; padding: 0 1rem 0.6rem; color: var(--ink-soft); font-size: 0.8rem; }

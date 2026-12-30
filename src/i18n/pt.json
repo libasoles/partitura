@@ -774,7 +774,7 @@
       },
       "patterns": {
         "steps": [
-          "Em <em>Ajustes</em>, ative <em>Biblioteca de padrões</em>. O painel <em>Padrões</em> desliza a partir da esquerda. Feche-o com o X e reabra-o com o botão {{icon:library}} na borda esquerda. Essa opção é sua e permanece ativa ao trocar de partitura.",
+          "Em <em>Ajustes</em>, ative <em>Biblioteca de padrões</em>. O painel <em>Padrões</em> desliza a partir da esquerda. Feche-o com o X e reabra-o com o botão {{icon:drum}} na borda esquerda. Essa opção é sua e permanece ativa ao trocar de partitura.",
           "Selecione figuras de uma só pauta e pressione <kbd>Shift</kbd> + <kbd>S</kbd>. Sem figuras selecionadas, escolha um compasso com um clique e use o mesmo atalho para salvá-lo. Salvar o mesmo padrão novamente não cria uma duplicata.",
           "Cada padrão mostra graus e figuras. Arraste a área esquerda, dos graus, para a pauta: a primeira nota recebe a altura de destino e as outras mantêm a distância em passos da escala. As figuras fantasma mostram onde ficará.",
           "Arraste a área direita, das figuras, para aplicar apenas o ritmo: todas as notas ficam na mesma altura. Pausas, durações, pontos, grupos irregulares e ligaduras internas são mantidos.",
@@ -850,7 +850,7 @@
         "steps": [
           "Com mais de uma partitura aberta, cada aba tem um <strong>X</strong> {{icon:x}}: fechar não apaga a partitura, só a tira das abas. A última também pode ser fechada; reabra com + ou pelo menu. Apagar de verdade continua sendo a lixeira.",
           "Abaixo da lixeira, <strong>Duplicar a partitura</strong> {{icon:copy}} abre numa aba nova uma cópia da ativa, com «(cópia)» no título: serve para testar variações sem perder a original.",
-          "O menu <strong>☰</strong> lista suas partituras (até 7, sempre com a aberta); escolher uma a abre na sua aba. <em>Ver mais…</em> abre o painel com todas.",
+          "O menu <strong>☰</strong> lista suas partituras (até 7, sempre com a aberta); escolher uma a abre na sua aba. <em>Ver mais…</em> abre o painel com todas. A aba {{icon:library}} na borda esquerda também o abre.",
           "Nesse painel você pode criar pastas, renomeá-las ou excluí-las (as partituras voltam para «Sem pasta»), recolhê-las ou expandi-las todas, e arrastar partituras para uma pasta para organizá-las.",
           "Cada partitura tem seu próprio link (<code>?score=…</code>): ao recarregar a página ou abrir esse endereço no mesmo navegador, a mesma partitura volta."
         ],

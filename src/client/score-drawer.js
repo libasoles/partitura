@@ -1,6 +1,8 @@
+import { drawerButton, drawerHead } from './drawer-template.js';
+
 // Pro: drawer listing every saved score, grouped in folders. Scores move between folders by drag and drop.
 // A score points at its folder with `folder` (an id from `folders`); no `folder` means the root. The editor owns the data.
-export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, open, changed }) {
+export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, open, changed, toggled = () => {} }) {
   let root = null;
   let list = null;
   let opener = null;
@@ -159,28 +161,27 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     root = el('div', 'scores-drawer', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'scoresDrawerTitle' });
     const backdrop = el('div', 'scores-drawer-backdrop');
     backdrop.addEventListener('click', () => close(true));
-    const panel = el('div', 'scores-drawer-panel');
-    const head = el('div', 'scores-drawer-head');
-    const title = el('h2', 'scores-drawer-title', { id: 'scoresDrawerTitle' });
-    title.textContent = t.drawerTitle;
-    const tools = el('div', 'scores-drawer-tools', { role: 'toolbar', 'aria-label': t.drawerTools });
-    tools.append(
-      iconButton('folder-plus', t.folderNew, () => {
-        const folder = { id: Math.random().toString(36).slice(2, 10).padEnd(8, '0'), name: t.folderDefault };
-        folders.unshift(folder);
-        changed();
-        startRename(folder);
-      }),
-      iconButton('chevrons-down-up', t.folderCollapseAll, () => {
-        const collapse = folders.some((folder) => !folder.collapsed);
-        folders.forEach((folder) => { folder.collapsed = collapse; });
-        changed();
-        render();
-      }),
-    );
-    const closeButton = iconButton('x', t.drawerClose, () => close(true));
+    const panel = el('div', 'scores-drawer-panel drawer-panel');
+    const { head, bar, close: closeButton } = drawerHead({
+      lucide, title: t.drawerTitle, titleId: 'scoresDrawerTitle', closeLabel: t.drawerClose, onClose: () => close(true),
+      tools: [
+        drawerButton(lucide, 'folder-plus', t.folderNew, () => {
+          const folder = { id: Math.random().toString(36).slice(2, 10).padEnd(8, '0'), name: t.folderDefault };
+          folders.unshift(folder);
+          changed();
+          startRename(folder);
+        }),
+        drawerButton(lucide, 'chevrons-down-up', t.folderCollapseAll, () => {
+          const collapse = folders.some((folder) => !folder.collapsed);
+          folders.forEach((folder) => { folder.collapsed = collapse; });
+          changed();
+          render();
+        }),
+      ],
+    });
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', t.drawerTools);
     closeButton.classList.add('scores-drawer-close');
-    head.append(title, tools, closeButton);
     const hint = el('p', 'scores-drawer-hint');
     hint.textContent = t.drawerHint;
     list = el('ul', 'scores-drawer-tree');
@@ -196,6 +197,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
   function close(focus) {
     if (!root || root.hidden || root.classList.contains('is-closing')) return;
     renaming = null;
+    toggled(false);
     if (focus && opener) opener.focus();
     const done = () => { root.hidden = true; root.classList.remove('is-closing'); };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
@@ -209,6 +211,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
       opener = from || document.activeElement;
       render();
       root.hidden = false;
+      toggled(true);
       root.querySelector('.scores-drawer-close').focus();
     },
     refresh: render,

@@ -14,6 +14,7 @@ import { allIntervals, intervalBlocks, lookupNames, noteInfo, noteLabel, rankByC
 import { applyUrlDefaults } from './url-defaults.js';
 import { HANDOFF_MEASURES, handoffUrl } from './score-handoff.js';
 import { createScoresDrawer } from './score-drawer.js';
+import { drawerButton, drawerHandle, drawerHead } from './drawer-template.js';
 import { createTabLayout } from './score-tab-layout.js';
 import { DEMOS, demoLink } from './demos.js';
 import { FIGURE_GLYPHS } from './figure-glyphs.js';
@@ -290,9 +291,11 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   }
 
   const MENU_SCORES = 7;
+  let scoresHandle = null; // se crea mas abajo, cuando ya hay iconos
   const scoresDrawer = createScoresDrawer({
     t, lucide, docs: () => docs, folders, active: () => active, labelOf: tabLabel, open: (index) => openFromMenu(index),
     changed: () => save(),
+    toggled: (open) => scoresHandle?.setAttribute('aria-expanded', String(open)),
   });
 
   function renderScoresMenu() {
@@ -1897,7 +1900,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   }
 
   document.addEventListener('pointerdown', (event) => {
-    if (!event.target.closest('.score-barline-trigger, .score-insert-measure, .score-library, .score-library-handle')) clearBarSelection();
+    if (!event.target.closest('.score-barline-trigger, .score-insert-measure, .score-library, .drawer-handle')) clearBarSelection();
   });
 
   function removeSelectedBars() {
@@ -4858,7 +4861,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     // Un elemento que un redibujado ya quito (la silaba pulsada mientras otra tenia el campo) no cuenta como un click fuera.
     if (!(event.target instanceof Element) || !event.target.isConnected) return;
     // Los campos del titulo y el autor tambien quedan fuera de la seleccion musical.
-    if ((picks().length || selectedNavigation.length || selectedBeam || selectedLink || selectedHairpin) && !event.target.closest('.score-stage, .score-palette, .score-toolbar, .score-doc-tab, .score-library, .score-library-handle, [popover]')) setPicks([]);
+    if ((picks().length || selectedNavigation.length || selectedBeam || selectedLink || selectedHairpin) && !event.target.closest('.score-stage, .score-palette, .score-toolbar, .score-doc-tab, .score-library, .drawer-handle, [popover]')) setPicks([]);
     if (!activeItem) return;
     if (event.target.closest('.score-stage, .score-palette, .score-toolbar, .score-doc-tab, [popover], button, a, input, select, textarea')) return;
     deactivateTool();
@@ -5718,6 +5721,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     'file-code': '<path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
+    drum: '<path d="m2 2 8 8"/><path d="m22 2-8 8"/><ellipse cx="12" cy="9" rx="10" ry="5"/><path d="M7 13.4v7.9"/><path d="M12 14v8"/><path d="M17 13.4v7.9"/><path d="M2 9v8a10 5 0 0 0 20 0V9"/>',
     library: '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
     folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
     'folder-open': '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
@@ -6771,29 +6775,31 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   libraryPanel.hidden = true;
   libraryPanel.setAttribute('aria-label', t.patternsTitle);
   // Un drawer sin fondo que lo bloquee: se elige un compas o se arrastra un patron con el abierto. El boton del borde lo abre.
-  const libraryHandle = document.createElement('button');
-  libraryHandle.type = 'button';
-  libraryHandle.className = 'score-library-handle tooltip';
+  // La solapa del borde izquierdo abre el drawer sin pasar por el menu del sitio.
+  scoresHandle = proTabs && scoresMenu ? drawerHandle({
+    lucide, icon: 'library', label: t.drawerTitle, slot: 0, onClick: () => scoresDrawer.open(scoresHandle),
+  }) : null;
+  if (scoresHandle) toolbars.append(scoresHandle);
+  const libraryHandle = drawerHandle({
+    lucide, icon: 'drum', label: t.patternsTitle, slot: 1,
+    onClick: (event) => {
+      openLibrary();
+      if (event.detail === 0) libraryClose.focus({ preventScroll: true });
+    },
+  });
+  libraryHandle.classList.add('score-library-handle');
   libraryHandle.hidden = true;
-  libraryHandle.setAttribute('aria-label', t.patternsTitle);
-  libraryHandle.setAttribute('aria-expanded', 'false');
-  libraryHandle.dataset.tooltip = t.patternsTitle;
-  libraryHandle.innerHTML = lucide('library');
-  const libraryClose = document.createElement('button');
-  libraryClose.type = 'button';
-  libraryClose.className = 'score-library-close';
-  libraryClose.setAttribute('aria-label', t.drawerClose);
-  libraryClose.innerHTML = lucide('x');
-  const libraryTitle = document.createElement('h2');
-  libraryTitle.className = 'score-library-title';
-  const libraryName = document.createElement('span');
-  libraryName.textContent = t.patternsTitle;
-  const libraryInfo = document.createElement('button');
-  libraryInfo.type = 'button';
-  libraryInfo.className = 'score-library-info';
-  libraryInfo.setAttribute('aria-label', t.patternsInfo);
+  const libraryInfo = drawerButton(lucide, 'info', t.patternsInfo, () => {
+    libraryHelp.hidden = !libraryHelp.hidden;
+    libraryInfo.setAttribute('aria-expanded', String(!libraryHelp.hidden));
+  });
+  libraryInfo.classList.add('score-library-info');
   libraryInfo.setAttribute('aria-expanded', 'false');
-  libraryInfo.innerHTML = lucide('info');
+  const { head: libraryHead, close: libraryClose } = drawerHead({
+    lucide, title: t.patternsTitle, tools: [libraryInfo], closeLabel: t.drawerClose, onClose: () => closeLibrary(true),
+  });
+  libraryClose.classList.add('score-library-close');
+  libraryPanel.classList.add('drawer-panel');
   const libraryHelp = document.createElement('div');
   libraryHelp.className = 'score-library-help';
   libraryHelp.hidden = true;
@@ -6804,11 +6810,6 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   libraryHelpLink.target = '_blank';
   libraryHelpLink.textContent = t.patternsTutorial;
   libraryHelp.append(libraryHelpText, libraryHelpLink);
-  libraryInfo.addEventListener('click', () => {
-    libraryHelp.hidden = !libraryHelp.hidden;
-    libraryInfo.setAttribute('aria-expanded', String(!libraryHelp.hidden));
-  });
-  libraryTitle.append(libraryName, libraryInfo, libraryClose);
   const libraryEmpty = document.createElement('p');
   libraryEmpty.className = 'score-library-empty';
   libraryEmpty.textContent = t.patternsEmpty;
@@ -6822,7 +6823,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   libraryImport.append(libraryImportTitle, libraryImportList);
   const libraryList = document.createElement('ul');
   libraryList.className = 'score-library-list';
-  libraryPanel.append(libraryTitle, libraryHelp, libraryEmpty, libraryImport, libraryList);
+  const libraryBody = document.createElement('div');
+  libraryBody.className = 'score-library-body';
+  libraryBody.append(libraryHelp, libraryEmpty, libraryList, libraryImport);
+  libraryPanel.append(libraryHead, libraryBody);
   if (patterns) {
     // Migracion: la biblioteca global anterior pasa a la partitura activa y se descarta.
     const legacy = getSetting('patternItems', null);
@@ -6931,11 +6935,6 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     libraryPanel.hidden = true;
     libraryPanel.classList.remove('is-closing');
   });
-  libraryHandle.addEventListener('click', (event) => {
-    openLibrary();
-    if (event.detail === 0) libraryClose.focus({ preventScroll: true });
-  });
-  libraryClose.addEventListener('click', () => closeLibrary(true));
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented || !libraryOpen()) return;
     if (event.target === document.body || libraryPanel.contains(event.target)) closeLibrary(true);

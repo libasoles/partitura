@@ -774,7 +774,7 @@
       },
       "patterns": {
         "steps": [
-          "Enable <em>Pattern library</em> in <em>Settings</em>. The <em>Patterns</em> panel slides in from the left. Close it with the X and reopen it with the {{icon:library}} button on the left edge. This is your preference and stays enabled when you switch scores.",
+          "Enable <em>Pattern library</em> in <em>Settings</em>. The <em>Patterns</em> panel slides in from the left. Close it with the X and reopen it with the {{icon:drum}} button on the left edge. This is your preference and stays enabled when you switch scores.",
           "Select figures from a single staff and press <kbd>Shift</kbd> + <kbd>S</kbd>. With no figures selected, click a measure and use the same shortcut to save it. Saving the same pattern again does not add a duplicate.",
           "Each pattern shows scale degrees and figures. Drag the left area, with the degrees, onto the staff: the first note takes the destination pitch and the others keep their distance in scale steps. Ghost figures preview the result.",
           "Drag the right area, with the figures, to apply only the rhythm: all notes use the same pitch. Rests, durations, dots, tuplets, and internal ties and slurs are preserved.",
@@ -850,7 +850,7 @@
         "steps": [
           "With more than one score open, each tab has an <strong>X</strong> {{icon:x}}: closing does not delete the score, it only removes it from the tabs. The last one can be closed too; reopen it with + or from the menu. Deleting for real is still the trash can.",
           "Under the trash can, <strong>Duplicate score</strong> {{icon:copy}} opens a copy of the active score in a new tab, with “(copy)” in the title: handy to try variations without losing the original.",
-          "The <strong>☰</strong> menu lists your scores (up to 7, always including the open one); choosing one opens it in its tab. <em>See more…</em> opens the panel with all of them.",
+          "The <strong>☰</strong> menu lists your scores (up to 7, always including the open one); choosing one opens it in its tab. <em>See more…</em> opens the panel with all of them. The {{icon:library}} tab on the left edge opens it too.",
           "In that panel you can create folders, rename or delete them (the scores go back to “No folder”), fold or unfold them all, and drag scores into a folder to sort them.",
           "Each score has its own link (<code>?score=…</code>): reloading the page or opening that address in the same browser brings the same score back."
         ],

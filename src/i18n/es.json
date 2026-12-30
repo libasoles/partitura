@@ -770,7 +770,7 @@
       },
       "patterns": {
         "steps": [
-          "En <em>Ajustes</em>, activá <em>Biblioteca de patrones</em>. Se abre el panel <em>Patrones</em>, que se desliza desde la izquierda. Cerralo con la X y volvé a abrirlo con el botón {{icon:library}} del borde izquierdo. Esta opción es tuya y se mantiene al cambiar de partitura.",
+          "En <em>Ajustes</em>, activá <em>Biblioteca de patrones</em>. Se abre el panel <em>Patrones</em>, que se desliza desde la izquierda. Cerralo con la X y volvé a abrirlo con el botón {{icon:drum}} del borde izquierdo. Esta opción es tuya y se mantiene al cambiar de partitura.",
           "Seleccioná las figuras de un solo pentagrama y presioná <kbd>Mayús</kbd> + <kbd>S</kbd>. Sin figuras seleccionadas, elegí un compás con un clic y usá el mismo atajo para guardarlo. Guardar otra vez el mismo patrón no lo agrega dos veces.",
           "Cada patrón muestra sus grados y sus figuras. Arrastrá la zona izquierda, la de grados, al pentagrama: la primera nota toma la altura de destino y las demás conservan su distancia en pasos de escala. Las figuras fantasma anticipan dónde quedará.",
           "Arrastrá la zona derecha, la de figuras, para aplicar solo el ritmo: todas las notas se escriben a la misma altura. Se conservan los silencios, las duraciones, los puntillos, los grupos irregulares y las ligaduras internas.",
@@ -846,7 +846,7 @@
         "steps": [
           "Con más de una partitura abierta, cada pestaña tiene una <strong>X</strong> {{icon:x}}: cerrar no borra la partitura, solo la saca de las pestañas. También se puede cerrar la última; la reabrís con + o desde el menú. Borrar de verdad sigue siendo la papelera.",
           "Bajo la papelera, <strong>Duplicar la partitura</strong> {{icon:copy}} abre en una pestaña nueva una copia de la activa, con «(copia)» en el título: sirve para probar variantes sin perder la original.",
-          "El menú <strong>☰</strong> lista tus partituras (hasta 7, siempre con la abierta); elegir una la abre en su pestaña. <em>Ver más…</em> abre el panel con todas.",
+          "El menú <strong>☰</strong> lista tus partituras (hasta 7, siempre con la abierta); elegir una la abre en su pestaña. <em>Ver más…</em> abre el panel con todas. También se abre con la solapa {{icon:library}} del borde izquierdo.",
           "En ese panel podés crear carpetas, renombrarlas o eliminarlas (las partituras vuelven a «Sin carpeta»), plegarlas o desplegarlas todas, y arrastrar partituras a una carpeta para ordenarlas.",
           "Cada partitura tiene su propio enlace (<code>?score=…</code>): al recargar la página o abrir esa dirección en el mismo navegador, vuelve la misma partitura."
         ],
