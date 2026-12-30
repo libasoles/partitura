@@ -41,20 +41,30 @@ async function handleAuth(request: Request, env: Env, url: URL, secure: boolean,
   if (request.method === 'POST' && path === '/sign-in/magic-link') {
     if (!mailSender(env)) return json({ error: 'email_unavailable' }, 503);
     let email = '';
+    let loginOnly = false;
     try {
       const body = await request.clone().json();
       email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+      loginOnly = body?.metadata?.loginOnly === true;
     } catch {
       // Better Auth responde el error de validación.
     }
     if ((await limited(env.MAIL_LIMIT, `ip:${ip}`)) || (email && (await limited(env.MAIL_LIMIT, `email:${email}`)))) return tooMany();
+    // Login solo (teléfonos): sin cuenta no sale ningún enlace. La respuesta es la misma, así no revela quién la tiene.
+    if (loginOnly && email && !(await env.DB.prepare('SELECT 1 FROM "user" WHERE email = ?').bind(email).first())) return json({ status: true });
   }
-  if (request.method === 'POST' && path === '/sign-in/social' && !hasGoogle(env)) {
-    let provider = '';
+  if (request.method === 'POST' && path === '/sign-in/social') {
+    let body: Record<string, unknown> | null = null;
     try {
-      provider = (await request.clone().json())?.provider;
+      body = await request.clone().json();
     } catch {}
-    if (provider === 'google') return json({ error: 'google_unavailable' }, 503);
+    if (body?.provider === 'google' && !hasGoogle(env)) return json({ error: 'google_unavailable' }, 503);
+    // Google no crea cuentas por sí solo (disableImplicitSignUp en auth.ts): acá se pide, salvo en un login solo.
+    if (body) {
+      const headers = new Headers(request.headers);
+      headers.delete('Content-Length');
+      request = new Request(request.url, { method: 'POST', headers, body: JSON.stringify({ ...body, requestSignUp: body.loginOnly !== true }) });
+    }
   }
   const state: AuthRequestState = {};
   const auth = createAuth(env, request, state);

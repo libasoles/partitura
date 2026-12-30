@@ -187,3 +187,31 @@ test('lo que no es /api sigue yendo a los assets', { skip }, async () => {
   assert.equal(await res.response.text(), 'asset');
   assert.equal((await req('/api/nada')).status, 401);
 });
+
+test('login solo (teléfonos): sin cuenta no sale enlace ni se crea; con cuenta, entra', { skip }, async () => {
+  const { req, env, jar } = setup({ DEV_MAGIC_LINKS: '1' });
+  const ask = (email) => req('/api/auth/sign-in/magic-link', { method: 'POST', body: { email, callbackURL: '/es/', metadata: { loginOnly: true } } });
+  const unknown = await ask('nadie@example.com');
+  assert.equal(unknown.status, 200);
+  assert.equal((await req('/api/dev/last-magic-link?email=nadie@example.com')).status, 404);
+  await signIn(req, 'ana@example.com');
+  jar.clear();
+  assert.equal((await ask('Ana@Example.com')).status, 200);
+  const { url } = await (await req('/api/dev/last-magic-link?email=ana@example.com')).json();
+  assert.ok((await req(url)).cookies.some((c) => c.startsWith('pa=1')));
+  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM "user"').first()).n, 1);
+});
+
+test('Google: pide crear la cuenta salvo en un login solo', { skip }, async () => {
+  const { req, env } = setup({ GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret' });
+  const stateOf = async (loginOnly) => {
+    const res = await req('/api/auth/sign-in/social', { method: 'POST', body: { provider: 'google', callbackURL: '/es/', loginOnly } });
+    assert.equal(res.status, 200, await res.response.clone().text());
+    const state = new URL((await res.json()).url).searchParams.get('state');
+    const row = await env.DB.prepare('SELECT value FROM "verification" WHERE identifier LIKE ?').bind(`%${state}`).first();
+    assert.ok(row, 'state guardado');
+    return JSON.parse(row.value);
+  };
+  assert.equal((await stateOf(false)).requestSignUp, true);
+  assert.equal((await stateOf(true)).requestSignUp, false);
+});

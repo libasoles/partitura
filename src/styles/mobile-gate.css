@@ -4,6 +4,18 @@
 .mobile-gate { display: none; }
 .mobile-pdf, .mobile-play { display: none; }
 
+/* The phone play button: also used by a signed-in phone (mobile-library.css) at any width. */
+.mobile-play {
+  align-items: center; justify-content: center; gap: 0.5rem;
+  margin: 0.75rem auto 0; width: 2.5rem; height: 2.5rem; padding: 0;
+  border: 1px solid var(--rule); border-radius: 999px; background: none; color: var(--ink);
+  font: inherit;
+}
+.mobile-play span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mobile-play:disabled { opacity: 0.6; }
+.mobile-play .mobile-play__pause, .mobile-play[aria-pressed="true"] .mobile-play__play { display: none; }
+.mobile-play[aria-pressed="true"] .mobile-play__pause { display: block; }
+
 @media (max-width: 899px) {
   .mobile-gate { display: block; margin-top: 1.5rem; }
   .score-editor { display: none; }
@@ -23,16 +35,7 @@
     font: inherit; font-size: calc(1em - 2px); font-weight: 600;
   }
   .mobile-pdf:disabled { opacity: 0.6; }
-  .mobile-play {
-    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-    margin: 0.75rem auto 0; width: 2.5rem; height: 2.5rem; padding: 0;
-    border: 1px solid var(--rule); border-radius: 999px; background: none; color: var(--ink);
-    font: inherit;
-  }
-  .mobile-play span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .mobile-play:disabled { opacity: 0.6; }
-  .mobile-play .mobile-play__pause, .mobile-play[aria-pressed="true"] .mobile-play__play { display: none; }
-  .mobile-play[aria-pressed="true"] .mobile-play__pause { display: block; }
+  .score-editor[data-demo-id] ~ .mobile-play { display: flex; }
   .mobile-play + .mobile-pdf { margin-top: 0.5rem; }
   /* The phone only views the demo: the editor's side tools (play, voices, intervals…) stay out. */
   .score-editor[data-demo-id] :is(.score-playback, .score-voice-legend, .score-interval-toggle) { display: none; }
@@ -72,8 +75,7 @@
   font-weight: 600;
   text-decoration: none;
 }
-/* Same box as the button it replaced, so the hero keeps its spacing. */
-.mobile-gate__cta-gap { display: inline-block; padding: 0.7rem 0; }
+.mobile-gate__login { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.4rem; border: 1px solid var(--rule); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-weight: 600; }
 .mobile-gate__cta--ghost { background: none; color: var(--ink); border: 1px solid var(--rule); }
 .mobile-gate__hint { margin: 2.2rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
 .mobile-gate__hint::after { content: "↓"; display: block; font-size: 1.2rem; }

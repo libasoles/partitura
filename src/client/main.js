@@ -1,3 +1,4 @@
+import { PHONE_QUERY } from './phone.js';
 import { isPro, migrateProHash, tidyProParam } from './pro.js';
 
 // Old `#pro` links become `?pro` before anything reads the URL (handoff fragment included).
@@ -28,10 +29,14 @@ const desktop = window.matchMedia('(min-width: 900px)');
 
 let siteActions;
 let starting;
+let account;
+
+const bindActions = (bindSiteActions) => (actions) => { bindSiteActions(actions); siteActions = actions; };
+const mountAccountOnce = () => (account = account || import('./account-ui.js').then(({ mountAccount }) => mountAccount({ authResult, authError })));
 
 async function start() {
   import('./tooltip-bounds.js');
-  if (isPro() || signedIn || authResult) import('./account-ui.js').then(({ mountAccount }) => mountAccount({ authResult, authError }));
+  if (isPro() || signedIn || authResult) mountAccountOnce();
   if (signedIn) {
     // The session check, the sign-up upload and the cloud read come before the editor: the spinner covers them (the
     // editor takes it off once Verovio draws).
@@ -49,7 +54,7 @@ async function start() {
   const urlDefaults = readUrlDefaults(demo ? '?tools=voices,play,intervals&sound=uh' : new URLSearchParams(location.search).has('score') ? '' : location.search);
   const initialDemo = document.getElementById('demoScore');
   const handoff = await readHandoff();
-  await startEditor({ bindActions: (actions) => { bindSiteActions(actions); siteActions = actions; }, settings: true, chords: true, lyrics: true, patterns: true, urlDefaults, initialDemo: initialDemo ? JSON.parse(initialDemo.textContent) : undefined, handoff });
+  await startEditor({ bindActions: bindActions(bindSiteActions), settings: true, chords: true, lyrics: true, patterns: true, urlDefaults, initialDemo: initialDemo ? JSON.parse(initialDemo.textContent) : undefined, handoff });
 }
 
 // A score sent by guitar-chords in the fragment (`#import=…`, see score-handoff.js). The fragment is cleared before the
@@ -64,8 +69,22 @@ async function readHandoff() {
   return handoff || undefined;
 }
 
-if (desktop.matches) start();
-else desktop.addEventListener('change', (event) => event.matches && start(), { once: true });
+// A signed-in phone gets its own page (phone-account.js): the list of the account's scores, to read and play. Never the
+// editor, so nothing is migrated, edited or saved from here.
+const phone = window.matchMedia(PHONE_QUERY);
+if (signedIn && phone.matches && document.getElementById('mobileLibrary')) {
+  import('./tooltip-bounds.js');
+  mountAccountOnce();
+  starting = import('./phone-account.js').then(({ openPhoneAccount }) => openPhoneAccount({ bindActions, fromSignIn: authResult === '1' }));
+  // A tablet turned past the phone sizes gets the editor.
+  phone.addEventListener('change', (event) => !event.matches && location.reload());
+} else {
+  if (desktop.matches) start();
+  else desktop.addEventListener('change', (event) => event.matches && start(), { once: true });
+  // Sign-in only (MobileGate): the account code is fetched on the tap, or to report a failed sign-in.
+  document.getElementById('mobileSignIn')?.addEventListener('click', async () => (await mountAccountOnce())?.openDialog());
+  if (authResult === 'error' && !desktop.matches) mountAccountOnce();
+}
 
 // A phone shows the prerendered demo without the editor; its PDF button starts the editor (once) just to export.
 const mobilePdf = document.getElementById('mobilePdf');

@@ -68,7 +68,7 @@ export function createAuth(env: AuthEnv, request: Request, state: AuthRequestSta
       defaultCookieAttributes: { httpOnly: true, sameSite: 'lax', secure: origin.startsWith('https:'), path: '/' },
     },
     socialProviders: hasGoogle(env)
-      ? { google: { clientId: env.GOOGLE_CLIENT_ID as string, clientSecret: env.GOOGLE_CLIENT_SECRET as string, prompt: 'select_account' } }
+      ? { google: { clientId: env.GOOGLE_CLIENT_ID as string, clientSecret: env.GOOGLE_CLIENT_SECRET as string, prompt: 'select_account', disableImplicitSignUp: true } }
       : {},
     plugins: [
       magicLink({

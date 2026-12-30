@@ -1,0 +1,33 @@
+/* mobile-library.css — A signed-in phone (`html.phone-account`, see MobileLibrary.astro): its scores instead of the
+   "desktop only" page, and `.phone-viewer` for one score, read and played. Keyed on the class, not on the width, so a
+   phone turned sideways stays here. */
+.mobile-library { display: none; }
+
+html.phone-account .mobile-library { display: block; margin-top: 4.5rem; }
+html.phone-account :is(.mobile-gate, .welcome-banner, .score-editor, .beta-badge, .beta-popover),
+html.phone-account .site-header--editor :is(.brand, .site-menu) { display: none; }
+html.phone-account .site-header--editor .account { margin-left: auto; }
+
+.mobile-library__title { margin: 0 0 1rem; font-family: var(--serif); font-size: 1.6rem; }
+.mobile-library h3 { margin: 1.5rem 0 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
+.mobile-library ul { display: grid; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.mobile-library li a {
+  display: grid; gap: 0.15rem; padding: 0.85rem 1rem;
+  border: 1px solid var(--rule); border-radius: 0.8rem; background: var(--surface);
+  color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
+}
+.mobile-library li span { font-size: 0.85rem; color: var(--ink-soft); }
+.mobile-library__retry { padding: 0.6rem 1.2rem; border: 1px solid var(--rule); border-radius: 999px; background: none; color: var(--ink); font: inherit; }
+.mobile-library__back { display: none; }
+
+html.phone-viewer .mobile-library { margin-top: 1rem; }
+html.phone-viewer .mobile-library__back { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0; color: var(--ink); font-weight: 600; text-decoration: none; }
+html.phone-viewer :is(.mobile-library__title, .mobile-library__body, .site-footer) { display: none; }
+html.phone-viewer .score-editor { display: block; }
+html.phone-viewer .score-editor .score-workspace { display: block; }
+html.phone-viewer .score-editor :is(.score-doc-tabs, .score-toolbar, .score-status, .score-side, .score-side-track, .score-rows, .score-playback, .score-voice-legend, .score-interval-toggle, .score-chord-names-toggle) { display: none; }
+html.phone-viewer .score-editor .score-title { grid-column: 1 / -1; grid-row: 1; margin: 0.25rem 12px 0; }
+html.phone-viewer .score-editor .score-author { grid-column: 1 / -1; grid-row: 2; margin: 0 12px; text-align: left; }
+html.phone-viewer .score-editor .score-author input { text-align: left; }
+/* Always at hand, however long the score is. */
+html.phone-viewer .mobile-play { display: flex; position: sticky; bottom: 1.25rem; z-index: 5; width: 3.25rem; height: 3.25rem; margin-bottom: 1.25rem; background: var(--paper); }

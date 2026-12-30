@@ -2,6 +2,7 @@
 // sign-in. Signed out: «Iniciar sesión» opens the dialog (Google or an email link). Signed in: the avatar opens a menu
 // with the email, «Cerrar sesión» and «Eliminar cuenta».
 import { ACCOUNT_KEY, clearSessionCookie, currentUser, deleteAccount, hasSessionCookie, sendMagicLink, signInGoogle, signOut } from './auth.js';
+import { PHONE_QUERY } from './phone.js';
 import { isPro, tidyProParam } from './pro.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -41,6 +42,8 @@ export function mountAccount({ authResult = null, authError = null } = {}) {
   const send = document.getElementById('accountSend');
   const google = document.getElementById('accountGoogle');
   let user = null;
+  // A phone only signs in to an existing account; accounts are created from a computer.
+  const loginOnly = () => window.matchMedia(PHONE_QUERY).matches;
 
   const message = (code) => t.errors[code] || t.errors.unknown;
   function showError(code) {
@@ -58,7 +61,7 @@ export function mountAccount({ authResult = null, authError = null } = {}) {
     }
     root.hidden = false;
     toggle.hidden = true;
-    signInButton.hidden = false;
+    signInButton.hidden = loginOnly(); // phones have their own button (MobileGate)
   }
 
   function showSignedIn(me) {
@@ -83,6 +86,12 @@ export function mountAccount({ authResult = null, authError = null } = {}) {
   // ---- signed out: the dialog ----
 
   function openDialog(code = null) {
+    if (root.hidden) { // the dialog lives inside it (a phone without ?pro)
+      root.hidden = false;
+      signInButton.hidden = true;
+      toggle.hidden = true;
+    }
+    dialog.querySelector('.account-note').textContent = loginOnly() ? t.loginNote : t.note;
     step('start');
     showError(code);
     send.disabled = false;
@@ -99,7 +108,7 @@ export function mountAccount({ authResult = null, authError = null } = {}) {
     google.disabled = true;
     try {
       await window.ScoreStore?.flush?.();
-      await signInGoogle(returnUrl('1'), returnUrl('error'));
+      await signInGoogle(returnUrl('1'), returnUrl('error'), { loginOnly: loginOnly() });
     } catch (error) {
       google.disabled = false;
       showError(error.code);
@@ -119,8 +128,9 @@ export function mountAccount({ authResult = null, authError = null } = {}) {
     send.textContent = t.sending;
     try {
       await window.ScoreStore?.flush?.();
-      await sendMagicLink(email, t.lang, returnUrl('1'), returnUrl('error'));
-      document.getElementById('accountCheckBody').textContent = t.checkBody.replace('{email}', email);
+      const only = loginOnly();
+      await sendMagicLink(email, t.lang, returnUrl('1'), returnUrl('error'), { loginOnly: only });
+      document.getElementById('accountCheckBody').textContent = (only ? t.loginCheckBody : t.checkBody).replace('{email}', email);
       step('check');
     } catch (error) {
       showError(error.status === 400 && !t.errors[error.code] ? 'invalid_email' : error.code);
@@ -205,7 +215,9 @@ export function mountAccount({ authResult = null, authError = null } = {}) {
   }
   if (authResult === 'error') {
     root.hidden = false;
-    signInButton.hidden = hasSessionCookie();
-    openDialog(/token/i.test(authError || '') ? 'link' : 'unknown');
+    signInButton.hidden = hasSessionCookie() || loginOnly();
+    const code = /token/i.test(authError || '') ? 'link' : /sign_?up.?disabled/i.test(authError || '') ? 'no_account' : 'unknown';
+    openDialog(code);
   }
+  return { openDialog };
 }
