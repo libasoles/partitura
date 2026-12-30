@@ -143,6 +143,10 @@ a { color: var(--blue-france); }
 .menu-icon { flex: none; color: var(--ink-soft); }
 .menu-list > li > a, .menu-list > li > button, .menu-sublist button, .menu-group-label, #menuScoresMore { font-family: 'Special Elite', 'Courier New', monospace; }
 .menu-heading .menu-icon { width: 18px; height: 18px; flex: none; display: block; }
+/* Special Elite sits high in its line box: lift the icons (and the chevron) to the optical middle of the letters.
+   `top`, not `transform`, which the menu animations use. */
+.menu-list > li > :is(a, button) > svg, .menu-group-label > svg, .menu-sublist button > svg, #menuScoresMore > svg { position: relative; top: -0.15em; }
+.menu-heading > .menu-icon { position: relative; top: -0.1em; }
 @keyframes menu-icon-from-left { from { transform: rotate(-10deg); } to { transform: rotate(0); } }
 @keyframes menu-icon-from-right { from { transform: rotate(10deg); } to { transform: rotate(0); } }
 #siteMenuList:not([hidden]) #menuLoad > .menu-icon { animation: menu-icon-from-left 0.35s ease-out; }
