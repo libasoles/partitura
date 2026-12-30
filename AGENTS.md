@@ -236,6 +236,7 @@ Tercer instrumento (`score.instrument === 'voices'`): 2 a 4 pentagramas en clave
 (nginx: `gzip_static on` / `brotli_static on`) y cachear `/_astro/*` y `/vendor/*` como `immutable` (nombres con hash o versión);
 `public/_headers` lo declara y Workers static assets lo aplica. En Cloudflare los `.br`/`.gz` no se suben (`public/.assetsignore`): el borde comprime solo. `npm run serve` levanta `dist/` así, para medir con Lighthouse (`node scripts/lighthouse.mjs http://localhost:4323`).
 No es una PWA: no hay manifest ni service worker.
+- La fuente del menú (Special Elite) se pide tras el `load` con `document.fonts.load` (script del menú en `Base.astro`): el menú arranca oculto y sin eso se descargaría al abrirlo, con un parpadeo en Courier.
 - `public/og-{es,en,pt}.png` (`npm run og`), `apple-touch-icon.png`  — generados con el editor real (ejercicio cargado) y `favicon.svg`.
 
 ### Cuentas y guardado en la nube (backend)
