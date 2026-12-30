@@ -268,12 +268,12 @@
     "playbackError": "Could not play the score. Please try again.",
     "libraryPatterns": "Pattern library",
     "libraryHint": "Shift+S saves the selection or the chosen measure.",
-    "libraryWideScreen": "Available in windows at least 1560 px wide. Widen the window or zoom out in your browser.",
     "patternsTitle": "Patterns",
     "patternsInfo": "How patterns work",
     "patternsInfoText": "Save the selected notes (or the chosen measure) with <kbd>Shift</kbd> + <kbd>S</kbd>.",
     "patternsTutorial": "See the tutorial",
     "patternsEmpty": "No saved patterns",
+    "patternsImport": "Import from…",
     "patternNothing": "Select notes or a measure to save a pattern (Shift+S).",
     "patternOneStaff": "A pattern is saved from a single staff.",
     "patternRelative": "Apply keeping the relation between notes",
@@ -721,7 +721,7 @@
           "<strong>Tools:</strong> turn <em>Repeats</em>, <em>Dynamics</em> and <em>Voices</em> on or off to show or hide their controls in the editor toolbars. Hiding a group does not delete what you already wrote. With <em>Voices</em> on, each voice gets a color (1 to 4) and a legend appears to the left of the brace, where you choose which voices to color; no note is ever hidden.",
           "<strong>Grand staff:</strong> each staff has its own notes, rests, voices and clef (the clef menu says which one it changes). Measures, key signature, time signature, barlines, repeats and tempo are shared by both. Dynamics and hairpins are written between the two.",
           "<strong>Playback:</strong> {{icon:play}}{{icon:pause}} enable it to show play/pause to the left of the staff. It uses this score’s instrument and tempo. With Voices enabled, the selected legend numbers also filter what you hear; with none selected, all voices play.",
-          "<strong>Pattern library:</strong> opens a separate panel to save and reuse motifs with Shift+S. This preference and the patterns belong to the user and browser, rather than to each score.",
+          "<strong>Pattern library:</strong> opens a separate panel to save and reuse motifs with Shift+S. The preference belongs to the browser; patterns are saved in each score.",
           "The left and right toolbars and the pattern library stay within reach as you scroll; on short screens, the toolbars scroll with the page."
         ],
         "tip": "On export, piano goes into MusicXML as a single part with two staves, and in MIDI each staff plays on its own channel."
@@ -774,14 +774,14 @@
       },
       "patterns": {
         "steps": [
-          "Enable <em>Pattern library</em> in <em>Settings</em>. The <em>Patterns</em> panel opens to the left of the editor. This is your preference and stays enabled when you switch scores.",
+          "Enable <em>Pattern library</em> in <em>Settings</em>. The <em>Patterns</em> panel slides in from the left. Close it with the X and reopen it with the {{icon:library}} button on the left edge. This is your preference and stays enabled when you switch scores.",
           "Select figures from a single staff and press <kbd>Shift</kbd> + <kbd>S</kbd>. With no figures selected, click a measure and use the same shortcut to save it. Saving the same pattern again does not add a duplicate.",
           "Each pattern shows scale degrees and figures. Drag the left area, with the degrees, onto the staff: the first note takes the destination pitch and the others keep their distance in scale steps. Ghost figures preview the result.",
           "Drag the right area, with the figures, to apply only the rhythm: all notes use the same pitch. Rests, durations, dots, tuplets, and internal ties and slurs are preserved.",
           "You can also select a measure and click either area: the pattern starts at the beginning of the measure on the middle line. If it runs over the measure, it is still written and the measure is flagged in the problems list.",
-          "Use <em>Remove pattern</em> to delete an item from the library. The library keeps up to 60 patterns and is available across scores in this browser."
+          "Use <em>Remove pattern</em> to delete an item from the library. The library keeps up to 60 patterns per score. When a score has an empty library, <em>Import from…</em> copies the patterns of another score."
         ],
-        "tip": "Patterns store relationships between notes, not the original key, accidentals or voices. The library is local and is not included when you export a score; clearing site data also clears the library."
+        "tip": "Patterns store relationships between notes, not the original key, accidentals or voices. Patterns are not included when you export the score."
       },
       "chords": {
         "steps": [
