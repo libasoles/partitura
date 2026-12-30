@@ -35,11 +35,11 @@ test('Pro: closing a tab keeps the score, and the menu lists and reopens it', as
   await page.locator('#siteMenuToggle').click();
   const items = page.locator('#menuScores [role=menuitem]:not(#menuScoresMore)');
   await expect(page.locator('#menuScoresSection')).toBeVisible();
-  await expect(items).toHaveText(['Uno', 'Dos']);
+  await expect(items).toHaveText(['Dos', 'Uno']); // newest edit first: looking at one does not count
   const box = await page.locator('#siteMenuList').boundingBox();
   expect(box.width).toBeGreaterThanOrEqual(272);
 
-  await items.nth(1).click();
+  await items.nth(0).click();
   await expect(page.locator('#siteMenuList')).toBeHidden();
   await expect(page.locator('.score-doc-tab')).toHaveCount(2);
   await expect(page.locator('#scoreTitle')).toHaveValue('Dos');
@@ -55,7 +55,7 @@ test('Pro: closing a tab keeps the score, and the menu lists and reopens it', as
   await expect(page.locator('#scoreNewTab')).toBeVisible();
   await expect(page.locator('#scoreStage')).toBeHidden();
   await page.locator('#siteMenuToggle').click();
-  await page.locator('#menuScores [role=menuitem]:not(#menuScoresMore)').nth(1).click();
+  await page.locator('#menuScores [role=menuitem]:not(#menuScoresMore)').filter({ hasText: 'Dos' }).click();
   await expect(page.locator('.score-doc-tab')).toHaveCount(1);
   await expect(page.locator('#scoreTitle')).toHaveValue('Dos');
   await expect(page.locator('#scoreStage')).toBeVisible();
@@ -67,7 +67,7 @@ test('Pro: closing a tab keeps the score, and the menu lists and reopens it', as
   await page.waitForFunction(() => window.scoreEditor && document.querySelector('.score-doc-tab-input'));
   await expect(page.locator('.score-doc-tab')).toHaveCount(1);
   await page.locator('#siteMenuToggle').click();
-  await expect(page.locator('#menuScores [role=menuitem]:not(#menuScoresMore)')).toHaveText(['Uno', 'Dos']);
+  await expect(page.locator('#menuScores [role=menuitem]:not(#menuScoresMore)')).toHaveText(['Dos', 'Uno']);
   expect(errors).toEqual([]);
 });
 

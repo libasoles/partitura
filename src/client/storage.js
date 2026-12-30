@@ -57,12 +57,22 @@ function fallback(value) {
 
 // Feedback del autoguardado: el host aporta #saveStatus con los textos en data-saving / data-saved (y data-offline, que
 // usa el guardado en la nube: remote-storage.js).
+let unsettled = false; // the status shows something that a finished write still has to close
+
 export function showStatus(state) {
+  unsettled = state !== 'saved';
   const el = document.getElementById('saveStatus');
   if (!el) return;
   el.dataset.state = state;
   el.textContent = el.dataset[state] || '';
 }
+
+// Ends an announced save. After a quiet one (only the place of a tab changed) there is nothing to say.
+export function showSaved() {
+  if (unsettled) showStatus('saved');
+}
+
+export const isUnsettled = () => unsettled;
 
 function flush() {
   if (pending === null) return writing;
@@ -76,7 +86,7 @@ function flush() {
         if (db === connection) db = null;
         fallback(value);
       });
-      writing = writing.then(() => { if (pending === null) showStatus('saved'); });
+      writing = writing.then(() => { if (pending === null) showSaved(); });
       return writing;
     } catch (e) {
       connection.close();
@@ -84,7 +94,7 @@ function flush() {
     }
   }
   fallback(value);
-  if (pending === null) showStatus('saved');
+  if (pending === null) showSaved();
   return writing;
 }
 
@@ -118,9 +128,9 @@ export async function initStorage({ saveDelay = 300 } = {}) {
   window.ScoreStore = {
     stored,
     flush: flushPending,
-    save(value) {
+    save(value, { quiet = false } = {}) {
       pending = value;
-      showStatus('saving');
+      if (!quiet) showStatus('saving');
       clearTimeout(timer);
       if (saveDelay) timer = setTimeout(flush, saveDelay);
       else flush();
