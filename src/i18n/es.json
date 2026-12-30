@@ -1092,6 +1092,7 @@
     "checkTitle": "Revisá tu correo",
     "checkBody": "Te enviamos un enlace a {email}. Abrilo en este navegador para entrar; vence en 15 minutos.",
     "close": "Cerrar",
+    "migrating": "Pasando tus partituras a tu cuenta…",
     "menu": "Cuenta",
     "signOut": "Cerrar sesión",
     "deleteAccount": "Eliminar cuenta",

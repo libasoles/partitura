@@ -35,7 +35,7 @@ const clientStrings = Object.fromEntries([
       <section class="score-sheet" aria-label={s.scoreLabel}>
         <p class="score-author"><input id="scoreAuthor" type="text" placeholder={s.scoreAuthorPlaceholder} aria-label={s.scoreAuthorLabel} value={demo?.author} /></p>
         <div class="score-title"><input id="scoreTitle" type="text" aria-label={s.scoreTitleLabel} value={demo?.title ?? s.scoreH1} /></div>
-        <div id="scoreStage" class="score-stage" tabindex="0" aria-busy={demo ? 'false' : 'true'} data-prerendered={demo ? 'true' : undefined} aria-label={s.scoreLabel} set:html={staff} />
+        <div id="scoreStage" class="score-stage" tabindex="0" aria-busy={demo ? 'false' : 'true'} data-prerendered={demo ? 'true' : undefined} aria-label={s.scoreLabel} data-migrating={s.account.migrating} set:html={staff} />
       </section>
     </div>
     <div class="score-side-track">

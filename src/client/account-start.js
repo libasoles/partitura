@@ -18,6 +18,17 @@ async function migrate() {
   const activeDoc = all[Math.max(0, local ? local.active | 0 : 0)];
   const scores = withUids(all);
   const active = Math.max(0, scores.indexOf(activeDoc));
+  // Under the spinner (main.js), say what the wait is for when there is something to move.
+  const stage = document.getElementById('scoreStage');
+  if (scores.length && stage?.dataset.migrating) stage.dataset.loadingLabel = stage.dataset.migrating;
+  try {
+    return await upload(scores, active, local);
+  } finally {
+    if (stage) delete stage.dataset.loadingLabel;
+  }
+}
+
+async function upload(scores, active, local) {
   let response;
   try {
     response = await fetch('/api/migrate', {
