@@ -7,7 +7,7 @@
 // workspace this browser saved, so the editor can still open without a connection) and `held:<userId>` (scores the
 // server refused, uid -> { data, updated, error }: they exist only here; see remote-sync.js and the notice below).
 import { applyOutbox, createSync, heldOps } from './remote-sync.js';
-import { showStatus } from './storage.js';
+import { isUnsettled, showSaved, showStatus } from './storage.js';
 
 const DB_NAME = 'partitura-sync';
 const STORE = 'kv';
@@ -154,7 +154,11 @@ export async function initRemoteStorage({ user, saveDelay = 300 }) {
     persist: (queue) => store.set(outboxKey, queue),
     persistHeld: (value) => (Object.keys(value).length ? store.set(heldKey, value) : store.del(heldKey)),
     onHeld: showHeld,
-    status: showStatus,
+    // The core also reports the quiet saves (tab moves): those only speak if something was already on screen.
+    status: (state) => {
+      if (state === 'saved') showSaved();
+      else if (state === 'offline' || isUnsettled()) showStatus(state);
+    },
     // The session ended (signed out in another tab, expired): the page reloads into the local store; the outbox stays
     // for the next sign-in of the same user.
     onUnauthorized: () => location.reload(),
@@ -199,9 +203,9 @@ export async function initRemoteStorage({ user, saveDelay = 300 }) {
     remote: true,
     user,
     stored: workspace.scores.length ? workspace : null,
-    save(value) {
+    save(value, { quiet = false } = {}) {
       pending = value;
-      showStatus('saving');
+      if (!quiet) showStatus('saving');
       clearTimeout(timer);
       if (saveDelay) timer = setTimeout(commit, saveDelay);
       else commit();

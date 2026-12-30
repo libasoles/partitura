@@ -290,6 +290,7 @@ La API del Worker; el cliente que la usa está en «Cuentas y guardado en la nub
   `setSetting(nombre, valor)`, todas bajo la clave `partitura.settings.v1`. Solo para datos pequeños; nunca partituras.
 - **Migración**: si IndexedDB está vacío y existe `scoreEditor.tabs.v1` en localStorage, se copia a IndexedDB y se
   borra esa clave. Las claves antiguas de una sola partitura (`scoreEditor.v1` / `v2`) se siguen leyendo una vez.
+- **Cambiar de pestaña no es editar**: `save()` (`score-editor.js`) compara el contenido de la partitura (sin `updated`, `closed`, `folder`, `uid` ni compases vacíos) con el último guardado. Solo si cambió actualiza `updated` (orden del menú y last-write-wins en la nube) y anuncia «Guardando…»; si no (cambiar, cerrar, abrir, reordenar o mover a carpeta) guarda con `quiet`, sin aviso. Así una copia vieja abierta en otro dispositivo no pisa cambios por solo mirarla. Test: `test/tab-save.spec.mjs`.
 - **Respaldo**: si IndexedDB no está disponible (modo privado, bloqueado), las partituras vuelven a guardarse en
   localStorage.
 - **Las demos son volátiles**: una partitura abierta desde una demo (`demo: true`) nunca se escribe en IndexedDB ni en el respaldo (`save()` la filtra); `loadAll` descarta las que dejó una versión anterior. Al volver al índice no aparece entre los archivos del usuario: solo se accede por su URL, que la abre de nuevo. Lo único que se recuerda es el tempo elegido en cada demo (`demoTempos` en las opciones de localStorage, id → tempo; se olvida al volver al original). Test: `test/demo-tempo.spec.mjs`.

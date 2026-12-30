@@ -183,10 +183,22 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (tidyProParam(url.href) !== location.href) window.history.replaceState(window.history.state, '', tidyProParam(url.href));
   }
 
-  function save() {
+  // What each score held the last time it was saved, without where it sits (tab, folder) or its stamp. Moving around
+  // the tabs saves that place only: `updated` marks edits, and the cloud keeps the newest one (last-write-wins).
+  const savedContent = new WeakMap();
+  function contentOf(one) {
+    const { updated, closed, folder, uid, ...content } = JSON.parse(JSON.stringify(one));
+    M.pruneLower(content); // drawing opens empty measures on the other staves: not an edit
+    return JSON.stringify(content);
+  }
+
+  function save({ announce = false } = {}) {
     M.pruneLower(score);
     docs[active] = score;
-    if (!score.demo) score.updated = Date.now();
+    const content = contentOf(score);
+    const edited = savedContent.get(score) !== content;
+    savedContent.set(score, content);
+    if (edited && !score.demo) score.updated = Date.now();
     syncUrl();
     if (score.demo) rememberDemoTempo(score);
     // Demos live only in this session; they are never written to storage.
@@ -194,7 +206,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (!kept.length) return;
     const saved = kept.indexOf(docs[active]);
     const before = docs.slice(0, active).filter((one) => !one.demo).length;
-    window.ScoreStore.save({ active: saved >= 0 ? saved : Math.min(before, kept.length - 1), scores: kept, folders });
+    window.ScoreStore.save({ active: saved >= 0 ? saved : Math.min(before, kept.length - 1), scores: kept, folders }, { quiet: !edited && !announce });
   }
 
   // Messages are Radix alert toasts; an empty text leaves any toast to expire on its own.
@@ -7686,6 +7698,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   renderTabs();
   applyLibrary();
   syncUrl();
+  docs.forEach((one) => { if (one !== handoffDoc) savedContent.set(one, contentOf(one)); });
   if (handoffDoc) {
     save();
     if (handoff.cut) say(t.handoffCut.replace('{n}', HANDOFF_MEASURES));
@@ -7723,7 +7736,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       selected = null;
       selectedNavigation = [];
       group = [];
-      save();
+      save({ announce: true }); // a deletion is worth announcing
       renderTabs();
       render();
     }
