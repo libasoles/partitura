@@ -11,5 +11,8 @@
   "devDependencies": {
     "cf": "1.4.0",
     "wrangler": "4.177.0"
+  },
+  "dependencies": {
+    "better-auth": "1.7.32"
   }
 }
