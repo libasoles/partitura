@@ -1404,7 +1404,22 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     side.style.position = '';
     side.style.top = '';
     side.style.marginTop = Math.max(0, offset) + 'px';
+    reachToolbarBottom(side);
     alignVoiceLegend();
+  }
+
+  // The toolbar's track adds no height to the layout (`contain: size`), so a toolbar taller than the score overflowed the
+  // page: the document scrolled past the site footer and the footer rose off the bottom of the window. The editor reaches
+  // down to the toolbar's natural bottom instead, below the add-row button, which stays right under the score.
+  function reachToolbarBottom(side) {
+    if (!editorSection) return;
+    side.style.position = 'relative';
+    side.style.top = 'auto';
+    const bottom = side.getBoundingClientRect().bottom;
+    side.style.position = '';
+    side.style.top = '';
+    const height = Math.ceil(bottom - editorSection.getBoundingClientRect().top);
+    editorSection.style.minHeight = side.getClientRects().length && height > 0 ? height + 'px' : '';
   }
 
   // Playback and voices sit to the left of the first staff and never take width from the sheet: on wide screens the toolbar
