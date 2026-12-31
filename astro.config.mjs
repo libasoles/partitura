@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { locales, pathFor, proPath, rootPath, termsPath, tutorialsPath } from './src/i18n/index.ts';
+import { accountPath, locales, pathFor, proPath, rootPath, termsPath, tutorialsPath } from './src/i18n/index.ts';
 import { slugs } from './src/lib/tutorials.ts';
 import { DEMOS, demoPath } from './src/client/demos.js';
 import { chordsFileName, chordSearchFileName } from './scripts/lib/chords-data.mjs';
@@ -42,8 +42,8 @@ export default defineConfig({
   build: { inlineStylesheets: 'always' },
   integrations: [
     sitemap({
-      // El debugger es una página interna (noindex): no se publica en el sitemap.
-      filter: (page) => !new URL(page).pathname.startsWith('/debugger/'),
+      // El debugger (interno) y la página de cuenta (personal) son noindex: no se publican en el sitemap.
+      filter: (page) => !new URL(page).pathname.startsWith('/debugger/') && !locales.some((l) => new URL(page).pathname === accountPath(l)),
       lastmod: new Date(),
       serialize(item) {
         const path = new URL(item.url).pathname;

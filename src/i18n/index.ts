@@ -34,6 +34,11 @@ export function termsPath(locale: Locale): string {
   return `${pathFor(locale)}${strings(locale).termsPath}/`;
 }
 
+/** The account page (signed in, not indexed): /es/cuenta/, /en/account/, /pt/conta/. */
+export function accountPath(locale: Locale): string {
+  return `${pathFor(locale)}${strings(locale).accountPath}/`;
+}
+
 /** The Pro plan page: /es/pro/, /en/pro/, /pt/pro/. */
 export function proPath(locale: Locale): string {
   return `${pathFor(locale)}${strings(locale).proPath}/`;

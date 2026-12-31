@@ -783,7 +783,8 @@
 
 /* Saved scores are on their way: the spinner of the guitar-chords tool covers the default staff meanwhile. */
 .score-stage.is-loading > svg { opacity: 0.12; }
-.score-stage.is-loading::after {
+.score-stage.is-loading::after,
+html.phone-viewer .score-stage[aria-busy="true"]::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -810,7 +811,8 @@
 }
 @keyframes score-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .score-stage.is-loading::after { animation-duration: 2.4s; }
+  .score-stage.is-loading::after,
+  html.phone-viewer .score-stage[aria-busy="true"]::after { animation-duration: 2.4s; }
 }
 
 .score-tab {
@@ -834,9 +836,12 @@
   line-height: 1.1em;
 }
 
+/* The positioned sheet scrolls sideways; rounding must not add a vertical scrollbar over the last barline. */
+.score-stage .score-tab .ascii-tabs-tab.ascii-tabs-positioned { overflow-y: hidden; }
+
 .score-tab-bar {
   position: absolute;
-  width: max(0.75px, calc(1.5px * var(--score-scale, 1)));
+  width: 1.5px;
   background: var(--ink);
   pointer-events: none;
 }
@@ -1167,7 +1172,7 @@ body.score-dragging {
 .score-measure-number {
   position: absolute;
   transform: translateY(-100%);
-  font-size: max(6px, calc(0.625rem * var(--score-scale, 1)));
+  font-size: 0.625rem;
   line-height: 1;
   color: #777;
   pointer-events: none;

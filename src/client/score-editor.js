@@ -1328,14 +1328,14 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // ---- dibujo -------------------------------------------------------------
 
-  // En una pantalla angosta el SVG se dibuja a MOBILE_LAYOUT_WIDTH y se achica: lo que va encima en HTML (y las separaciones en
-  // px) tiene que achicarse igual. 1 en una pagina ancha. El CSS la lee como `--score-scale`.
-  const stageScale = () => (WIDE_PAGE.matches ? 1 : Math.min(1, stage.clientWidth / MOBILE_LAYOUT_WIDTH));
-
   // Las mismas opciones con las que se dibuja el escenario (la sonda de `clickTime` tiene que repartir el ancho igual).
   function currentLayoutOptions(width) {
     return layoutOptions(WIDE_PAGE.matches ? width : Math.max(width, MOBILE_LAYOUT_WIDTH), score.showTabs && tabSpace ? { spacingSystem: Math.min(48, 12 + tabSpace), pageMarginBottom: 60 + tabSpace } : undefined);
   }
+
+  // On a narrow screen CSS shrinks a MOBILE_LAYOUT_WIDTH drawing: whatever is placed in screen pixels has to shrink with it
+  // (the CSS reads it as `--score-scale`).
+  const drawnScale = () => (WIDE_PAGE.matches ? 1 : Math.min(1, stage.clientWidth / MOBILE_LAYOUT_WIDTH));
 
   function layoutOptions(width, extra) {
     return Object.assign({
@@ -1485,7 +1485,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const width = stage.clientWidth;
     if (!width) return;
     renderedWidth = width;
-    stage.style.setProperty('--score-scale', stageScale());
+    stage.style.setProperty('--score-scale', drawnScale());
     // On a phone the demo keeps the layout the server drew (a wide page scaled down by CSS), not a cramped one at screen width.
     toolkit.setOptions(currentLayoutOptions(width));
     const xml = M.toMusicXml(M.transposedForDisplay(score));
@@ -1851,12 +1851,12 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     svg.querySelectorAll('g.measure g.dir, g.measure g.bracketSpan').forEach((node) => {
       if (isIntervalDir(node)) return;
       const scale = node.getScreenCTM() && node.getScreenCTM().d;
-      if (scale) node.setAttribute('transform', 'translate(0 ' + (-BARRE_LIFT / scale) + ') ' + (node.getAttribute('transform') || ''));
+      if (scale) node.setAttribute('transform', 'translate(0 ' + (-BARRE_LIFT * drawnScale() / scale) + ') ' + (node.getAttribute('transform') || ''));
     });
     // Reguladores y dinamicas van bajo el pentagrama: se bajan para no quedar pegados a el.
     svg.querySelectorAll('g.measure g.hairpin, g.measure g.dynam').forEach((node) => {
       const scale = node.getScreenCTM() && node.getScreenCTM().d;
-      if (scale) node.setAttribute('transform', 'translate(0 ' + (DYNAMIC_DROP / scale) + ') ' + (node.getAttribute('transform') || ''));
+      if (scale) node.setAttribute('transform', 'translate(0 ' + (DYNAMIC_DROP * drawnScale() / scale) + ') ' + (node.getAttribute('transform') || ''));
     });
     // Las dinamicas se achican (sobre su centro) y se apartan del regulador que acompanan.
     const hairpins = [...svg.querySelectorAll('g.hairpin')].map((node) => node.getBoundingClientRect());
@@ -2083,7 +2083,9 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const bar = (x, top, bottom) => {
       const node = document.createElement('span');
       node.className = 'score-tab-bar';
-      node.style.left = (x - 0.75) + 'px';
+      const thick = Math.max(0.75, 1.5 * drawnScale());
+      node.style.width = thick + 'px';
+      node.style.left = (x - thick / 2) + 'px';
       node.style.top = top + 'px';
       node.style.height = (bottom - top) + 'px';
       stage.appendChild(node);
@@ -2128,9 +2130,13 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const first = layout[0];
     if (!first || first.lines.length < 5) return;
     const unit = (first.lines[1] - first.lines[0]) / 2; // un staff space = 2 unidades de Verovio
-    const scale = stageScale();
-    const font = scale < 1 ? 4 * unit : Math.min(28, Math.max(15, Math.round(4 * unit))); // como el visor: dos espacios del pentagrama
-    const minStep = scale < 1 ? font * 1.4 : Math.round(font * 1.4); // para que no se pisen los trastes de dos cifras
+    const shrink = drawnScale();
+    // como el visor: dos espacios del pentagrama; en un dibujo reducido, un poco mas grande para que se lea
+    const font = shrink < 1 ? Math.min(15, Math.max(9, 4.8 * unit)) : Math.min(28, Math.max(15, Math.round(4 * unit)));
+    // Para que no se pisen los trastes de dos cifras; en un dibujo reducido las figuras quedan mas juntas y solo se
+    // aparta lo que ocupan las cifras reales, o los trastes se corren hasta pasar la barra.
+    const digits = (key) => Math.max(1, ...(tabColumns[key] || []).map((fret) => (Number.isInteger(fret) ? String(fret).length : 1)));
+    const minStep = (a, b) => (shrink < 1 ? font * (0.15 + 0.3 * (digits(a) + digits(b))) : Math.round(font * 1.4));
     const origin = stage.getBoundingClientRect();
     const all = M.attacks(score);
     const fingered = window.ScoreFingering.assign(all.map((attack) => attack.midis), M.tuningOf(score).opens);
@@ -2145,7 +2151,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       if (!head || !last) return;
       const keys = all.filter((attack) => attack.mi >= start && attack.mi < start + size).map((attack) => attack.key);
       let previous = -Infinity;
-      const positions = keys.map((key) => {
+      const positions = keys.map((key, c) => {
         const [mi, at] = key.split(':').map(Number);
         const xs = Array.from({ length: M.stavesOf(score) }, (_, staff) => staff).flatMap((staff) => {
           const measure = M.measures(score, staff)[mi] || [];
@@ -2153,10 +2159,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
           return eventNodes(mi, staff).filter((node, i) => !measure[i].rest && starts[i] === at).map((node) => centerX(node, origin));
         });
         const x = xs.length ? xs.reduce((sum, value) => sum + value, 0) / xs.length : layout[mi].left;
-        previous = Math.max(x - head.left, previous + minStep);
+        previous = Math.max(x - head.left, c ? previous + minStep(keys[c - 1], key) : previous);
         return previous;
       });
-      const width = Math.max(last.right - head.left, (positions.length ? positions[positions.length - 1] : 0) + 12 * scale);
+      const width = Math.max(last.right - head.left, (positions.length ? positions[positions.length - 1] : 0) + 12);
       const tabs = document.createElement('ascii-tabs');
       tabs.className = 'score-tab';
       tabs.setAttribute('labels', row === 0 ? 'notes' : 'none');
@@ -2172,7 +2178,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const boxes = [...system.querySelectorAll('g.layer, g.fermata, g.slur, g.tie, g.hairpin, g.dynam')]
         .map(node => node.getBoundingClientRect()).filter(box => box.width || box.height);
       const contentBottom = Math.max(last.bottom, ...boxes.map(box => box.bottom - origin.top));
-      const offset = Math.max(TAB_CLEF_CLEARANCE * scale, contentBottom - last.bottom + TAB_GAP * scale);
+      const offset = Math.max(TAB_CLEF_CLEARANCE * shrink, contentBottom - last.bottom + TAB_GAP * shrink);
       tabs.style.top = (last.bottom + offset) + 'px';
       tabs.style.width = (last.right - head.left) + 'px';
       tabs.appendChild(document.createElement('ascii-tabs-sheet'));
@@ -2212,7 +2218,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         });
       });
       const want = Math.ceil(Math.max(...mounted.map(({ tabs, offset }) =>
-        tabs.getBoundingClientRect().height + offset + TAB_GAP * scale)) / unit);
+        tabs.getBoundingClientRect().height + offset + TAB_GAP * shrink)) / unit);
       // Subpixel SVG rounding can alternate between adjacent unit counts.
       if (Math.abs(want - tabSpace) > 1) { tabSpace = want; render(); return; }
       // Los botones de renglones van bajo el escenario: que no tapen la ultima tablatura.
@@ -2315,7 +2321,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       label.className = 'score-measure-number';
       label.textContent = first + 1;
       label.style.left = head.left + 'px';
-      label.style.top = (head.lines[0] - 4 * stageScale()) + 'px';
+      label.style.top = (head.lines[0] - 4 * drawnScale()) + 'px';
+      if (drawnScale() < 1) label.style.fontSize = Math.max(7, 10 * drawnScale()) + 'px';
       stage.appendChild(label);
     });
   }
@@ -2641,7 +2648,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         if (r.right > box.left - 2 && r.left < box.right + 2 && r.height) limit = Math.min(limit, r.top);
       });
       const key = Math.round(target.top);
-      const goal = limit - INTERVAL_GAP * stageScale();
+      const goal = limit - INTERVAL_GAP * drawnScale();
       const group = groups.get(key) || { goal: Infinity, items: [] };
       group.goal = Math.min(group.goal, goal);
       group.items.push({ dir, bottom: box.bottom });
@@ -2690,7 +2697,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       });
       const key = Math.round(staff.querySelector(':scope > path').getBoundingClientRect().top);
       const row = rows.get(key) || { goal: Infinity, items: [] };
-      row.goal = Math.min(row.goal, limit - CHORD_NAME_GAP * stageScale());
+      row.goal = Math.min(row.goal, limit - CHORD_NAME_GAP * drawnScale());
       row.items.push({ dir, bottom: box.bottom });
       rows.set(key, row);
     });
@@ -3095,11 +3102,11 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         used.add(dir);
         // Verovio lo pega al pentagrama: se sube a la linea donde se escribio, sobre el mismo lugar que mostro la zona.
         const scale = dir.getScreenCTM() && dir.getScreenCTM().d;
-        let lift = chordLineY(chordBand(mi)) - 5 + origin.top - dir.getBoundingClientRect().bottom;
+        let lift = chordLineY(chordBand(mi)) - 5 * drawnScale() + origin.top - dir.getBoundingClientRect().bottom;
         // Los nombres de acordes van siempre sobre las etiquetas de intervalos.
         const own = dir.getBoundingClientRect();
         const clear = Math.min(Infinity, ...[...stage.querySelectorAll('[id="m' + mi + '"] g.dir')].filter(isIntervalDir).map((node) => node.getBoundingClientRect()).filter((r) => r.right > own.left - 2 && r.left < own.right + 2).map((r) => r.top));
-        if (clear < Infinity) lift = Math.min(lift, clear - CHORD_GAP - own.bottom);
+        if (clear < Infinity) lift = Math.min(lift, clear - CHORD_GAP * drawnScale() - own.bottom);
         if (scale) dir.setAttribute('transform', 'translate(0 ' + lift / scale + ') ' + (dir.getAttribute('transform') || ''));
         const box = dir.getBoundingClientRect();
         const button = document.createElement('button');
@@ -5462,7 +5469,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function placeTempo() {
     const tempo = stage.querySelector('g.tempo');
     if (!tempo) return;
-    const TEMPO_GAP = TEMPO_SPACE * stageScale();
+    const TEMPO_GAP = TEMPO_SPACE * drawnScale();
     const ctm = tempo.getScreenCTM();
     if (!ctm || !ctm.a || !ctm.d) return;
     const system = tempo.closest('g.system') || stage;
@@ -5648,7 +5655,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (!lines[0].length) return;
     const firstLine = lines[0][0].getBoundingClientRect();
     const space = lines[0].length > 1 ? lines[0][1].getBoundingClientRect().top - firstLine.top : 22;
-    const x = firstLine.left + 4 * stageScale();
+    const x = firstLine.left + 4 * drawnScale();
     for (let staff = 0; staff < Math.min(M.stavesOf(score), staves.length); staff += 1) {
       const top = lines[staff][0].getBoundingClientRect().top;
       const y = top - space * 2.6;
@@ -5659,7 +5666,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       if (M.registerOf(score, staff) === M.NO_REGISTER) button.classList.add('is-empty');
       button.dataset.staff = staff;
       button.style.left = (x - origin.left - stage.clientLeft) + 'px';
-      button.style.top = Math.max(12 * stageScale(), y - origin.top - stage.clientTop) + 'px';
+      button.style.top = Math.max(12 * drawnScale(), y - origin.top - stage.clientTop) + 'px';
       button.textContent = name;
       button.setAttribute('aria-label', t.registerButton.replace('{n}', staff + 1).replace('{name}', name));
       button.setAttribute('aria-controls', registerPopup.id);

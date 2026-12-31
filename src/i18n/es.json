@@ -1081,6 +1081,20 @@
     "back": "Volver al editor"
   },
   "termsPath": "terminos",
+  "accountPath": "cuenta",
+  "accountPage": {
+    "metaTitle": "Tu cuenta · Partitura",
+    "metaDescription": "Datos de tu cuenta de Partitura.",
+    "h1": "Tu cuenta",
+    "back": "Volver a mis partituras",
+    "statsTitle": "Tus partituras",
+    "statScores": "Partituras",
+    "statRecent": "Editadas en los últimos 30 días",
+    "statFolders": "Carpetas",
+    "loadFailed": "No se pudieron cargar los datos. Revisá tu conexión y recargá la página.",
+    "signedOut": "No hay una sesión iniciada en este navegador.",
+    "signInLink": "Ir a Partitura para iniciar sesión"
+  },
   "account": {
     "loginNote": "Entrá con tu cuenta para ver y escuchar tus partituras. Las cuentas se crean desde una computadora.",
     "loginCheckBody": "Si {email} tiene una cuenta, te enviamos un enlace. Abrilo en este navegador para entrar; vence en 15 minutos.",
@@ -1124,7 +1138,7 @@
     "metaTitle": "Términos y condiciones · Partitura",
     "metaDescription": "Condiciones de uso de Partitura, el editor de partituras online, gratuito y sin registro: uso del servicio, tus partituras, propiedad intelectual y responsabilidad.",
     "h1": "Términos y condiciones",
-    "updated": "Última actualización: 29 de diciembre de 2026",
+    "updated": "Última actualización: 31 de diciembre de 2026",
     "back": "Volver al editor",
     "sections": [
       [
@@ -1141,7 +1155,7 @@
       ],
       [
         "Cuentas",
-        "Podés usar Partitura sin cuenta. Si creás una (con Google o con un enlace por correo), guardamos tu dirección de correo, tu nombre y tu foto de perfil si Google los comparte, y tus partituras, para que estén disponibles desde cualquier navegador en el que inicies sesión. Al crear la cuenta, las partituras guardadas en ese navegador se copian a tu cuenta y, cuando la copia se confirma, se borran del navegador; al cerrar sesión el editor vuelve a guardar en el navegador. No vendemos ni compartimos estos datos. Podés eliminar tu cuenta y todas sus partituras cuando quieras desde el menú de la cuenta («Eliminar cuenta»)."
+        "Podés usar Partitura sin cuenta. Si creás una (con Google o con un enlace por correo), guardamos tu dirección de correo, tu nombre y tu foto de perfil si Google los comparte, y tus partituras, para que estén disponibles desde cualquier navegador en el que inicies sesión. Al crear la cuenta, las partituras guardadas en ese navegador se copian a tu cuenta y, cuando la copia se confirma, se borran del navegador; al cerrar sesión el editor vuelve a guardar en el navegador. No vendemos ni compartimos estos datos. Podés eliminar tu cuenta y todas sus partituras cuando quieras desde la página de tu cuenta («Eliminar cuenta»)."
       ],
       [
         "Propiedad intelectual",

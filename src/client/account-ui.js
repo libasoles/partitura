@@ -1,7 +1,7 @@
 // The account button (AccountButton.astro), loaded by main.js only with ?pro, a session (`pa=1`) or the landing of a
 // sign-in. Signed out: «Iniciar sesión» opens the dialog (Google or an email link). Signed in: the avatar opens a menu
-// with the email, «Cerrar sesión» and «Eliminar cuenta».
-import { ACCOUNT_KEY, clearSessionCookie, currentUser, deleteAccount, hasSessionCookie, sendMagicLink, signInGoogle, signOut } from './auth.js';
+// with the email, «Cuenta» (its page, account-page.js: stats and account deletion) and «Cerrar sesión».
+import { clearSessionCookie, currentUser, forgetAccount, hasSessionCookie, sendMagicLink, signInGoogle, signOut } from './auth.js';
 import { PHONE_QUERY } from './phone.js';
 import { isPro, tidyProParam } from './pro.js';
 
@@ -18,14 +18,6 @@ function returnUrl(result) {
   url.searchParams.delete('error');
   url.searchParams.set('auth', result);
   return tidyProParam(url.pathname + url.search);
-}
-
-// What this browser keeps for the user: the outbox and the cached copy (remote-storage.js), and the remembered id.
-async function forget(userId) {
-  try { localStorage.removeItem(ACCOUNT_KEY); } catch (e) { /* storage unavailable */ }
-  if (!userId) return;
-  const { forgetUser } = await import('./remote-storage.js');
-  await forgetUser(userId);
 }
 
 export function mountAccount({ authResult = null, authError = null } = {}) {
@@ -142,6 +134,8 @@ export function mountAccount({ authResult = null, authError = null } = {}) {
 
   // ---- signed in: the menu ----
 
+  if (isPro()) document.getElementById('accountPageLink').search = '?pro'; // the way back keeps it
+
   function setMenu(open) {
     menu.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
@@ -178,24 +172,7 @@ export function mountAccount({ authResult = null, authError = null } = {}) {
       store.stop();
     }
     try { await signOut(); } catch (e) { clearSessionCookie(); }
-    await forget(user ? user.id : store && store.user && store.user.id);
-    location.reload();
-  });
-
-  document.getElementById('accountDelete').addEventListener('click', async () => {
-    setMenu(false);
-    const ok = await confirmDialog({ title: t.deleteTitle, description: t.deleteBody, confirm: t.deleteAccount, cancel: t.cancel });
-    if (!ok) return;
-    const store = window.ScoreStore;
-    try {
-      await deleteAccount();
-    } catch (e) {
-      if (window.SiteToast) window.SiteToast.show(t.deleteFailed, { variant: 'alert' });
-      else window.alert(t.deleteFailed);
-      return;
-    }
-    if (store && store.remote) store.stop();
-    await forget(user ? user.id : store && store.user && store.user.id);
+    await forgetAccount(user ? user.id : store && store.user && store.user.id);
     location.reload();
   });
 

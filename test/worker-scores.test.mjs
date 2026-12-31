@@ -284,6 +284,20 @@ test('migrate: tope del cuerpo (16 MB) y sentencias de D1 de hasta 25 filas y ~1
   assert.ok(statements.every((bytes) => bytes <= 1_900_000), statements.join(', '));
 });
 
+test('GET /api/stats cuenta las partituras vivas, las recientes y las carpetas del usuario', async () => {
+  const db = createD1();
+  assert.deepEqual((await call(db, 'u1', 'GET', '/api/stats')).body, { scores: 0, recent: 0, folders: 0 });
+  const now = Date.now();
+  await call(db, 'u1', 'PUT', '/api/scores/vieja1', { data: score('Vieja'), updated: now - 31 * 86400000 });
+  await call(db, 'u1', 'PUT', '/api/scores/nueva1', { data: score('Nueva'), updated: now - 1000 });
+  await call(db, 'u1', 'PUT', '/api/scores/borrada', { data: score('Borrada'), updated: now - 1000 });
+  await call(db, 'u1', 'DELETE', `/api/scores/borrada?updated=${now}`);
+  await call(db, 'u2', 'PUT', '/api/scores/ajena1', { data: score('Ajena'), updated: now });
+  await call(db, 'u1', 'PUT', '/api/workspace', { activeUid: 'nueva1', folders: [{ id: 'fold1', name: 'Coro' }], order: ['nueva1'] });
+  assert.deepEqual((await call(db, 'u1', 'GET', '/api/stats')).body, { scores: 2, recent: 1, folders: 1 });
+  assert.equal((await call(db, 'u1', 'POST', '/api/stats', {})).status, 405);
+});
+
 test('rutas desconocidas y métodos', async () => {
   const db = createD1();
   assert.equal(await routeScores(new Request(ORIGIN + '/api/otra'), db, 'u1'), null);
