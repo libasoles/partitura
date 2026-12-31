@@ -440,7 +440,7 @@
         {
           "icon": "account",
           "title": "No sign-up",
-          "text": "There is no account to create and no login: open the page and start writing, unlike Noteflight or Flat.io."
+          "text": "There is no account to create and no login: open the page and start writing, unlike Noteflight or Flat.io. Your data is saved in your browser. Until the day you sign up."
         },
         {
           "icon": "scores",

@@ -436,7 +436,7 @@
         {
           "icon": "account",
           "title": "Sin registro",
-          "text": "No hay que crear una cuenta ni iniciar sesión: abrís la página y empezás a escribir, a diferencia de Noteflight o Flat.io."
+          "text": "No hay que crear una cuenta ni iniciar sesión: abrís la página y empezás a escribir, a diferencia de Noteflight o Flat.io. Los datos se guardan en tu navegador. Hasta el día en que te registres."
         },
         {
           "icon": "scores",
