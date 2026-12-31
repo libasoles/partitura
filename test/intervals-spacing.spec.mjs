@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 test('choir intervals stay above the first staff when the first two voices are silent', async ({ page }) => {
   await page.addInitScript(() => {
@@ -10,7 +11,8 @@ test('choir intervals stay above the first staff when the first two voices are s
       lyrics: { 0: [{ s: 2, at: 0, text: 'Can' }, { s: 2, at: 32, text: 'to' }] },
     }] }));
   });
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await page.locator('#scoreStage:not([aria-busy]) g.note').first().waitFor();
   for (const voice of [3, 4]) await page.locator(`.score-voice-legend button[data-voice="${voice}"]`).click();
   await page.locator('#scoreIntervals').click();

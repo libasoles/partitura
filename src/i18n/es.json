@@ -806,7 +806,7 @@
           "Con tres o más sílabas el desplazamiento acompaña: se liberan tantos lugares como sílabas se sumaron menos una, y cada sílaba posterior sube esa cantidad. Los huecos que ya había entre sílabas se respetan, y las notas ligadas se siguen saltando. Si el texto unido supera el largo máximo de una sílaba, el editor avisa y no cambia nada.",
           "Todo se puede deshacer con <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd>. La letra se guarda con la partitura y sale en el PDF y en el MusicXML; no se exporta al MIDI ni se importa desde MusicXML, y no viaja en el portapapeles al copiar notas."
         ],
-        "tip": "La letra es una función Pro: la herramienta aparece cuando la dirección lleva ?pro y se puede ocultar con la casilla <em>Letra de canto</em> de los ajustes sin borrar nada. Las sílabas ocultas siguen dibujándose y exportándose, pero ya no se editan."
+        "tip": "La letra es una función Pro: la herramienta aparece al iniciar sesión y se puede ocultar con la casilla <em>Letra de canto</em> de los ajustes sin borrar nada. Las sílabas ocultas siguen dibujándose y exportándose, pero ya no se editan."
       },
       "move-tab": {
         "steps": [

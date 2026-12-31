@@ -500,7 +500,7 @@ body:has(> .site-footer) {
 .pro-thanks[hidden], .pro [data-pro-plans][hidden] { display: none; }
 .pro > p:last-child { margin-top: 2rem; }
 
-/* ----- Account (Pro): fixed slot just left of the menu; account-ui.js shows it ----- */
+/* ----- Account: fixed slot just left of the menu; account-ui.js shows it ----- */
 
 .account {
   position: relative;

@@ -7,7 +7,7 @@ import { ARCHIVE_CHOIRS } from './choir-sounds.js';
 import { getSetting, setSetting } from './settings.js';
 import { createToolState } from './tool-state.js';
 import { chordMarks, hasIntervals, neighbourChords, parseTonic, scoreKey, spellTonic, withIntervals } from './score-intervals.js';
-import { isPro, tidyProParam } from './pro.js';
+import { isPro } from './pro.js';
 import { lyricSyllables } from './lyrics-text.js';
 import { measurePitches, pitchMidi } from './score-notes.js';
 import { allIntervals, intervalBlocks, lookupNames, noteInfo, noteLabel, rankByContext } from './note-info.js';
@@ -169,7 +169,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       if (!demo) return;
       const url = demoLink(demo, location.href);
       url.searchParams.delete('score');
-      if (tidyProParam(url.href) !== location.href) window.history.replaceState(window.history.state, '', tidyProParam(url.href));
+      if (url.href !== location.href) window.history.replaceState(window.history.state, '', url.href);
       return;
     }
     if (!score.uid) score.uid = Math.random().toString(36).slice(2, 10).padEnd(8, '0');
@@ -181,7 +181,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (tools.length) url.searchParams.set('tools', tools.join(',').replace('playback', 'play')); else url.searchParams.delete('tools');
     const sound = M.soundOf(score);
     if (sound !== M.CHOIR_SOUNDS[0]) url.searchParams.set('sound', sound === 'mm' ? 'uh' : sound); else url.searchParams.delete('sound');
-    if (tidyProParam(url.href) !== location.href) window.history.replaceState(window.history.state, '', tidyProParam(url.href));
+    if (url.href !== location.href) window.history.replaceState(window.history.state, '', url.href);
   }
 
   // What each score held the last time it was saved, without where it sits (tab, folder) or its stamp. Moving around

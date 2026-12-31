@@ -1,15 +1,19 @@
-// Las funciones Pro se activan con ?pro en la URL (por ahora no hay cobro).
-export const isPro = () => new URLSearchParams(location.search).has('pro');
+// `pa=1` is a readable cookie the Worker sets next to the HttpOnly session: it tells the page there is a session
+// without asking the API, so anonymous visitors never call it.
+export const hasSessionCookie = () => /(?:^|;\s*)pa=1(?:;|$)/.test(document.cookie);
 
-// URLSearchParams serializa la marca como `pro=`: se escribe `pro`, sin el igual.
-export const tidyProParam = (href) => String(href).replace(/([?&])pro=(?=[&#]|$)/, '$1pro');
+// Promotion: every signed-in user is Pro (there is no charge). `enablePro` is for the internal debugger, which has no
+// accounts.
+let forced = false;
+export const enablePro = () => { forced = true; };
+export const isPro = () => forced || hasSessionCookie();
 
-// Los enlaces viejos usaban #pro: se pasa al query, conservando el resto del fragmento (p. ej. #import=…).
-export function migrateProHash() {
-  const parts = location.hash.replace(/^#/, '').split('&').filter(Boolean);
-  if (!parts.includes('pro')) return;
+// Pro used to be `?pro` (and `#pro` before that) in the address: old links lose the mark, the rest stays (`#import=…`).
+export function dropProParam() {
   const url = new URL(location.href);
-  if (!url.searchParams.has('pro')) url.searchParams.set('pro', '');
+  const parts = url.hash.replace(/^#/, '').split('&').filter(Boolean);
+  if (!url.searchParams.has('pro') && !parts.includes('pro')) return;
+  url.searchParams.delete('pro');
   url.hash = parts.filter((part) => part !== 'pro').join('&');
-  window.history.replaceState(window.history.state, '', tidyProParam(url.href));
+  window.history.replaceState(window.history.state, '', url.href);
 }

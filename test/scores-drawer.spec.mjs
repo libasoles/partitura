@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 async function open(page, url) {
   await page.goto(url);
@@ -9,7 +10,8 @@ async function open(page, url) {
 test('Pro: the menu lists 7 scores and a drawer holds them all, in folders moved by drag and drop', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await open(page, '/es/?pro');
+  await asPro(page);
+  await open(page, '/es/');
   await page.locator('#scoreTitle').fill('S1');
   for (let n = 2; n <= 9; n += 1) {
     await page.locator('#scoreNewTab').click();
@@ -62,7 +64,8 @@ test('Pro: the menu lists 7 scores and a drawer holds them all, in folders moved
 test('closing the scores drawer restores page interaction', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await open(page, '/es/?pro');
+  await asPro(page);
+  await open(page, '/es/');
   await page.locator('#siteMenuToggle').click();
   await page.locator('#menuScoresMore').click();
   await page.waitForTimeout(500);
@@ -75,7 +78,8 @@ test('closing the scores drawer restores page interaction', async ({ page }) => 
 
 test('Pro: a tab on the left edge opens the scores drawer, with the same header as the pattern library', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('partitura.settings.v1', JSON.stringify({ patterns: true })));
-  await open(page, '/es/?pro');
+  await asPro(page);
+  await open(page, '/es/');
   const scores = page.getByRole('button', { name: 'Partituras', exact: true });
   const patterns = page.locator('.score-library-handle');
   expect((await patterns.boundingBox()).y).toBeGreaterThan((await scores.boundingBox()).y + (await scores.boundingBox()).height);

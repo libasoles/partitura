@@ -1,9 +1,8 @@
-// The account button (AccountButton.astro), loaded by main.js only with ?pro, a session (`pa=1`) or the landing of a
-// sign-in. Signed out: «Iniciar sesión» opens the dialog (Google or an email link). Signed in: the avatar opens a menu
+// The account button (AccountButton.astro), loaded by main.js on every desktop visit to the editor; on a phone,
+// with a session (`pa=1`), on the landing of a sign-in or when its own button is tapped. Signed out: «Iniciar sesión» opens the dialog (Google or an email link). Signed in: the avatar opens a menu
 // with the email, «Cuenta» (its page, account-page.js: stats and account deletion) and «Cerrar sesión».
 import { clearSessionCookie, currentUser, forgetAccount, hasSessionCookie, sendMagicLink, signInGoogle, signOut } from './auth.js';
 import { PHONE_QUERY } from './phone.js';
-import { isPro, tidyProParam } from './pro.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -12,12 +11,12 @@ async function confirmDialog(options) {
   return window.ScoreConfirm.ask(options);
 }
 
-// Where a sign-in comes back: this same page (language, ?pro, ?score) with `auth=1`, or `auth=error` when it fails.
+// Where a sign-in comes back: this same page (language, ?score) with `auth=1`, or `auth=error` when it fails.
 function returnUrl(result) {
   const url = new URL(location.href);
   url.searchParams.delete('error');
   url.searchParams.set('auth', result);
-  return tidyProParam(url.pathname + url.search);
+  return url.pathname + url.search;
 }
 
 export function mountAccount({ authResult = null, authError = null } = {}) {
@@ -47,13 +46,8 @@ export function mountAccount({ authResult = null, authError = null } = {}) {
   }
 
   function showSignedOut() {
-    if (!isPro()) {
-      root.hidden = true;
-      return;
-    }
-    root.hidden = false;
+    root.hidden = signInButton.hidden = loginOnly(); // phones have their own button (MobileGate)
     toggle.hidden = true;
-    signInButton.hidden = loginOnly(); // phones have their own button (MobileGate)
   }
 
   function showSignedIn(me) {
@@ -78,7 +72,7 @@ export function mountAccount({ authResult = null, authError = null } = {}) {
   // ---- signed out: the dialog ----
 
   function openDialog(code = null) {
-    if (root.hidden) { // the dialog lives inside it (a phone without ?pro)
+    if (root.hidden) { // the dialog lives inside it (a phone)
       root.hidden = false;
       signInButton.hidden = true;
       toggle.hidden = true;
@@ -133,8 +127,6 @@ export function mountAccount({ authResult = null, authError = null } = {}) {
   });
 
   // ---- signed in: the menu ----
-
-  if (isPro()) document.getElementById('accountPageLink').search = '?pro'; // the way back keeps it
 
   function setMenu(open) {
     menu.hidden = !open;

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 const score = (extra = {}) => ({
   instrument: 'guitar', meter: '4/4', clef: 'guitar', fifths: 0, parts: 3, tools: { voices: true },
@@ -7,13 +8,14 @@ const score = (extra = {}) => ({
 
 const staves = (page) => page.locator('#scoreStage g.measure').first().locator(':scope > g.staff');
 
-async function open(page, hash = '?pro', extra = {}) {
+async function open(page, pro = true, extra = {}) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript((data) => {
     localStorage.setItem('scoreEditor.tabs.v1', JSON.stringify({ active: 0, scores: [data] }));
   }, score(extra));
-  await page.goto('/es/' + hash);
+  if (pro) await asPro(page);
+  await page.goto('/es/');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   return errors;
 }
@@ -52,11 +54,12 @@ test('Pro: the voices category offers join and split, asking which staves or voi
 });
 
 test('without the voices tool, or without Pro, there is no join/split button', async ({ page }) => {
-  await open(page, '?pro', { tools: { voices: false } });
+  await asPro(page);
+  await open(page, false, { tools: { voices: false } });
   await expect(page.locator('#scoreJoin')).toHaveCount(0);
 });
 
 test('free sites do not offer it', async ({ page }) => {
-  await open(page, '');
+  await open(page, false);
   await expect(page.locator('#scoreJoin')).toHaveCount(0);
 });

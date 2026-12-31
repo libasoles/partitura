@@ -78,7 +78,7 @@ async function signOut(page) {
 test('sign-up moves the scores of this browser to the account and deletes the local copy', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await open(page, '/es/?pro');
+  await open(page, '/es/');
   await expect(page.locator('#accountSignIn')).toBeVisible();
   await writeScores(page, ['Uno', 'Dos', 'Tres']);
   await page.evaluate(() => {
@@ -105,21 +105,21 @@ test('sign-up moves the scores of this browser to the account and deletes the lo
 });
 
 test('a failed upload keeps the local scores; the next load retries and then deletes them', async ({ page }) => {
-  await open(page, '/es/?pro');
+  await open(page, '/es/');
   await writeScores(page, ['A', 'B']);
   await page.route('**/api/migrate', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"internal"}' }));
   await signIn(page, freshEmail());
   expect((await localTabs(page)).scores.map((one) => one.title)).toEqual(['A', 'B']);
 
   await page.unroute('**/api/migrate');
-  await open(page, '/es/?pro');
+  await open(page, '/es/');
   expect(await localTabs(page)).toBeNull();
   const titles = await cloudTitles(page);
   expect(titles).toEqual(expect.arrayContaining(['A', 'B']));
 });
 
 test('a score too large for the cloud stays in this browser with a notice; the rest migrates', async ({ page }) => {
-  await open(page, '/es/?pro');
+  await open(page, '/es/');
   await writeScores(page, ['Chica']);
   // A second score over the 1 MiB limit, written straight into the anonymous store.
   await page.evaluate(() => new Promise((resolve) => {
@@ -146,7 +146,7 @@ test('a score too large for the cloud stays in this browser with a notice; the r
 
 test('sign-out goes back to the local store; signing in again shows the cloud without importing or deleting local', async ({ page }) => {
   const email = freshEmail();
-  await open(page, '/es/?pro');
+  await open(page, '/es/');
   await writeScores(page, ['Nube 1', 'Nube 2']);
   await signIn(page, email);
   expect(await tabTitles(page)).toEqual(['Nube 1', 'Nube 2']);
@@ -166,7 +166,7 @@ test('sign-out goes back to the local store; signing in again shows the cloud wi
 });
 
 test('offline, changes wait in the outbox and go up when the connection is back', async ({ page, context }) => {
-  await open(page, '/es/?pro');
+  await open(page, '/es/');
   await writeScores(page, ['Antes']);
   await signIn(page, freshEmail());
   await context.setOffline(true);
@@ -185,9 +185,9 @@ test('anonymous visitors without the session cookie never call the API', async (
   const api = [];
   page.on('request', (request) => { if (new URL(request.url()).pathname.startsWith('/api/')) api.push(request.url()); });
   await open(page, '/es/');
-  await expect(page.locator('#account')).toBeHidden();
+  await expect(page.locator('#accountSignIn')).toBeVisible(); // everyone can sign up
   await page.locator('#scoreTitle').fill('Anónima');
-  await open(page, '/es/?pro');
+  await open(page, '/es/');
   await expect(page.locator('#accountSignIn')).toBeVisible();
   await page.locator('#accountSignIn').click();
   await expect(page.locator('#accountDialog')).toBeVisible();

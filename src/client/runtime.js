@@ -13,6 +13,6 @@ export async function startEditor({ defaultClef = 'treble', saveDelay = 300, ...
   // A signed-in session already put the cloud store in place (account-start.js); every other host saves locally.
   if (!window.ScoreStore?.remote) await initStorage({ saveDelay });
   if ((window.ScoreStore.stored && !options.initialDemo) || options.handoff) document.getElementById('scoreStage')?.classList.add('is-loading');
-  // Letra y biblioteca de patrones son Pro: solo con #pro en la URL.
+  // Letra y biblioteca de patrones son Pro: solo con sesión (pro.js).
   start({ ...options, lyrics: Boolean(options.lyrics) && isPro(), patterns: Boolean(options.patterns) && isPro() });
 }

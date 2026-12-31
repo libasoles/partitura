@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { buildSync } from 'esbuild';
 import { readFile } from 'node:fs/promises';
+import { asPro } from './pro.mjs';
 
 const bundle = buildSync({
   stdin: {
@@ -13,7 +14,8 @@ const bundle = buildSync({
 
 // Exercise the actual exporter, Verovio layout and rasterization with the reported score.
 for (const instrument of ['voices', 'piano', 'guitar']) test(`${instrument} PDF paginates complete systems inside printable margins`, async ({ page }, testInfo) => {
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await page.waitForFunction(() => window.scoreEditor);
   await page.addScriptTag({ content: bundle });
   const source = await readFile('public/demos/Canto en la rama - 3 voces.musicxml', 'utf8');

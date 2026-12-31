@@ -1,9 +1,7 @@
 // Accounts (Better Auth in the Worker, worker/auth.ts) with plain fetch: the Better Auth client library would add weight
-// for four calls. Loaded only when there is a session cookie or the account button is shown (main.js).
+// for four calls. Loaded with the account button (main.js).
 
-// `pa=1` is a readable cookie the Worker sets next to the HttpOnly session: it tells the page there is a session
-// without asking the API, so anonymous visitors never call it.
-export const hasSessionCookie = () => /(?:^|;\s*)pa=1(?:;|$)/.test(document.cookie);
+export { hasSessionCookie } from './pro.js';
 
 // The id of the signed-in user, so the cloud store can open its cached copy offline (when /api/me cannot answer).
 export const ACCOUNT_KEY = 'partitura.account';

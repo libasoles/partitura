@@ -1,13 +1,10 @@
 // The account page (AccountPage.astro): who is signed in, how many scores they have, and deleting the account. Without
 // the session cookie it only shows the way to sign in and never calls the API.
 import { accountStats, clearSessionCookie, currentUser, deleteAccount, forgetAccount, hasSessionCookie, ACCOUNT_KEY } from './auth.js';
-import { isPro } from './pro.js';
 
 const byId = (id) => document.getElementById(id);
 const page = byId('accountPage');
-const home = page.dataset.home + (isPro() ? '?pro' : '');
-// Every way back to the editor (page and header) keeps ?pro.
-if (isPro()) document.querySelectorAll(`a[href="${page.dataset.home}"]`).forEach((link) => { link.href = home; });
+const home = page.dataset.home;
 
 let user = null;
 

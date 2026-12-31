@@ -21,18 +21,18 @@ async function signedIn({ page, context, baseURL }, { deleteStatus = 200 } = {})
 
 test('the account menu leads to the page, with the stats; deleting is not in the menu', async ({ page, context, baseURL }) => {
   await signedIn({ page, context, baseURL });
-  await page.goto('/es/?pro');
+  await page.goto('/es/');
   await page.locator('#accountToggle').click();
   const menu = page.locator('#accountMenu');
   await expect(menu.getByRole('menuitem')).toHaveText(['Cuenta', 'Cerrar sesión']);
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/menu.png` });
   await menu.getByRole('menuitem', { name: 'Cuenta' }).click();
-  await expect(page).toHaveURL(/\/es\/cuenta\/\?pro$/);
+  await expect(page).toHaveURL(/\/es\/cuenta\/$/);
   await expect(page.locator('#accountPageEmail')).toHaveText('ana@example.com');
   await expect(page.locator('[data-stat="scores"]')).toHaveText('12');
   await expect(page.locator('[data-stat="recent"]')).toHaveText('3');
   await expect(page.locator('[data-stat="folders"]')).toHaveText('2');
-  await expect(page.getByRole('link', { name: /Volver a mis partituras/ })).toHaveAttribute('href', '/es/?pro');
+  await expect(page.getByRole('link', { name: /Volver a mis partituras/ })).toHaveAttribute('href', '/es/');
   if (process.env.SHOT) {
     await page.screenshot({ path: `${process.env.SHOT}/desktop.png` });
     await page.setViewportSize({ width: 390, height: 844 });

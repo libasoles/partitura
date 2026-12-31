@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 test('Pro guitar adds voices as staves that share one TAB', async ({ page }) => {
   const errors = [];
@@ -9,7 +10,8 @@ test('Pro guitar adds voices as staves that share one TAB', async ({ page }) => 
       rows: [[[{ d: 'w', n: 37 }]]], parts: 2, lower: { 0: [{ d: 'w', n: 30 }] },
     }] }));
   });
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await expect(page.locator('#scoreStage g.measure').first().locator(':scope > g.staff')).toHaveCount(2);
   await expect(page.locator('#scoreStage ascii-tabs')).toHaveCount(await page.locator('#scoreStage g.system').count());

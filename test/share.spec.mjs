@@ -66,7 +66,7 @@ test('signed in: private by default, create the link, copy it and stop sharing',
 });
 
 test('no share button without a session, nor on a demo', async ({ page, context, baseURL }) => {
-  await page.goto('/es/?pro');
+  await page.goto('/es/');
   await page.locator('#scoreStage:not([aria-busy]) g.staff').first().waitFor();
   await expect(page.locator('#scoreShare')).toBeHidden();
   await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
