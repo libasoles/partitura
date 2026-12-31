@@ -35,6 +35,8 @@ html.phone-viewer .score-editor :is(.score-doc-tabs, .score-toolbar, .score-stat
 html.phone-viewer .score-editor .score-title { grid-column: 1 / -1; grid-row: 1; margin: 0 12px; }
 html.phone-viewer .score-editor .score-author { grid-column: 1 / -1; grid-row: 2; margin: 0 12px; text-align: left; }
 html.phone-viewer .score-editor .score-author input { text-align: left; }
+/* Read only: an empty author would be a placeholder nobody can fill in. */
+html.phone-viewer .score-editor .score-author:has(> input:placeholder-shown) { display: none; }
 /* Until the score is drawn, only the spinner (editor.css), from the first paint and without waiting for any script: never
    the server-drawn empty staff nor the default title. */
 html.phone-viewer .score-stage[aria-busy="true"] { height: 60svh; }

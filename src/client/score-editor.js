@@ -1333,7 +1333,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     return layoutOptions(WIDE_PAGE.matches ? width : Math.max(width, MOBILE_LAYOUT_WIDTH), score.showTabs && tabSpace ? { spacingSystem: Math.min(48, 12 + tabSpace), pageMarginBottom: 60 + tabSpace } : undefined);
   }
 
-  // On a narrow screen CSS shrinks a MOBILE_LAYOUT_WIDTH drawing: whatever is placed in screen pixels has to shrink with it.
+  // On a narrow screen CSS shrinks a MOBILE_LAYOUT_WIDTH drawing: whatever is placed in screen pixels has to shrink with it
+  // (the CSS reads it as `--score-scale`).
   const drawnScale = () => (WIDE_PAGE.matches ? 1 : Math.min(1, stage.clientWidth / MOBILE_LAYOUT_WIDTH));
 
   function layoutOptions(width, extra) {
@@ -1484,6 +1485,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const width = stage.clientWidth;
     if (!width) return;
     renderedWidth = width;
+    stage.style.setProperty('--score-scale', drawnScale());
     // On a phone the demo keeps the layout the server drew (a wide page scaled down by CSS), not a cramped one at screen width.
     toolkit.setOptions(currentLayoutOptions(width));
     const xml = M.toMusicXml(M.transposedForDisplay(score));
@@ -2646,7 +2648,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         if (r.right > box.left - 2 && r.left < box.right + 2 && r.height) limit = Math.min(limit, r.top);
       });
       const key = Math.round(target.top);
-      const goal = limit - INTERVAL_GAP;
+      const goal = limit - INTERVAL_GAP * drawnScale();
       const group = groups.get(key) || { goal: Infinity, items: [] };
       group.goal = Math.min(group.goal, goal);
       group.items.push({ dir, bottom: box.bottom });
@@ -2695,7 +2697,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       });
       const key = Math.round(staff.querySelector(':scope > path').getBoundingClientRect().top);
       const row = rows.get(key) || { goal: Infinity, items: [] };
-      row.goal = Math.min(row.goal, limit - CHORD_NAME_GAP);
+      row.goal = Math.min(row.goal, limit - CHORD_NAME_GAP * drawnScale());
       row.items.push({ dir, bottom: box.bottom });
       rows.set(key, row);
     });
@@ -5458,7 +5460,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // ---- indicacion metronomica: se aparta de lo que tiene encima y abre un popup con el tempo ----
 
-  const TEMPO_GAP = 4; // separacion minima (px) entre el tempo y lo que tiene debajo o al lado
+  const TEMPO_SPACE = 4; // separacion minima (px) entre el tempo y lo que tiene debajo o al lado
 
   // `refineTempo` la sube a una altura fija; despues los acordes, sus nombres o los intervalos pueden quedar en el mismo
   // lugar. Primero se corre a la izquierda (sobre la clave y la armadura, sin salir del pentagrama); si no alcanza, se sube
@@ -5467,6 +5469,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function placeTempo() {
     const tempo = stage.querySelector('g.tempo');
     if (!tempo) return;
+    const TEMPO_GAP = TEMPO_SPACE * drawnScale();
     const ctm = tempo.getScreenCTM();
     if (!ctm || !ctm.a || !ctm.d) return;
     const system = tempo.closest('g.system') || stage;
@@ -5652,7 +5655,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (!lines[0].length) return;
     const firstLine = lines[0][0].getBoundingClientRect();
     const space = lines[0].length > 1 ? lines[0][1].getBoundingClientRect().top - firstLine.top : 22;
-    const x = firstLine.left + 4;
+    const x = firstLine.left + 4 * drawnScale();
     for (let staff = 0; staff < Math.min(M.stavesOf(score), staves.length); staff += 1) {
       const top = lines[staff][0].getBoundingClientRect().top;
       const y = top - space * 2.6;
@@ -5663,7 +5666,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       if (M.registerOf(score, staff) === M.NO_REGISTER) button.classList.add('is-empty');
       button.dataset.staff = staff;
       button.style.left = (x - origin.left - stage.clientLeft) + 'px';
-      button.style.top = Math.max(12, y - origin.top - stage.clientTop) + 'px';
+      button.style.top = Math.max(12 * drawnScale(), y - origin.top - stage.clientTop) + 'px';
       button.textContent = name;
       button.setAttribute('aria-label', t.registerButton.replace('{n}', staff + 1).replace('{name}', name));
       button.setAttribute('aria-controls', registerPopup.id);
