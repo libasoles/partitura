@@ -8,6 +8,8 @@ html.phone-account .mobile-library > :is(.mobile-library__title, .mobile-library
 html.phone-account :is(.mobile-gate, .welcome-banner, .score-editor, .beta-badge, .beta-popover, .site-footer),
 html.phone-account .site-header--editor :is(.brand, .site-menu) { display: none; }
 html.phone-account .site-header--editor .account { margin-left: auto; }
+/* The avatar's height, kept before account-ui.js shows it: nothing moves when it arrives. */
+html.phone-account .site-header--editor::before { content: ''; height: 2.4rem; }
 
 .mobile-library__title { margin: 0 3.5rem 0.5rem 0; padding-top: 0.2rem; font-family: var(--serif); font-size: 1.6rem; }
 .mobile-library h3 { margin: 1.1rem 0 0.4rem; font-family: 'Special Elite', 'Courier New', monospace; font-size: 1rem; font-weight: 400; letter-spacing: 0.04em; color: var(--ink-soft); }
@@ -33,6 +35,11 @@ html.phone-viewer .score-editor :is(.score-doc-tabs, .score-toolbar, .score-stat
 html.phone-viewer .score-editor .score-title { grid-column: 1 / -1; grid-row: 1; margin: 0 12px; }
 html.phone-viewer .score-editor .score-author { grid-column: 1 / -1; grid-row: 2; margin: 0 12px; text-align: left; }
 html.phone-viewer .score-editor .score-author input { text-align: left; }
+/* Until the score is drawn, only the spinner (editor.css), from the first paint and without waiting for any script: never
+   the server-drawn empty staff nor the default title. */
+html.phone-viewer .score-stage[aria-busy="true"] { height: 60svh; }
+html.phone-viewer .score-stage[aria-busy="true"] > svg { display: none; }
+html.phone-viewer .score-sheet:has(> .score-stage[aria-busy="true"]) > :is(.score-title, .score-author) { visibility: hidden; }
 /* Always at hand, however long the score is. */
 html.phone-viewer .mobile-play { display: flex; position: sticky; bottom: 1.25rem; z-index: 5; width: 3.25rem; height: 3.25rem; margin-bottom: 1.25rem; background: var(--paper); }
 
