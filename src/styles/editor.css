@@ -783,7 +783,8 @@
 
 /* Saved scores are on their way: the spinner of the guitar-chords tool covers the default staff meanwhile. */
 .score-stage.is-loading > svg { opacity: 0.12; }
-.score-stage.is-loading::after {
+.score-stage.is-loading::after,
+html.phone-viewer .score-stage[aria-busy="true"]::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -810,7 +811,8 @@
 }
 @keyframes score-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .score-stage.is-loading::after { animation-duration: 2.4s; }
+  .score-stage.is-loading::after,
+  html.phone-viewer .score-stage[aria-busy="true"]::after { animation-duration: 2.4s; }
 }
 
 .score-tab {
