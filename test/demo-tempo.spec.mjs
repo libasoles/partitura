@@ -12,7 +12,7 @@ test('the tempo chosen for a demo comes back when it opens again', async ({ page
   const original = await page.evaluate(() => window.scoreEditor.score.tempo ?? null);
   const chosen = original === 90 ? 100 : 90;
   await page.locator('#scoreSettingsToggle').click();
-  await page.locator('#scoreSettingsPopup').getByRole('slider').fill(String(chosen));
+  await page.locator('#scoreSettingsPopup').getByRole('slider', { name: /^Tempo/ }).fill(String(chosen));
   expect(await page.evaluate(() => window.scoreEditor.score.tempo)).toBe(chosen);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('partitura.settings.v1')).demoTempos)).toEqual({ 'canto-en-la-rama': chosen });
 
@@ -24,6 +24,6 @@ test('the tempo chosen for a demo comes back when it opens again', async ({ page
   await page.locator('#scoreSettingsToggle').click();
   const popup = page.locator('#scoreSettingsPopup');
   if (original === null) await popup.getByRole('checkbox', { name: 'Sin indicación' }).check();
-  else await popup.getByRole('slider').fill(String(original));
+  else await popup.getByRole('slider', { name: /^Tempo/ }).fill(String(original));
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('partitura.settings.v1')).demoTempos)).toEqual({});
 });

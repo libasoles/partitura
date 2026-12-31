@@ -86,14 +86,16 @@ test('a failed demo download preserves the current score and allows retry', asyn
 });
 
 test('a demo opened without URL options produces a shareable link for a fresh browser', async ({ page, browser }) => {
+  // A stored score is named in the URL (`?score=`), without demo settings.
+  const ownSettings = () => [...new URL(page.url()).searchParams.keys()].filter((key) => key !== 'score');
   await ready(page, '/es/');
   await page.locator('#scoreTitle').fill('Mi canción privada');
-  expect(new URL(page.url()).search).toBe('');
+  expect(ownSettings()).toEqual([]);
   await page.locator('#scoreNewTab').click();
-  expect(new URL(page.url()).search).toBe('');
+  expect(ownSettings()).toEqual([]);
   await page.locator('#menuFile').setInputFiles({ name: 'privada.musicxml', mimeType: 'application/xml', buffer: Buffer.from(xml) });
   await expect(page.locator('#scoreTitle')).toHaveValue('Demo de prueba');
-  expect(new URL(page.url()).search).toBe('');
+  expect(ownSettings()).toEqual([]);
   await page.locator('#siteMenuToggle').click();
   await page.locator('[data-demo-url]').click();
   await expect(page.locator('#scoreTitle')).toHaveValue('Canto en la rama');
@@ -101,7 +103,7 @@ test('a demo opened without URL options produces a shareable link for a fresh br
   const link = page.url();
   const params = new URL(link).searchParams;
   expect(Object.fromEntries(params)).toEqual({ tools: 'voices,play,intervals', sound: 'uh', banner: 'hide' });
-  expect(await page.evaluate(() => window.ScoreModel.stavesOf(window.scoreEditor.score))).toBe(3);
+  expect(await page.evaluate(() => window.ScoreModel.stavesOf(window.scoreEditor.score))).toBe(2);
   const context = await browser.newContext();
   try {
     const recipient = await context.newPage();
@@ -110,7 +112,7 @@ test('a demo opened without URL options produces a shareable link for a fresh br
     expect(await recipient.evaluate(() => {
       const score = window.scoreEditor.score;
       return { staves: window.ScoreModel.stavesOf(score), sound: score.sound, tools: score.tools };
-    })).toEqual({ staves: 3, sound: 'mm', tools: { repeats: false, dynamics: false, voices: true, playback: true, intervals: true } });
+    })).toEqual({ staves: 2, sound: 'mm', tools: { repeats: false, dynamics: false, voices: true, playback: true, intervals: true } });
     await expect(recipient.locator('.welcome-banner')).toBeHidden();
     await expect(recipient.locator('.score-doc-tab')).toHaveCount(2);
     await recipient.evaluate(() => window.ScoreStore.flush());
@@ -131,7 +133,7 @@ test('a demo page loads the song and its defaults even without query parameters'
   await ready(page, '/en/demos/canto-en-la-rama/');
   await expect(page.locator('#scoreTitle')).toHaveValue('Canto en la rama');
   await expect(page.locator('#scoreAuthor')).toHaveValue('Aca Seca Trío / Leda Valladares');
-  expect(await page.evaluate(() => window.ScoreModel.stavesOf(window.scoreEditor.score))).toBe(3);
+  expect(await page.evaluate(() => window.ScoreModel.stavesOf(window.scoreEditor.score))).toBe(2);
   await expect(page.locator('#scoreIntervals')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#scoreStage g.dir').filter({ hasText: /^[IVXL\s]+$/ }).first()).toBeVisible();
   await page.locator('#scoreIntervals').click();
@@ -140,6 +142,7 @@ test('a demo page loads the song and its defaults even without query parameters'
 });
 
 test('the choir demo legend colours each of its three staves independently', async ({ page }) => {
+  await asPro(page); // without a session only two voices show
   await ready(page, '/es/demos/canto-en-la-rama/');
   await expect(page.locator('#scoreTitle')).toHaveValue('Canto en la rama');
   const legend = page.locator('.score-voice-legend button');
@@ -197,7 +200,7 @@ test('demo copies stay out of personal scores across edits, reloads and repeated
   await expect(page.locator('#menuScores [role=menuitem]:not(#menuScoresMore)')).toHaveText(['Mi canción']);
 });
 
-test('the published song imports its three choir staves and URL defaults without a session', async ({ page }) => {
+test('the published song shows two of its three choir staves and URL defaults without a session', async ({ page }) => {
   await ready(page, '/pt/?tools=repeats,dynamics&sound=mm');
   await page.locator('#siteMenuToggle').click();
   await page.locator('[data-demo-url]').click();
@@ -206,8 +209,9 @@ test('the published song imports its three choir staves and URL defaults without
   expect(await page.evaluate(() => {
     const score = window.scoreEditor.score;
     return { staves: window.ScoreModel.stavesOf(score), instrument: score.instrument, sound: score.sound, tools: score.tools };
-  })).toEqual({ staves: 3, instrument: 'voices', sound: 'mm', tools: { repeats: false, dynamics: false, voices: true, playback: true, intervals: true } });
-  await expect(page.locator('#scoreStage g.note[id^="p"]')).not.toHaveCount(0);
+  })).toEqual({ staves: 2, instrument: 'voices', sound: 'mm', tools: { repeats: false, dynamics: false, voices: true, playback: true, intervals: true } });
+  await expect(page.locator('#scoreStage g.note[id^="l"]')).not.toHaveCount(0);
+  await expect(page.locator('#scoreStage g.note[id^="p"]')).toHaveCount(0);
 });
 
 for (const query of ['tools=voices,play', 'sound=oh', 'sound=uh']) {
@@ -217,11 +221,11 @@ for (const query of ['tools=voices,play', 'sound=oh', 'sound=uh']) {
     await page.locator('#siteMenuToggle').click();
     await page.locator('[data-demo-url]').click();
     await expect(page.locator('#scoreTitle')).toHaveValue('Canto en la rama');
-    expect(await page.evaluate(() => window.ScoreModel.stavesOf(window.scoreEditor.score))).toBe(3);
+    expect(await page.evaluate(() => window.ScoreModel.stavesOf(window.scoreEditor.score))).toBe(2);
     await page.locator('#scoreSettingsToggle').click();
-    // Cantidad de voces y sonidos son Pro: no se ofrecen en una demo.
-    await expect(page.locator('input[name="scoreSound"][value="oh"]')).toBeHidden();
-    await expect(page.getByRole('slider', { name: 'Cantidad de voces' })).toHaveCount(0);
+    // Voices and sounds are offered without a session too, up to two voices.
+    await expect(page.locator('input[name="scoreSound"][value="oh"]')).toBeVisible();
+    await expect(page.getByRole('slider', { name: 'Cantidad de voces' })).toHaveAttribute('max', '2');
   });
 }
 
