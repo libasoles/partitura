@@ -53,6 +53,12 @@ async function start() {
   const demo = document.getElementById('editor')?.dataset.demoId;
   const urlDefaults = readUrlDefaults(demo ? '?tools=voices,play,intervals&sound=uh' : new URLSearchParams(location.search).has('score') ? '' : location.search);
   const initialDemo = document.getElementById('demoScore');
+  // A phone only reads and plays the demo: a tap moves the play position and never edits.
+  if (initialDemo && !desktop.matches) {
+    const stage = document.getElementById('scoreStage');
+    stage.inert = true;
+    desktop.addEventListener('change', () => { stage.inert = !desktop.matches; });
+  }
   const handoff = await readHandoff();
   await startEditor({ bindActions: bindActions(bindSiteActions), settings: true, chords: true, lyrics: true, patterns: true, urlDefaults, initialDemo: initialDemo ? JSON.parse(initialDemo.textContent) : undefined, handoff });
 }

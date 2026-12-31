@@ -44,6 +44,8 @@ html.phone-viewer :is(.score-problems-dot, .score-problems-drawer) { display: no
 html.phone-viewer .score-stage[aria-busy="true"] { height: 60svh; }
 html.phone-viewer .score-stage[aria-busy="true"] > svg { display: none; }
 html.phone-viewer .score-sheet:has(> .score-stage[aria-busy="true"]) > :is(.score-title, .score-author) { visibility: hidden; }
+/* A tap on the score lands on the sheet (the stage is inert): no flash over all of it. */
+.score-sheet:has(> .score-stage[inert]) { -webkit-tap-highlight-color: transparent; }
 /* Always at hand, however long the score is. */
 html.phone-viewer .mobile-play { display: flex; position: sticky; bottom: 1.25rem; z-index: 5; width: 3.25rem; height: 3.25rem; margin-bottom: 1.25rem; background: var(--paper); }
 
