@@ -834,6 +834,9 @@
   line-height: 1.1em;
 }
 
+/* The positioned sheet scrolls sideways; rounding must not add a vertical scrollbar over the last barline. */
+.score-stage .score-tab .ascii-tabs-tab.ascii-tabs-positioned { overflow-y: hidden; }
+
 .score-tab-bar {
   position: absolute;
   width: 1.5px;
