@@ -80,6 +80,27 @@ export async function signOut() {
   }
 }
 
+// What this browser keeps for the user: the outbox and the cached copy (remote-storage.js), and the remembered id.
+export async function forgetAccount(userId) {
+  try { localStorage.removeItem(ACCOUNT_KEY); } catch (e) { /* storage unavailable */ }
+  if (!userId) return;
+  const { forgetUser } = await import('./remote-storage.js');
+  await forgetUser(userId);
+}
+
+// What the account page shows: { scores, recent, folders }, or null without a session.
+export async function accountStats() {
+  let response;
+  try {
+    response = await fetch('/api/stats', { credentials: 'same-origin', cache: 'no-store' });
+  } catch (e) {
+    throw networkError();
+  }
+  if (response.status === 401) return null;
+  if (!response.ok) throw await failure(response);
+  return response.json();
+}
+
 export async function deleteAccount() {
   let response;
   try {
