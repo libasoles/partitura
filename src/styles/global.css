@@ -66,6 +66,13 @@ a { color: var(--blue-france); }
 }
 .skip-link:focus { top: 1rem; }
 
+/* Text that depends on whether the editor is there: a phone (PHONE_QUERY, src/client/phone.js) only has the scores. */
+.phone-only { display: none; }
+@media (max-width: 899px), (pointer: coarse) and (max-height: 599px) {
+  .phone-only { display: revert; }
+  .wide-only { display: none; }
+}
+
 /* ----- Header ----- */
 
 .site-header {

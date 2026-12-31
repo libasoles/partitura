@@ -1,5 +1,7 @@
 ---
 import { highlightTutorialKeys } from '../lib/tutorial-keys.js';
+import EditorLinkLabel from './EditorLinkLabel.astro';
+import { PHONE_QUERY } from '../client/phone.js';
 import TutorialFeatures from './TutorialFeatures.astro';
 import TutorialsLayout from '../layouts/TutorialsLayout.astro';
 import { pathFor, strings, tutorialsPath, type Locale } from '../i18n';
@@ -33,13 +35,13 @@ const next = slug && index < slugs.length - 1 ? slugs[index + 1] : undefined;
           {related[slug].map((r) => (
             <li><a href={tutorialsPath(locale, r)}>{seoTitles[r][0]}</a></li>
           ))}
-          <li><a href={pathFor(locale)}>{t.tryItLink}</a></li>
+          <li><a href={pathFor(locale)}><EditorLinkLabel locale={locale} text={t.tryItLink} /></a></li>
           <li><a href={tutorialsPath(locale)}>{t.back}</a></li>
         </ul>
       </section>
       <nav class="tutorial-next"aria-label={t.h1}>
         {prev ? <a class="tutorial-next__prev" href={tutorialsPath(locale, prev)}><small>← {t.prev}</small>{t.items[prev][0]}</a> : <span />}
-        {next ? <a class="tutorial-next__next" href={tutorialsPath(locale, next)}><small>{t.next} →</small>{t.items[next][0]}</a> : <a class="tutorial-next__next" href={pathFor(locale)}><small>→</small>{s.ui.editorLink}</a>}
+        {next ? <a class="tutorial-next__next" href={tutorialsPath(locale, next)}><small>{t.next} →</small>{t.items[next][0]}</a> : <a class="tutorial-next__next" href={pathFor(locale)}><small>→</small><EditorLinkLabel locale={locale} /></a>}
       </nav>
     </article>
   ) : (
@@ -58,7 +60,7 @@ const next = slug && index < slugs.length - 1 ? slugs[index + 1] : undefined;
         ))}
       </ul>
       <p class="tutorial-tip">{t.welcome.start}</p>
-      <p><a class="editor-link" href={pathFor(locale)}><img src="/favicon.svg" alt="" width="20" height="26" />{s.ui.editorLink} →</a></p>
+      <p><a class="editor-link" href={pathFor(locale)}><picture><source media={PHONE_QUERY} srcset="/pluma-escribiendo.svg" /><img src="/favicon.svg" alt="" width="20" height="26" /></picture><span><EditorLinkLabel locale={locale} /> →</span></a></p>
     </>
   )}
 </TutorialsLayout>

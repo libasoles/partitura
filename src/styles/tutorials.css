@@ -65,7 +65,7 @@
 
 /* On narrow screens the list becomes a drop-down above the article. */
 @media (max-width: 899px) {
-  .docs { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .docs { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 0; }
   .docs-nav { position: static; max-height: none; overflow: visible; padding: 0; }
   .docs-nav__box { border: 1px solid var(--rule); border-radius: 0.6rem; background: var(--paper); }
   .docs-nav summary {
@@ -77,6 +77,8 @@
     font-weight: 600;
     cursor: pointer;
   }
+  /* The chosen tutorial, closed and in the open list. */
+  .docs-nav summary span, .docs-nav a.is-current { font-family: 'Special Elite', 'Courier New', monospace; font-weight: 400; }
   .docs-nav summary svg { flex: none; color: var(--ink-soft); transition: transform 0.15s; }
   .docs-nav__box[open] summary svg { transform: rotate(180deg); }
   .docs-nav__box[open] summary { border-bottom: 1px solid var(--rule); }
@@ -215,6 +217,11 @@
 
 .editor-link { display: inline-flex; align-items: center; gap: 0.5rem; }
 .editor-link img { display: block; }
+/* The writing quill is drawn white on black: inverted, it is ink on paper. */
+@media (max-width: 899px), (pointer: coarse) and (max-height: 599px) {
+  .editor-link { color: var(--ink); }
+  .editor-link img { filter: invert(1); }
+}
 
 /* Tool references sit on the text baseline, using the editor's icon geometry. */
 .tutorial-tool-icon { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; }
