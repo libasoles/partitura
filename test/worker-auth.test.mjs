@@ -35,7 +35,7 @@ function setup(extra = {}) {
 }
 
 async function signIn(req, email = 'ana@example.com', lang) {
-  const sent = await req('/api/auth/sign-in/magic-link', { method: 'POST', body: { email, callbackURL: '/en/?pro', metadata: lang ? { lang } : undefined } });
+  const sent = await req('/api/auth/sign-in/magic-link', { method: 'POST', body: { email, callbackURL: '/en/?score=abcd', metadata: lang ? { lang } : undefined } });
   assert.equal(sent.status, 200, await sent.response.clone().text());
   const link = await req(`/api/dev/last-magic-link?email=${encodeURIComponent(email)}`);
   assert.equal(link.status, 200);
@@ -52,7 +52,7 @@ test('magic link en desarrollo: crea la sesión, pone `pa` y /api/me responde', 
 
   const verify = await signIn(req);
   assert.equal(verify.status, 302);
-  assert.match(verify.response.headers.get('Location'), /\/en\/\?pro$/);
+  assert.match(verify.response.headers.get('Location'), /\/en\/\?score=abcd$/);
   const session = verify.cookies.find((c) => c.startsWith('__Secure-better-auth.session_token='));
   assert.ok(session, verify.cookies.join('\n'));
   assert.match(session, /HttpOnly/i);

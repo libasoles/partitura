@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 test('both sidebars reveal once and survive score renders without restarting', async ({ page }) => {
   await page.addInitScript(() => {
@@ -9,7 +10,8 @@ test('both sidebars reveal once and survive score renders without restarting', a
       }
     });
   });
-  await page.goto('/es/demos/canto-en-la-rama/?tools=voices,play,intervals&pro');
+  await asPro(page);
+  await page.goto('/es/demos/canto-en-la-rama/?tools=voices,play,intervals');
   await expect(page.locator('#scoreFixVoices')).toBeVisible();
   await expect.poll(() => page.evaluate(() => [...new Set(window.sidebarAnimations)].sort())).toEqual(['left', 'right']);
   await page.waitForFunction(() => !document.getAnimations().some(a => a.animationName === 'score-tool-fade-in' && a.playState !== 'finished'));

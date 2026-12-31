@@ -1,25 +1,24 @@
 import { PHONE_QUERY } from './phone.js';
-import { isPro, migrateProHash, tidyProParam } from './pro.js';
+import { dropProParam, hasSessionCookie } from './pro.js';
 
-// Old `#pro` links become `?pro` before anything reads the URL (handoff fragment included).
-migrateProHash();
+// Old `?pro` / `#pro` links lose the mark before anything reads the URL (handoff fragment included).
+dropProParam();
 
-// Accounts (Pro): `pa=1` is the readable cookie that comes with a session. Without it (every anonymous visit) no account
-// code is downloaded and the API is never called. `?auth=1` / `?auth=error&error=…` mark the landing of a sign-in
+// Accounts: `pa=1` is the readable cookie that comes with a session, and a session is what makes a user Pro (pro.js).
+// Without it (every anonymous visit) only the sign-in button is loaded and the API is never called. `?auth=1` / `?auth=error&error=…` mark the landing of a sign-in
 // (account-ui.js); they are read once and taken out of the address.
-const hasSession = () => /(?:^|;\s*)pa=1(?:;|$)/.test(document.cookie);
-const signedIn = hasSession();
+const signedIn = hasSessionCookie();
 const landing = new URL(location.href);
 const authResult = landing.searchParams.get('auth');
 const authError = landing.searchParams.get('error');
 if (authResult) {
   landing.searchParams.delete('auth');
   landing.searchParams.delete('error');
-  window.history.replaceState(window.history.state, '', tidyProParam(landing.href));
+  window.history.replaceState(window.history.state, '', landing.href);
 }
 // Another tab signed in or out: this one reloads when it is shown again, so it never mixes the local and cloud stores.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && hasSession() !== signedIn) location.reload();
+  if (document.visibilityState === 'visible' && hasSessionCookie() !== signedIn) location.reload();
 });
 
 // Below this width the page shows the "desktop only" screen (see mobile-gate.css) and there is no editor, so none of
@@ -36,7 +35,7 @@ const mountAccountOnce = () => (account = account || import('./account-ui.js').t
 
 async function start() {
   import('./tooltip-bounds.js');
-  if (isPro() || signedIn || authResult) mountAccountOnce();
+  if (desktop.matches || signedIn || authResult) mountAccountOnce(); // a phone has its own sign-in button
   if (signedIn) {
     // The session check, the sign-up upload and the cloud read come before the editor: the spinner covers them (the
     // editor takes it off once Verovio draws).
@@ -66,7 +65,7 @@ async function start() {
 }
 
 // A score sent by guitar-chords in the fragment (`#import=…`, see score-handoff.js). The fragment is cleared before the
-// editor starts (keeping `pro`), so a reload does not import it again.
+// editor starts, so a reload does not import it again.
 async function readHandoff() {
   if (!/(^#|&)import=/.test(location.hash)) return undefined;
   const { decodeHandoff, fragmentWithoutHandoff } = await import('./score-handoff.js');

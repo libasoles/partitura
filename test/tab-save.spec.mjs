@@ -1,6 +1,7 @@
 // Moving around the tabs saves where one is, not an edit: the score keeps its `updated`, nothing says «Guardando…»,
 // and with an account an old copy open elsewhere cannot overwrite newer work by just being looked at.
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 async function open(page, url) {
   await page.goto(url);
@@ -59,7 +60,8 @@ test('switching tabs saves the active tab, without marking the score as edited',
 });
 
 test('drawing a score with notes is not an edit, whatever the instrument', async ({ page }) => {
-  await open(page, '/es/?pro');
+  await asPro(page);
+  await open(page, '/es/');
   const note = { d: 'q', n: 67 };
   const measure = (at) => [{ ...note, at }];
   const titles = ['Piano', 'Guitarra', 'Coro'];

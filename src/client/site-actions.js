@@ -1,12 +1,11 @@
 // Partitura's controls live in the site menu. Other hosts bind different controls.
 import { acceptsScoreFile } from './score-file-types.js';
 import { DEMOS, demoLink } from './demos.js';
-import { tidyProParam } from './pro.js';
 
 export function bindSiteActions(actions) {
   const openDemo = async (demo, options) => {
     const loaded = await actions.loadUrl(demo, options);
-    if (loaded) history.replaceState(history.state, '', tidyProParam(demoLink(demo, location.href).href));
+    if (loaded) history.replaceState(history.state, '', demoLink(demo, location.href).href);
   };
   document.querySelectorAll('[data-demo-url]').forEach((button) => {
     button.addEventListener('click', async (event) => {

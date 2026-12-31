@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 const demoPath = '/demos/Canto%20en%20la%20rama%20-%203%20voces.musicxml';
 const xml = `<?xml version="1.0"?><score-partwise version="3.1"><work><work-title>Demo de prueba</work-title></work><identification><creator type="composer">Autor de prueba</creator></identification><part-list><score-part id="P1"><part-name>Coro</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>`;
@@ -54,7 +55,8 @@ test('demo is fetched only on selection and opens through the importer in a new 
     requests += 1;
     await route.fulfill({ contentType: 'application/xml', body: xml });
   });
-  await ready(page, '/es/?tools=voices,play&sound=oh&pro');
+  await asPro(page);
+  await ready(page, '/es/?tools=voices,play&sound=oh');
   await page.locator('#scoreTitle').fill('Mi partitura');
   expect(requests).toBe(0);
   await page.locator('#siteMenuToggle').click();
@@ -162,7 +164,8 @@ test('unknown demo identifiers do not import remote files', async ({ page }) => 
 
 test('demo copies stay out of personal scores across edits, reloads and repeated openings', async ({ page }) => {
   await page.route(`**${demoPath}`, (route) => route.fulfill({ contentType: 'application/xml', body: xml }));
-  await ready(page, '/es/?pro');
+  await asPro(page);
+  await ready(page, '/es/');
   await page.locator('#scoreTitle').fill('Mi canción');
   const openDemo = async () => {
     await page.locator('#siteMenuToggle').click();
@@ -175,7 +178,8 @@ test('demo copies stay out of personal scores across edits, reloads and repeated
   await expect(page.locator('.score-doc-tab')).toHaveCount(3);
   await page.evaluate(() => window.ScoreStore.flush());
   // Demos are never stored: the index shows only the personal score.
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();
   await expect(page.locator('.score-doc-tab')).toHaveCount(1);
   await expect(page.locator('#scoreTitle')).toHaveValue('Mi canción');
@@ -193,7 +197,7 @@ test('demo copies stay out of personal scores across edits, reloads and repeated
   await expect(page.locator('#menuScores [role=menuitem]:not(#menuScoresMore)')).toHaveText(['Mi canción']);
 });
 
-test('the published song imports its three choir staves and URL defaults without ?pro', async ({ page }) => {
+test('the published song imports its three choir staves and URL defaults without a session', async ({ page }) => {
   await ready(page, '/pt/?tools=repeats,dynamics&sound=mm');
   await page.locator('#siteMenuToggle').click();
   await page.locator('[data-demo-url]').click();
@@ -207,7 +211,7 @@ test('the published song imports its three choir staves and URL defaults without
 });
 
 for (const query of ['tools=voices,play', 'sound=oh', 'sound=uh']) {
-  test(`${query} enables choir import without ?pro`, async ({ page }) => {
+  test(`${query} enables choir import without a session`, async ({ page }) => {
     await ready(page, `/es/?${query}`);
     if (query === 'sound=uh') expect(await page.evaluate(() => window.scoreEditor.score.sound)).toBe('mm');
     await page.locator('#siteMenuToggle').click();

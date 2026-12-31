@@ -5,7 +5,7 @@ import IO from '../src/client/score-io.js';
 import { soundingNotes } from '../src/client/score-notes.js';
 
 const C = createScoreModel({ grandStaff: true, choir: true });
-const free = createScoreModel({ grandStaff: true }); // sitio sin Voces (sin ?pro)
+const free = createScoreModel({ grandStaff: true }); // sitio sin Voces (sin Pro)
 
 function choir() {
   const score = C.emptyScore();

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 async function open(page, url) {
   await page.goto(url);
@@ -13,7 +14,7 @@ async function enable(page) {
   await page.mouse.click(5, 5);
 }
 
-test('sin ?pro no hay edicion de pentagrama', async ({ page }) => {
+test('sin sesion no hay edicion de pentagrama', async ({ page }) => {
   await open(page, '/es/');
   await expect(page.locator('.score-staff-edit')).toHaveCount(0);
   await page.locator('#scoreSettingsToggle').click();
@@ -23,7 +24,8 @@ test('sin ?pro no hay edicion de pentagrama', async ({ page }) => {
 test('Pro: herramientas de renglon, duplicar, reordenar y borrar con confirmacion', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await open(page, '/es/?pro');
+  await asPro(page);
+  await open(page, '/es/');
   await expect(page.locator('.score-staff-edit')).toHaveCount(0);
   await enable(page);
   const tools = page.locator('.score-staff-edit');

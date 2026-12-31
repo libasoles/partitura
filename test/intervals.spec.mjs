@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 test('interval toggle sits below voices and engraves stacked intervals on both staves', async ({ page }) => {
   await page.addInitScript(() => {
@@ -72,7 +73,8 @@ test('choir intervals follow the selected staves and only filter by legend voice
       lower2: { 0: [{ d: 'w', n: 35 }] },
     }] }));
   });
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await page.locator('#scoreStage:not([aria-busy]) g.note').first().waitFor();
   const legend = page.locator('.score-voice-legend button');
   for (const voice of [0, 1, 2]) await legend.nth(voice).click();

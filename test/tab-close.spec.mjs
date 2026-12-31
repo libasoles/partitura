@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 async function open(page, url) {
   await page.goto(url);
@@ -6,7 +7,7 @@ async function open(page, url) {
   await page.waitForFunction(() => window.scoreEditor && document.querySelector('.score-doc-tab-input'));
 }
 
-test('without ?pro there are no close buttons and no scores section in the menu', async ({ page }) => {
+test('without a session there are no close buttons and no scores section in the menu', async ({ page }) => {
   await open(page, '/es/');
   await page.locator('#scoreNewTab').click();
   await expect(page.locator('.score-doc-tab')).toHaveCount(2);
@@ -18,7 +19,8 @@ test('without ?pro there are no close buttons and no scores section in the menu'
 test('Pro: closing a tab keeps the score, and the menu lists and reopens it', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await open(page, '/es/?pro');
+  await asPro(page);
+  await open(page, '/es/');
   await expect(page.locator('.score-doc-tab-close')).toHaveCount(1); // Pro can close even the last tab
   await page.locator('#scoreTitle').fill('Uno');
   await page.locator('#scoreNewTab').click();
@@ -71,7 +73,7 @@ test('Pro: closing a tab keeps the score, and the menu lists and reopens it', as
   expect(errors).toEqual([]);
 });
 
-test('without ?pro only the demo tab has a close button, and closing it removes it', async ({ page }) => {
+test('without a session only the demo tab has a close button, and closing it removes it', async ({ page }) => {
   await page.goto('/es/demos/canto-en-la-rama/');
   await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();
   await page.waitForFunction(() => window.scoreEditor && document.querySelector('.score-doc-tab-input'));
@@ -84,7 +86,8 @@ test('without ?pro only the demo tab has a close button, and closing it removes 
 });
 
 test('Pro: a demo URL with ?score= opens that score, not the demo, after a reload', async ({ page }) => {
-  await open(page, '/es/demos/canto-en-la-rama/?pro');
+  await asPro(page);
+  await open(page, '/es/demos/canto-en-la-rama/');
   await page.locator('#scoreNewTab').click();
   await page.locator('#scoreTitle').fill('Mi obra');
   await expect.poll(() => new URL(page.url()).searchParams.get('score')).toBeTruthy();

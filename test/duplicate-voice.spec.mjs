@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 test('Pro: the left sidebar button under the voices duplicates the top voice a third below', async ({ page }) => {
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();
   await page.waitForFunction(() => window.scoreEditor && document.querySelector('.score-doc-tab-input'));
   await page.evaluate(() => {
@@ -18,7 +20,8 @@ test('Pro: the left sidebar button under the voices duplicates the top voice a t
 });
 
 test('Pro: with several voices a popup anchored to the button picks which to duplicate', async ({ page }) => {
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();
   await page.waitForFunction(() => window.scoreEditor && document.querySelector('.score-doc-tab-input'));
   await page.evaluate(() => {
@@ -43,7 +46,8 @@ test('Pro: with several voices a popup anchored to the button picks which to dup
 });
 
 test('Pro: with a voice chosen in the legend only that voice is duplicated, without the popup', async ({ page }) => {
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();
   await page.waitForFunction(() => window.scoreEditor && document.querySelector('.score-doc-tab-input'));
   await page.evaluate(() => {
@@ -62,7 +66,8 @@ test('Pro: with a voice chosen in the legend only that voice is duplicated, with
 });
 
 test('Pro: the sixth button duplicates the top voice a sixth below, with its own icon', async ({ page }) => {
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();
   await page.waitForFunction(() => window.scoreEditor && document.querySelector('.score-doc-tab-input'));
   await page.evaluate(() => {
@@ -79,7 +84,7 @@ test('Pro: the sixth button duplicates the top voice a sixth below, with its own
   expect(pitches).toEqual([32, 35, 34, 33]);
 });
 
-test('without ?pro the duplicate voice button does not exist', async ({ page }) => {
+test('without a session the duplicate voice button does not exist', async ({ page }) => {
   await page.goto('/es/');
   await page.waitForFunction(() => window.scoreEditor);
   await expect(page.locator('#scoreDuplicateVoice')).toHaveCount(0);

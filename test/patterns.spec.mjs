@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import M from '../src/client/score-model.js';
+import { asAnonymous, asPro } from './pro.mjs';
 
 test.use({ viewport: { width: 1920, height: 1080 } });
 
@@ -18,7 +19,8 @@ async function open(page, { patternItems, ...extra } = {}) {
     localStorage.setItem('scoreEditor.tabs.v1', JSON.stringify({ active: 0, scores: [score] }));
     localStorage.setItem('partitura.settings.v1', JSON.stringify(extra));
   }, { score, extra });
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   if (extra.patterns) await openDrawer(page);
 }
@@ -44,6 +46,7 @@ test('the library is Pro only and preserves saved patterns without Pro', async (
   const pattern = M.patternFromMeasure(source(), 0);
   await open(page, { patterns: true, patternItems: [pattern] });
   await expect(page.locator('.score-library')).toBeVisible();
+  await asAnonymous(page);
   await page.goto('/es/');
   await page.reload();
   await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();
@@ -51,7 +54,8 @@ test('the library is Pro only and preserves saved patterns without Pro', async (
   await expect(page.getByRole('checkbox', { name: 'Biblioteca de patrones', exact: true })).toHaveCount(0);
   await expect(page.locator('.score-library')).toBeHidden();
   await page.keyboard.press('Escape');
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await page.reload();
   await openDrawer(page);
   await expect(page.locator('.score-pattern')).toHaveCount(1);

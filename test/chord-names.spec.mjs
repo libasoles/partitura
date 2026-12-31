@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 const seed = (page, rows) => page.addInitScript((rows) => {
   localStorage.setItem('scoreEditor.tabs.v1', JSON.stringify({ active: 0, scores: [{
@@ -12,7 +13,8 @@ test('chord names sit above the intervals and list the other possibilities in a 
   await seed(page, [[[
     { d: 'w', n: 32, v: 1, at: 0 }, { d: 'w', n: 30, v: 2, at: 0 }, { d: 'w', n: 28, v: 3, at: 0 }, { d: 'w', n: 33, v: 4, at: 0 },
   ]]]);
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   const chords = page.locator('#scoreChordNames');
   const intervals = page.locator('#scoreIntervals');
@@ -40,7 +42,8 @@ test('chord names are Pro only and need three voices', async ({ page }) => {
   await page.goto('/es/');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await expect(page.locator('#scoreChordNames')).toHaveCount(0);
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await page.reload();
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await page.locator('#scoreChordNames').click();

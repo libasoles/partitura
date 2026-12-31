@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { asPro } from './pro.mjs';
 
 async function open(page) {
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();
   await page.evaluate(() => {
     const score = window.scoreEditor.score;

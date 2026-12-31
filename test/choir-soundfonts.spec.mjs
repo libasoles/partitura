@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { ARCHIVE_CHOIRS } from '../src/client/choir-sounds.js';
+import { asPro } from './pro.mjs';
 
 test('the selected choir fonts and piano/guitar sounds load on demand and can be auditioned from settings', async ({ page }) => {
   test.setTimeout(120_000);
@@ -24,7 +25,8 @@ test('the selected choir fonts and piano/guitar sounds load on demand and can be
       }
     };
   });
-  await page.goto('/es/?pro');
+  await asPro(page);
+  await page.goto('/es/');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await page.locator('#scoreSettingsToggle').click();
   for (const { name } of ARCHIVE_CHOIRS) await expect(page.getByRole('radio', { name, exact: true })).toHaveCount(1);
