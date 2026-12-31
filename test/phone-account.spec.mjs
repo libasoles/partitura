@@ -158,6 +158,7 @@ test('the installed app: logo and sign-in when signed out, the list without the 
 test('what goes over the staff in HTML shrinks with it: registers, measure numbers, barre', async ({ page, context, baseURL }) => {
   const choir = score('coro1', 'Coro');
   Object.assign(choir, { instrument: 'voices', parts: 2, tempo: 120, tools: { intervals: true, voices: true } });
+  choir.rows[0][1] = [0, 1, 2, 3, 4].map((k) => ({ d: 'q', n: 30, at: k * 24 })); // one beat too many
   const guitar = score('guita', 'Guitarra');
   Object.assign(guitar, { instrument: 'guitar', showTabs: true, author: 'Ana' });
   guitar.rows.forEach((row) => row.forEach((measure, mi) => { measure.length = 0; for (let k = 0; k < 8; k += 1) measure.push({ d: 'e', n: 28 + ((k + mi) % 6), at: k * 12 }); }));
@@ -175,6 +176,9 @@ test('what goes over the staff in HTML shrinks with it: registers, measure numbe
   await page.locator('#scoreStage:not([aria-busy]) .score-register-trigger').first().waitFor();
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/registers.png` });
   await expect(page.locator('.score-author')).toBeHidden(); // empty: no placeholder in read mode
+  // The overfull measure is detected, but its warning is for whoever edits.
+  await expect(page.locator('.score-problems-dot:not([hidden])')).toHaveCount(1);
+  await expect(page.locator('.score-problems-dot')).toBeHidden();
   expect(await fontSize('.score-register-trigger')).toBeLessThan(2.5 * await space());
   expect(await fontSize('.score-measure-number')).toBeLessThan(2 * await space());
 
