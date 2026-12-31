@@ -1,0 +1,15 @@
+---
+// The text of a link to the editor's page. A phone has no editor there, only the list of scores, so it says that instead.
+import { strings, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  /** What a wide screen reads, if not «Abrir el editor». */
+  text?: string;
+}
+
+const { locale, text } = Astro.props;
+const t = strings(locale).ui;
+---
+
+<span class="wide-only">{text ?? t.editorLink}</span><span class="phone-only">{t.scoresIndexLink}</span>

@@ -12,7 +12,7 @@ html.phone-account .site-header--editor .account { margin-left: auto; }
 html.phone-account .site-header--editor::before { content: ''; height: 2.4rem; }
 
 .mobile-library__title { margin: 0 3.5rem 0.5rem 0; padding-top: 0.2rem; font-family: var(--serif); font-size: 1.6rem; }
-.mobile-library h3 { margin: 1.1rem 0 0.4rem; font-family: 'Special Elite', 'Courier New', monospace; font-size: 1rem; font-weight: 400; letter-spacing: 0.04em; color: var(--ink-soft); }
+.mobile-library h3 { margin: 1.1rem 0 0.4rem; font-family: 'Special Elite', 'Courier New', monospace; font-size: 1.2rem; font-weight: 400; letter-spacing: 0.04em; color: var(--ink-soft); }
 .mobile-library ul { display: grid; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 .mobile-library li a {
   display: grid; gap: 0.15rem; padding: 0.85rem 1rem;
@@ -44,6 +44,7 @@ html.phone-viewer :is(.score-problems-dot, .score-problems-drawer) { display: no
 html.phone-viewer .score-stage[aria-busy="true"] { height: 60svh; }
 html.phone-viewer .score-stage[aria-busy="true"] > svg { display: none; }
 html.phone-viewer .score-sheet:has(> .score-stage[aria-busy="true"]) > :is(.score-title, .score-author) { visibility: hidden; }
+html.phone-viewer .score-page:has(.score-stage[aria-busy="true"]) .mobile-play { display: none; }
 /* A tap on the score lands on the sheet (the stage is inert): no flash over all of it. */
 .score-sheet:has(> .score-stage[inert]) { -webkit-tap-highlight-color: transparent; }
 /* Always at hand, however long the score is. */
