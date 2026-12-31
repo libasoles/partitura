@@ -154,3 +154,42 @@ test('the installed app: logo and sign-in when signed out, the list without the 
   await expect(page.locator('.mobile-library li')).toHaveCount(2);
   await expect(page.locator('.mobile-library__install')).toBeHidden();
 });
+
+test('guitar tablature fits between the rows, at the size of the staff', async ({ page, context, baseURL }) => {
+  const one = M.emptyScore();
+  const names = ['Dm', 'C', 'F', 'Gm7'];
+  Object.assign(one, { uid: 'tab01', title: 'Mi dicha lejana', updated: 1, instrument: 'guitar', clef: 'guitar', showTabs: true, chords: {} });
+  one.rows = [0, 1, 2, 3].map((row) => [0, 1, 2, 3].map((k) => {
+    one.chords[row * 4 + k] = [{ at: 0, name: names[k] }];
+    return [30, 29, 27, 25, 23, 24, 25, 27].map((n, i) => ({ d: 'e', n: n + (k % 2), at: i * 12 }));
+  }));
+  await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
+  await api(page, []);
+  await page.route('**/api/workspace', (route) => route.fulfill({ json: { active: 0, scores: [one], folders: [] } }));
+  await page.goto('/es/?score=tab01');
+  await expect(page.locator('.score-tab .ascii-tabs-cell').first()).toBeVisible();
+  await expect(page.locator('.score-tab-clef')).toHaveCount(12);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/tabs.png`, fullPage: true });
+  const rows = await page.evaluate(() => {
+    const box = (node) => node.getBoundingClientRect();
+    const tabs = [...document.querySelectorAll('.score-tab')];
+    return [...document.querySelectorAll('#scoreStage g.system')].map((system, row) => {
+      const strings = [...tabs[row].querySelectorAll('.ascii-tabs-cell')].map(box);
+      const notes = [...system.querySelectorAll('g.note g.notehead')].map((n) => box(n).left + box(n).width / 2);
+      const frets = [...tabs[row].querySelectorAll('.ascii-tabs-cell')].filter((n) => /\d/.test(n.textContent)).map((n) => box(n).left + box(n).width / 2);
+      return {
+        staffBottom: Math.max(...[...system.querySelectorAll('g.staff > path')].map((n) => box(n).bottom)),
+        top: Math.min(...[...system.querySelectorAll('g.staff > path, g.dir, g.note')].map((n) => box(n).top)),
+        tabTop: Math.min(...strings.map((r) => r.top)), tabBottom: Math.max(...strings.map((r) => r.bottom)),
+        apart: Math.max(...notes.map((x) => Math.min(...frets.map((f) => Math.abs(f - x))))),
+        scrolls: tabs[row].scrollHeight > tabs[row].clientHeight + 1,
+      };
+    });
+  });
+  expect(rows).toHaveLength(4);
+  rows.forEach((row, i) => {
+    expect(row.tabTop).toBeGreaterThan(row.staffBottom);
+    expect(row.apart).toBeLessThan(4);
+    if (rows[i + 1]) expect(row.tabBottom).toBeLessThan(rows[i + 1].top);
+  });
+});
