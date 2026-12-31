@@ -137,6 +137,7 @@ test('opening a score shows the spinner from the first paint, never the empty st
   await expect(stage).toBeVisible();
   await expect(stage.locator('> svg').first()).toBeHidden();
   await expect(page.locator('#scoreTitle')).toBeHidden();
+  await expect(page.locator('#mobilePlay')).toBeHidden();
   expect(await stage.evaluate((node) => getComputedStyle(node, '::after').animationName)).toBe('score-spin');
   const back = page.locator('.mobile-library__back');
   await expect(back).toBeInViewport({ ratio: 1 });
@@ -147,8 +148,32 @@ test('opening a score shows the spinner from the first paint, never the empty st
   expect((await back.boundingBox()).y).toBe(top); // the avatar does not push the page down
   await page.locator('#scoreStage:not([aria-busy]) g.note').first().waitFor();
   await expect(page.locator('#scoreTitle')).toBeVisible();
+  await expect(page.locator('#mobilePlay')).toBeVisible();
   await expect(page.locator('#scoreTitle')).toHaveValue('Primera');
   expect(await stage.evaluate((node) => getComputedStyle(node, '::after').content)).toBe('none');
+});
+
+test('links to the editor name the list of scores on a phone, and the editor on a wide screen', async ({ page }) => {
+  const link = page.locator('.editor-link');
+  const source = () => link.locator('img').evaluate((node) => new URL(node.currentSrc).pathname);
+  await page.goto('/es/tutoriales/');
+  await expect(link).toHaveText(/Índice de partituras/, { useInnerText: true });
+  await expect.poll(source).toBe('/pluma-escribiendo.svg');
+  if (process.env.SHOT) {
+    await page.screenshot({ path: `${process.env.SHOT}/tutorials.png` });
+    await link.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.SHOT}/tutorials-foot.png` });
+    await page.goto('/es/tutoriales/voices/');
+    await page.locator('.docs-nav summary').click();
+    await page.screenshot({ path: `${process.env.SHOT}/tutorial-open.png` });
+  }
+  await page.goto('/es/terminos/');
+  await page.locator('#siteMenuToggle').click();
+  await expect(page.getByRole('menuitem', { name: 'Índice de partituras' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Abrir el editor' })).toHaveCount(0);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/menu.png` });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.getByRole('menuitem', { name: 'Abrir el editor' })).toBeVisible();
 });
 
 test('signed out: the button signs in only', async ({ page }) => {
