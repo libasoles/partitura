@@ -39,6 +39,11 @@ export function accountPath(locale: Locale): string {
   return `${pathFor(locale)}${strings(locale).accountPath}/`;
 }
 
+/** A score shared by its owner, read only (`?id=<token>`, not indexed): /es/s/, /en/s/, /pt/s/. */
+export function sharedPath(locale: Locale): string {
+  return `${pathFor(locale)}s/`;
+}
+
 /** The Pro plan page: /es/pro/, /en/pro/, /pt/pro/. */
 export function proPath(locale: Locale): string {
   return `${pathFor(locale)}${strings(locale).proPath}/`;

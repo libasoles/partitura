@@ -1,0 +1,43 @@
+---
+// Una partitura compartida por enlace (`?id=<token>`), en modo lectura para cualquiera que lo tenga: el visor del
+// teléfono con sesión (`phone-viewer`) a cualquier ancho. La página es una sola y la partitura llega de la API
+// (shared-score.js), así que nada de ella queda en el HTML; `noindex` y fuera del sitemap.
+import Base from '../layouts/Base.astro';
+import EditorSection from './EditorSection.astro';
+import { renderEmptyStaff } from '../lib/staff.js';
+import { locales, pathFor, sharedPath, strings, type Locale } from '../i18n';
+import '../styles/editor.css';
+import '../styles/mobile-gate.css';
+import '../styles/mobile-library.css';
+import '../styles/shared-score.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = strings(locale);
+const t = s.sharedScore;
+const staff = await renderEmptyStaff(undefined, undefined, { grandStaff: true });
+const paths = Object.fromEntries(locales.map((l) => [l, sharedPath(l)])) as Record<Locale, string>;
+---
+
+<Base locale={locale} title={`${t.title} | ${s.ui.siteName}`} description={t.description} paths={paths} editor viewer noindex hideWelcomeBanner>
+  <main class="score-page" id="top">
+    <section id="sharedScore" class="shared-score" data-site={s.ui.siteName} data-missing={t.missing} data-error={t.error}>
+      <h1 class="sr-only">{t.title}</h1>
+      <p class="shared-score__message" role="alert"></p>
+      <p class="shared-score__actions">
+        <button type="button" class="shared-score__retry" hidden>{t.retry}</button>
+        <a href={pathFor(locale)}>{t.home}</a>
+      </p>
+    </section>
+
+    <EditorSection locale={locale} staff={staff} />
+
+    <button id="mobilePlay" class="mobile-play" type="button" aria-pressed="false"><svg class="mobile-play__play" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><svg class="mobile-play__pause" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg><span>{s.scoreUiStrings.play}</span></button>
+    <script>
+      import '../client/main.js';
+    </script>
+  </main>
+</Base>

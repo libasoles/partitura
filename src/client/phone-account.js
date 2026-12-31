@@ -2,7 +2,7 @@
 // only reads `GET /api/workspace`; nothing here writes, so a score cannot be changed from a phone.
 import { clearSessionCookie, currentUser } from './auth.js';
 import { offerInstall } from './app-install.js';
-import { startEditor } from './runtime.js';
+import { viewScore } from './score-viewer.js';
 
 function leave() {
   // The session is gone (expired, signed out elsewhere): back to the signed-out page.
@@ -56,21 +56,6 @@ function renderList(root, data) {
   if (loose.length) body.append(list(loose));
 }
 
-// The real editor draws and plays the score, as on a published demo: a volatile document (never saved), its tools
-// hidden and the sheet inert.
-async function view(score, user, bindActions) {
-  document.documentElement.classList.add('phone-viewer');
-  window.ScoreStore = { remote: true, user, stored: null, save() {}, flush: () => Promise.resolve(), pending: () => 0, stop() {} };
-  const stage = document.getElementById('scoreStage');
-  stage.textContent = '';
-  stage.classList.add('is-loading');
-  for (const node of [stage, document.querySelector('.score-title'), document.querySelector('.score-author')]) node.inert = true;
-  const { bindSiteActions } = await import('./site-actions.js');
-  const { uid, updated, closed, folder, ...data } = score;
-  data.tools = { ...data.tools, playback: true };
-  await startEditor({ bindActions: bindActions(bindSiteActions), settings: true, chords: true, lyrics: true, maxParts: 4, initialDemo: { id: uid, score: data } });
-}
-
 export async function openPhoneAccount({ bindActions, fromSignIn = false }) {
   const root = document.getElementById('mobileLibrary');
   const message = root.querySelector('.mobile-library__message');
@@ -85,7 +70,7 @@ export async function openPhoneAccount({ bindActions, fromSignIn = false }) {
     if (fromSignIn && window.gtag) window.gtag('event', 'account_login');
     const uid = new URLSearchParams(location.search).get('score');
     const score = uid && data.scores.find((one) => one && one.uid === uid);
-    if (score) await view(score, me.user, bindActions);
+    if (score) await viewScore({ id: score.uid, score, user: me.user, bindActions });
     else {
       renderList(root, data);
       offerInstall(root);

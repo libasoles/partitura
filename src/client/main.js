@@ -60,6 +60,8 @@ async function start() {
     desktop.addEventListener('change', () => { stage.inert = !desktop.matches; });
   }
   const handoff = await readHandoff();
+  // Only the scores of an account can be shared; the editor shows the button (ScoreStore.remote) when one is open.
+  if (window.ScoreStore?.remote) (await import('./share-ui.js')).mountShare();
   await startEditor({ bindActions: bindActions(bindSiteActions), settings: true, chords: true, lyrics: true, patterns: true, urlDefaults, initialDemo: initialDemo ? JSON.parse(initialDemo.textContent) : undefined, handoff });
 }
 
@@ -78,7 +80,11 @@ async function readHandoff() {
 // A signed-in phone gets its own page (phone-account.js): the list of the account's scores, to read and play. Never the
 // editor, so nothing is migrated, edited or saved from here.
 const phone = window.matchMedia(PHONE_QUERY);
-if (signedIn && phone.matches && document.getElementById('mobileLibrary')) {
+if (document.getElementById('sharedScore')) {
+  // A shared link (SharedScorePage.astro): one score to read and play, whoever opens it and at any width.
+  if (signedIn) mountAccountOnce();
+  starting = import('./shared-score.js').then(({ openSharedScore }) => openSharedScore({ bindActions }));
+} else if (signedIn && phone.matches && document.getElementById('mobileLibrary')) {
   import('./tooltip-bounds.js');
   mountAccountOnce();
   starting = import('./phone-account.js').then(({ openPhoneAccount }) => openPhoneAccount({ bindActions, fromSignIn: authResult === '1' }));

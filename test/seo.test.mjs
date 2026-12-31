@@ -136,3 +136,13 @@ for (const [locale, dir] of Object.entries(proDirs)) {
     else assert.match(html, menuLink, 'the menu links to it');
   });
 }
+
+test('shared scores: out of search results and of the sitemap, and the link never reaches Analytics', () => {
+  for (const l of ['es', 'en', 'pt']) {
+    const html = readFileSync(new URL(`../dist/${l}/s/index.html`, import.meta.url), 'utf8');
+    assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
+    assert.match(html, /<meta name="referrer" content="strict-origin"/);
+    assert.match(html, /hideQuery = true/);
+  }
+  assert.doesNotMatch(readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8'), /\/s\//);
+});

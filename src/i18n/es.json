@@ -1082,6 +1082,30 @@
   },
   "termsPath": "terminos",
   "accountPath": "cuenta",
+  "share": {
+    "button": "Compartir",
+    "loading": "Cargando…",
+    "private": "Esta partitura es privada: solo la ves vos. Si creás un enlace, quien lo tenga podrá verla y escucharla, sin editarla.",
+    "shared": "Quien tenga el enlace puede ver y escuchar la última versión guardada, sin editarla. No aparece en los buscadores.",
+    "create": "Crear enlace",
+    "link": "Enlace para compartir",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "stop": "Dejar de compartir",
+    "stopTitle": "¿Dejar de compartir?",
+    "stopBody": "El enlace deja de funcionar para quienes ya lo tienen. Si volvés a compartir la partitura, el enlace será otro.",
+    "cancel": "Cancelar",
+    "notSaved": "Esta partitura todavía no está guardada en tu cuenta. Probá de nuevo en un momento.",
+    "failed": "No se pudo completar. Revisá tu conexión y probá de nuevo."
+  },
+  "sharedScore": {
+    "title": "Partitura compartida",
+    "description": "Una partitura compartida en Partitura, para ver y escuchar.",
+    "missing": "Este enlace no lleva a ninguna partitura. Puede que ya no esté compartida.",
+    "error": "No se pudo cargar la partitura. Revisá tu conexión.",
+    "retry": "Reintentar",
+    "home": "Ir a Partitura"
+  },
   "accountPage": {
     "metaTitle": "Tu cuenta · Partitura",
     "metaDescription": "Datos de tu cuenta de Partitura.",
@@ -1155,7 +1179,7 @@
       ],
       [
         "Cuentas",
-        "Podés usar Partitura sin cuenta. Si creás una (con Google o con un enlace por correo), guardamos tu dirección de correo, tu nombre y tu foto de perfil si Google los comparte, y tus partituras, para que estén disponibles desde cualquier navegador en el que inicies sesión. Al crear la cuenta, las partituras guardadas en ese navegador se copian a tu cuenta y, cuando la copia se confirma, se borran del navegador; al cerrar sesión el editor vuelve a guardar en el navegador. No vendemos ni compartimos estos datos. Podés eliminar tu cuenta y todas sus partituras cuando quieras desde la página de tu cuenta («Eliminar cuenta»)."
+        "Podés usar Partitura sin cuenta. Si creás una (con Google o con un enlace por correo), guardamos tu dirección de correo, tu nombre y tu foto de perfil si Google los comparte, y tus partituras, para que estén disponibles desde cualquier navegador en el que inicies sesión. Al crear la cuenta, las partituras guardadas en ese navegador se copian a tu cuenta y, cuando la copia se confirma, se borran del navegador; al cerrar sesión el editor vuelve a guardar en el navegador. No vendemos ni compartimos estos datos. Tus partituras son privadas: solo si creás un enlace para compartir una, quien lo tenga puede verla, escucharla y descargarla, hasta que dejes de compartirla. Podés eliminar tu cuenta y todas sus partituras cuando quieras desde la página de tu cuenta («Eliminar cuenta»)."
       ],
       [
         "Propiedad intelectual",
