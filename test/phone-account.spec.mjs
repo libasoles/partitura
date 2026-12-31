@@ -7,6 +7,7 @@ const M = createScoreModel({ grandStaff: true, choir: true });
 const score = (uid, title, folder) => {
   const one = M.emptyScore();
   one.rows[0][0].push({ d: 'q', n: 30, at: 0 });
+  one.rows[2][3].push({ d: 'q', n: 30, at: 0 }); // far away, so that play has something left from any measure
   return { ...one, uid, title, updated: 1, ...(folder ? { folder } : {}) };
 };
 const { viewport, userAgent, isMobile, hasTouch } = devices['Pixel 7'];
@@ -67,6 +68,61 @@ test('signed in: the list of scores, one of them to play, nothing written', asyn
   await expect(page.locator('.mobile-library li')).toHaveCount(2);
   expect(writes).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test('a tap on a measure moves the play bar: stopped, playing and paused', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
+  const writes = [];
+  await api(page, writes);
+  await page.goto('/es/?score=uno01');
+  await page.locator('#scoreStage:not([aria-busy]) g.note').first().waitFor();
+  const tap = async (selector) => {
+    const box = await page.locator(selector).first().boundingBox();
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  const hint = page.locator('.score-playback-hint');
+  const cursor = page.locator('.score-playback-cursor');
+  const play = page.locator('#mobilePlay');
+
+  await tap('#m2 .staff');
+  await expect(hint).toHaveAttribute('data-measure', '2');
+  await tap('#e0-0 .notehead');
+  await expect(hint).toHaveAttribute('data-measure', '0');
+  await tap('#m1 .staff');
+  await expect(hint).toHaveAttribute('data-measure', '1');
+
+  await play.click();
+  await expect(play).toHaveAttribute('aria-pressed', 'true');
+  await expect(cursor).toHaveAttribute('data-measure', '1');
+  await expect(hint).toHaveCount(0);
+
+  await tap('#m5 .staff');
+  await expect(cursor).toHaveAttribute('data-measure', '5', { timeout: 1000 });
+  await expect(play).toHaveAttribute('aria-pressed', 'true');
+
+  await play.click();
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await tap('#m3 .staff');
+  await expect(hint).toHaveAttribute('data-measure', '3');
+  await expect(cursor).toBeHidden();
+  await play.click();
+  await expect(cursor).toHaveAttribute('data-measure', '3');
+  await expect(cursor).toBeVisible();
+  await expect(page.locator('.is-selected')).toHaveCount(0);
+  expect(writes).toEqual([]);
+});
+
+test('a phone demo, once started: a tap moves the play bar and never edits', async ({ page }) => {
+  await page.goto('/es/demos/canto-en-la-rama/');
+  await page.locator('#mobilePlay').click();
+  const cursor = page.locator('.score-playback-cursor');
+  await expect(cursor).toBeVisible();
+  const notes = await page.locator('#scoreStage g.note').count();
+  await page.locator('#m4').evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const box = await page.locator('#m4 .staff').first().boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(cursor).toHaveAttribute('data-measure', '4', { timeout: 1000 });
+  expect(await page.locator('#scoreStage g.note').count()).toBe(notes);
 });
 
 test('opening a score shows the spinner from the first paint, never the empty staff', async ({ page, context, baseURL }) => {

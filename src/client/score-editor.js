@@ -6192,6 +6192,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (event.button !== 0 || event.target.closest('.score-playback, .score-interval-toggle, .score-chord-names-toggle, .score-voice-legend, .score-selection-menu, .score-insert-measure, .score-tempo-trigger')) return;
     // Un bucle termina con cualquier clic en la partitura, también en un lugar neutro que deselecciona.
     if (playbackTrack?.loop && playbackState === 'playing') resetPlayback();
+    movePlayback(event);
+  }, true);
+
+  function movePlayback(event) {
     const mi = playbackMeasureAt(event);
     if (!Number.isInteger(mi) || mi < 0 || mi >= M.measures(score).length) return;
     clearPlaybackHint();
@@ -6207,7 +6211,17 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       playbackSelectionPosition = from;
       if (playbackState === 'playing') animatePlayback();
     }
-  }, true);
+  }
+
+  // Read only (a phone): the stage is inert, so a tap reaches the sheet around it. It only moves the play position, on a
+  // note too. `click` and not `pointerdown`: a finger that scrolls the page must not move it.
+  stage.parentElement.addEventListener('click', (event) => {
+    if (!stage.inert || playButton.hidden) return;
+    const box = stage.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) return;
+    movePlayback(event);
+    showPlaybackHint(event);
+  });
 
   function measurePlayback() {
     const origin = stage.getBoundingClientRect();
@@ -6362,6 +6376,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       if (request !== playbackRequest) return;
       if (loop) track = { ...track, loop: true };
       playbackTrack = track;
+      clearPlaybackHint(); // one placed while the samples loaded
       playbackState = 'playing';
       const start = only ? track.start : activePlaybackPosition();
       if (restart) playbackSelectionPosition = start;
