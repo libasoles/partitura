@@ -1084,6 +1084,20 @@
     "back": "Back to the editor"
   },
   "termsPath": "terms",
+  "accountPath": "account",
+  "accountPage": {
+    "metaTitle": "Your account · Partitura",
+    "metaDescription": "Your Partitura account details.",
+    "h1": "Your account",
+    "back": "Back to my scores",
+    "statsTitle": "Your scores",
+    "statScores": "Scores",
+    "statRecent": "Edited in the last 30 days",
+    "statFolders": "Folders",
+    "loadFailed": "The data could not be loaded. Check your connection and reload the page.",
+    "signedOut": "You are not signed in in this browser.",
+    "signInLink": "Go to Partitura to sign in"
+  },
   "account": {
     "loginNote": "Sign in to see and play your scores. Accounts are created from a computer.",
     "loginCheckBody": "If {email} has an account, we sent it a link. Open it in this browser to sign in; it expires in 15 minutes.",
@@ -1127,7 +1141,7 @@
     "metaTitle": "Terms and conditions · Partitura",
     "metaDescription": "Terms of use for Partitura, the free online score editor with no sign-up: using the service, your scores, intellectual property and liability.",
     "h1": "Terms and conditions",
-    "updated": "Last updated: December 29, 2026",
+    "updated": "Last updated: December 31, 2026",
     "back": "Back to the editor",
     "sections": [
       [
@@ -1144,7 +1158,7 @@
       ],
       [
         "Accounts",
-        "You can use Partitura without an account. If you create one (with Google or with an email link), we store your email address, your name and profile picture if Google shares them, and your scores, so they are available in any browser where you sign in. When you create the account, the scores saved in that browser are copied to your account and, once the copy is confirmed, removed from the browser; when you sign out, the editor saves in the browser again. We do not sell or share this data. You can delete your account and all its scores at any time from the account menu (\"Delete account\")."
+        "You can use Partitura without an account. If you create one (with Google or with an email link), we store your email address, your name and profile picture if Google shares them, and your scores, so they are available in any browser where you sign in. When you create the account, the scores saved in that browser are copied to your account and, once the copy is confirmed, removed from the browser; when you sign out, the editor saves in the browser again. We do not sell or share this data. You can delete your account and all its scores at any time from your account page (\"Delete account\")."
       ],
       [
         "Intellectual property",

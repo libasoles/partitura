@@ -387,6 +387,33 @@ body:has(> .site-footer) {
 .legal p { margin: 0 0 1rem; }
 .legal-updated { color: var(--ink-soft); font-size: 0.9rem; }
 
+/* ----- Account page (AccountPage.astro, inside .legal) ----- */
+.account-page [hidden] { display: none; }
+.account-page-user { display: flex; align-items: center; gap: 0.9rem; min-height: 3.5rem; margin: 1.2rem 0 0; }
+.account-page-user :is(.account-picture, .account-initial) { flex: none; width: 3.5rem; height: 3.5rem; font-size: 1.5rem; }
+.account-page-user div { min-width: 0; overflow-wrap: anywhere; }
+.account-page-user p { margin: 0; }
+.account-page-user p + p { color: var(--ink-soft); font-size: 0.95rem; }
+.account-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.8rem 0 0; }
+.account-stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.2rem; padding: 0.9rem 1rem; border: 1px solid var(--rule); border-radius: 0.8rem; background: var(--surface); }
+.account-stats dt { color: var(--ink-soft); font-size: 0.85rem; line-height: 1.35; }
+.account-stats dd { margin: 0; font-size: 1.9rem; font-weight: 600; line-height: 1.2; }
+.account-page .account-error { margin: 1rem 0 0; }
+.account-page-delete { margin: 3rem 0 2rem; padding-top: 0.2rem; border-top: 1px solid var(--rule); }
+.account-page .account-button { width: auto; }
+.account-page .account-danger { border-color: #b42318; color: #b42318; }
+.account-page .account-danger:hover { background: #b423180f; }
+.account-page .account-dialog-title { margin: 0 0 0.5rem; }
+.account-page .account-note { margin-bottom: 1.1rem; }
+.account-page-back { font-size: 0.95rem; }
+.account-page-back a { color: var(--ink-soft); text-decoration: none; }
+.account-page-back a:hover { color: var(--ink); text-decoration: underline; }
+.account-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
+@media (max-width: 480px) {
+  .account-stats { grid-template-columns: repeat(2, 1fr); }
+  .account-stats div:first-child { grid-column: 1 / -1; }
+}
+
 .beta-badge {
   position: fixed;
   left: 1rem;
@@ -545,7 +572,7 @@ body:has(> .site-footer) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.account-menu button {
+.account-menu :is(a, button) {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -558,11 +585,12 @@ body:has(> .site-footer) {
   font-family: 'Special Elite', 'Courier New', monospace;
   font-size: 1rem;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
-.account-menu button .lucide { flex: none; color: var(--ink-soft); }
-.account-menu button:hover,
-.account-menu button:focus-visible { background: var(--surface); }
+.account-menu :is(a, button) .lucide { flex: none; color: var(--ink-soft); }
+.account-menu :is(a, button):hover,
+.account-menu :is(a, button):focus-visible { background: var(--surface); }
 .account-dialog {
   width: min(24rem, calc(100vw - 2rem));
   padding: 1.5rem;

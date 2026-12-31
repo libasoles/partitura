@@ -145,6 +145,18 @@ export async function getWorkspace(db: D1Database, userId: string) {
   return { active, scores: list, folders: cleanFolders(parseJson(ws && ws.folders, [])) };
 }
 
+/** Números de la página de cuenta, contados en D1 sin leer las partituras. `recent`: editadas en los últimos 30 días. */
+export async function getStats(db: D1Database, userId: string, now = Date.now()) {
+  const [counts, ws] = await Promise.all([
+    db
+      .prepare('SELECT COUNT(*) AS scores, COUNT(CASE WHEN updated >= ? THEN 1 END) AS recent FROM scores WHERE user_id = ? AND deleted = 0')
+      .bind(now - 30 * 24 * 60 * 60 * 1000, userId)
+      .first<{ scores: number; recent: number }>(),
+    db.prepare('SELECT folders FROM workspaces WHERE user_id = ?').bind(userId).first<{ folders: string | null }>(),
+  ]);
+  return { scores: counts?.scores ?? 0, recent: counts?.recent ?? 0, folders: cleanFolders(parseJson(ws && ws.folders, [])).length };
+}
+
 export async function putScore(db: D1Database, userId: string, uid: string, request: Request, now = Date.now()) {
   if (!UID.test(uid)) throw fail(400, 'invalid_uid');
   const body = await readJson(request, MAX_BODY_BYTES);
@@ -370,6 +382,10 @@ export async function routeScores(request: Request, db: D1Database, userId: stri
     if (pathname === '/api/workspace') {
       if (method === 'GET') return json(await getWorkspace(db, userId));
       if (method === 'PUT') return json(await putWorkspace(db, userId, request));
+      return json({ error: 'method_not_allowed' }, 405);
+    }
+    if (pathname === '/api/stats') {
+      if (method === 'GET') return json(await getStats(db, userId));
       return json({ error: 'method_not_allowed' }, 405);
     }
     const match = /^\/api\/scores\/([^/]+)$/.exec(pathname);
