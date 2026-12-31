@@ -104,9 +104,8 @@ const api = (function () {
     score.showTabs = true;
   }
 
-  // `maxVoices`: por defecto las que el sitio muestra (2 sin Pro), asi un archivo propio no pierde de vista ninguna voz. Con
-  // mas (una demo), las que no se ven quedan guardadas en sus pentagramas ocultos.
-  function parseMusicXml(source, M, parser = new DOMParser(), { maxVoices = M.partsCap } = {}) {
+  // `demo`: marca la partitura antes de repartir las voces, porque una demo admite mas voces que un archivo propio sin Pro.
+  function parseMusicXml(source, M, parser = new DOMParser(), { demo = false } = {}) {
     const doc = parser.parseFromString(source, 'application/xml');
     if (doc.querySelector('parsererror')) throw new Error('xml');
     const root = doc.documentElement;
@@ -115,16 +114,17 @@ const api = (function () {
     if (!part) throw new Error('xml');
 
     const score = M.emptyScore();
+    if (demo) score.demo = true;
     const title = text(child(root, 'work') || root, 'work-title') || text(root, 'movement-title');
     if (title) score.title = title;
     const identification = child(root, 'identification');
     const composer = identification && children(identification, 'creator').find((c) => c.getAttribute('type') === 'composer');
     if (composer) score.author = composer.textContent.trim();
 
-    const choirOf = choirStaves(M, part, maxVoices);
+    const choirOf = choirStaves(M, part, M.partsCapOf(score));
     if (choirOf) {
       M.setInstrument(score, 'voices');
-      score.parts = choirOf.size; // no `setParts`: rechaza mas de las visibles
+      M.setParts(score, choirOf.size);
       // La clave del archivo se reparte entre los pentagramas con el registro que la usa (tenor = sol con 8).
       const first = Array.from(part.getElementsByTagName('clef')).find((c) => !c.getAttribute('number') || c.getAttribute('number') === '1');
       const fileClef = first ? clefName(text(first, 'sign'), parseInt(text(first, 'line'), 10), parseInt(text(first, 'clef-octave-change'), 10)) : M.clefOf(score);
@@ -136,7 +136,7 @@ const api = (function () {
     const flat = [];
     const syllables = [];
     const chordMarks = [];
-    const staves = choirOf ? choirOf.size : M.stavesOf(score);
+    const staves = M.stavesOf(score);
     // Pentagramas de abajo (<staff>2..4</staff>), solo los que tiene el sitio; si no, todo va al primero.
     const lowers = Array.from({ length: staves - 1 }, () => ({}));
     const importedStems = []; // voz (indice) -> 'up' | 'down', segun las notas del archivo

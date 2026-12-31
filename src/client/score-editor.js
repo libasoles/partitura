@@ -7244,7 +7244,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       row.append(line);
       return { row, slider, show };
     }
-    const { row: partsRow, slider: partsSlider, show: showParts } = partsControl(M.MIN_PARTS, M.partsCap, M.setParts);
+    const { row: partsRow, slider: partsSlider, show: showParts } = partsControl(M.MIN_PARTS, M.partsCapOf(score), M.setParts);
 
     // Voces: timbre del coro y colección de SoundFonts. Solo cambia el audio y el programa del MIDI.
     const soundRow = section(t.settingsSound);
@@ -7724,6 +7724,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       intervalModes.forEach((radio) => { radio.checked = M.intervalModeOf(score) === radio.value; });
       refreshTonic();
       guitarCard.hidden = !M.choir || M.instrumentOf(score) !== 'guitar';
+      partsSlider.max = String(M.partsCapOf(score)); // una demo admite mas voces: antes que el valor, que se recorta al tope
       partsSlider.value = String(M.partsOf(score));
       showParts();
       guitarPartsSlider.value = String(M.guitarPartsOf(score));

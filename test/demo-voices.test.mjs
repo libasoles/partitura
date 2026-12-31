@@ -13,16 +13,18 @@ const notes = (score) => [...score.rows.flat(), ...['lower', 'lower2', 'lower3']
   .flat().filter((ev) => !ev.rest).length;
 
 for (const demo of DEMOS) {
-  test(`la demo ${demo.id} se importa sin Pro: se ven 2 voces y la tercera queda guardada`, () => {
+  test(`la demo ${demo.id} se ve entera sin Pro, igual que con Pro`, () => {
     const pro = model(4);
-    const expected = IO.parseMusicXml(file(demo), pro, new DOMParser(), { maxVoices: 4 });
+    const expected = IO.parseMusicXml(file(demo), pro, new DOMParser(), { demo: true });
     const free = model(2);
-    const score = IO.parseMusicXml(file(demo), free, new DOMParser(), { maxVoices: free.MAX_PARTS });
-    assert.equal(free.stavesOf(score), 2);
-    assert.equal(pro.stavesOf(expected), 3);
-    assert.equal(score.parts, 3);
+    const score = IO.parseMusicXml(file(demo), free, new DOMParser(), { demo: true });
+    assert.equal(free.stavesOf(score), 3);
+    assert.equal(free.partsCapOf(score), 3);
+    assert.equal(free.partsCapOf({}), 2);
     assert.equal(notes(score), notes(expected));
-    assert.doesNotThrow(() => free.toMusicXml(score));
+    assert.equal(free.toMusicXml(score), pro.toMusicXml(expected));
+    // La pagina de la demo no pasa por el importador: llega ya convertida.
+    assert.equal(free.stavesOf(Object.assign(free.sanitize(expected), { demo: true })), 3);
   });
 }
 

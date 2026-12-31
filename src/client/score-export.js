@@ -37,7 +37,7 @@ export default function createExporter(editor) {
   async function loadFile(file, options) {
     try {
       const midi = isMidiFile(file);
-      const loaded = midi ? ScoreIO.parseMidi(await file.arrayBuffer(), M) : ScoreIO.parseMusicXml(await file.text(), M, undefined, options?.demo ? { maxVoices: M.MAX_PARTS } : {});
+      const loaded = midi ? ScoreIO.parseMidi(await file.arrayBuffer(), M) : ScoreIO.parseMusicXml(await file.text(), M, undefined, { demo: options?.demo });
       if (typeof loaded.title !== 'string' || !loaded.title) loaded.title = file.name.replace(/\.[^.]+$/, '') || editor.defaultTitle;
       editor.openScore(loaded, options);
       if (!options?.silent) say(t.importDone, { duration: 2000 });
