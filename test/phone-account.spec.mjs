@@ -69,6 +69,32 @@ test('signed in: the list of scores, one of them to play, nothing written', asyn
   expect(errors).toEqual([]);
 });
 
+test('opening a score shows the spinner from the first paint, never the empty staff', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
+  await api(page, []);
+  // No script file arrives yet: only the HTML, its inline scripts and the styles.
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route('**/*.js', async (route) => { await held; await route.continue(); });
+  await page.goto('/es/?score=uno01', { waitUntil: 'commit' });
+  const stage = page.locator('#scoreStage');
+  await expect(stage).toBeVisible();
+  await expect(stage.locator('> svg').first()).toBeHidden();
+  await expect(page.locator('#scoreTitle')).toBeHidden();
+  expect(await stage.evaluate((node) => getComputedStyle(node, '::after').animationName)).toBe('score-spin');
+  const back = page.locator('.mobile-library__back');
+  await expect(back).toBeInViewport({ ratio: 1 });
+  const top = (await back.boundingBox()).y;
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/loading.png` });
+  release();
+  await expect(page.locator('#accountToggle')).toBeVisible();
+  expect((await back.boundingBox()).y).toBe(top); // the avatar does not push the page down
+  await page.locator('#scoreStage:not([aria-busy]) g.note').first().waitFor();
+  await expect(page.locator('#scoreTitle')).toBeVisible();
+  await expect(page.locator('#scoreTitle')).toHaveValue('Primera');
+  expect(await stage.evaluate((node) => getComputedStyle(node, '::after').content)).toBe('none');
+});
+
 test('signed out: the button signs in only', async ({ page }) => {
   const writes = [];
   await api(page, writes);
