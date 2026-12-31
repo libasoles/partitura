@@ -836,7 +836,7 @@
 
 .score-tab-bar {
   position: absolute;
-  width: 1.5px;
+  width: max(0.75px, calc(1.5px * var(--score-scale, 1)));
   background: var(--ink);
   pointer-events: none;
 }
@@ -1167,7 +1167,7 @@ body.score-dragging {
 .score-measure-number {
   position: absolute;
   transform: translateY(-100%);
-  font-size: 0.625rem;
+  font-size: max(6px, calc(0.625rem * var(--score-scale, 1)));
   line-height: 1;
   color: #777;
   pointer-events: none;
@@ -1251,17 +1251,17 @@ body.score-dragging {
   align-items: center;
   gap: 0;
   transform: translateY(-50%);
-  padding: 0 0.125rem;
+  padding: 0 calc(0.125rem * var(--score-scale, 1));
   border-radius: 4px;
   background: #fff;
   color: var(--ink);
-  font: italic 700 1.1rem/1.75rem serif;
+  font: italic 700 calc(1.1rem * var(--score-scale, 1))/calc(1.75rem * var(--score-scale, 1)) serif;
 }
 
 .score-barre-number {
-  width: 2rem;
-  height: 1.5rem;
-  padding: 0 0 0 0.2rem;
+  width: calc(2rem * var(--score-scale, 1));
+  height: calc(1.5rem * var(--score-scale, 1));
+  padding: 0 0 0 calc(0.2rem * var(--score-scale, 1));
   border: 0;
   outline: 0;
   background: transparent;
@@ -2725,15 +2725,14 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   position: absolute;
   transform: translateY(-50%);
   z-index: 2;
-  font-family: var(--sans);
-  font-size: 0.8rem;
-  min-height: 44px;
-  padding: 0 0.5rem;
+  min-height: calc(44px * var(--score-scale, 1));
+  padding: 0 calc(0.5rem * var(--score-scale, 1));
   border: 0;
   border-radius: 6px;
   color: var(--ink);
   background: transparent;
   font: inherit;
+  font-size: max(7px, calc(1em * var(--score-scale, 1)));
   font-weight: 600;
   cursor: pointer;
 }

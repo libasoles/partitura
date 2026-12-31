@@ -128,3 +128,33 @@ test('the installed app: logo and sign-in when signed out, the list without the 
   await expect(page.locator('.mobile-library li')).toHaveCount(2);
   await expect(page.locator('.mobile-library__install')).toBeHidden();
 });
+
+test('what goes over the staff in HTML shrinks with it: registers, measure numbers, tablature', async ({ page, context, baseURL }) => {
+  const choir = score('coro1', 'Coro');
+  Object.assign(choir, { instrument: 'voices', parts: 2, tempo: 120, tools: { intervals: true, voices: true } });
+  const guitar = score('guita', 'Guitarra');
+  Object.assign(guitar, { instrument: 'guitar', showTabs: true, author: 'Ana' });
+  guitar.rows.forEach((row) => row.forEach((measure, mi) => { measure.length = 0; for (let k = 0; k < 8; k += 1) measure.push({ d: 'e', n: 28 + ((k + mi) % 6), at: k * 12 }); }));
+  M.setBarre(guitar, 0, 0, 5);
+  await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
+  await api(page, []);
+  await page.route('**/api/workspace', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ active: 0, scores: [choir, guitar], folders: [] }) }));
+  const space = () => page.locator('#scoreStage g.staff').first().evaluate((staff) => {
+    const lines = staff.querySelectorAll(':scope > path');
+    return lines[1].getBoundingClientRect().top - lines[0].getBoundingClientRect().top;
+  });
+  const fontSize = (selector) => page.locator(selector).first().evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+
+  await page.goto('/es/?score=coro1');
+  await page.locator('#scoreStage:not([aria-busy]) .score-register-trigger').first().waitFor();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/registers.png` });
+  await expect(page.locator('.score-author')).toBeHidden(); // empty: no placeholder in read mode
+  expect(await fontSize('.score-register-trigger')).toBeLessThan(2.5 * await space());
+  expect(await fontSize('.score-measure-number')).toBeLessThan(2 * await space());
+
+  await page.goto('/es/?score=guita');
+  await page.locator('#scoreStage:not([aria-busy]) .ascii-tabs-fret').first().waitFor();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/tabs.png` });
+  await expect(page.locator('.score-author')).toBeVisible();
+  expect(await fontSize('.score-tab .ascii-tabs-fret')).toBeLessThan(2.5 * await space());
+});

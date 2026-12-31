@@ -1328,6 +1328,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // ---- dibujo -------------------------------------------------------------
 
+  // En una pantalla angosta el SVG se dibuja a MOBILE_LAYOUT_WIDTH y se achica: lo que va encima en HTML (y las separaciones en
+  // px) tiene que achicarse igual. 1 en una pagina ancha. El CSS la lee como `--score-scale`.
+  const stageScale = () => (WIDE_PAGE.matches ? 1 : Math.min(1, stage.clientWidth / MOBILE_LAYOUT_WIDTH));
+
   // Las mismas opciones con las que se dibuja el escenario (la sonda de `clickTime` tiene que repartir el ancho igual).
   function currentLayoutOptions(width) {
     return layoutOptions(WIDE_PAGE.matches ? width : Math.max(width, MOBILE_LAYOUT_WIDTH), score.showTabs && tabSpace ? { spacingSystem: Math.min(48, 12 + tabSpace), pageMarginBottom: 60 + tabSpace } : undefined);
@@ -1481,6 +1485,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const width = stage.clientWidth;
     if (!width) return;
     renderedWidth = width;
+    stage.style.setProperty('--score-scale', stageScale());
     // On a phone the demo keeps the layout the server drew (a wide page scaled down by CSS), not a cramped one at screen width.
     toolkit.setOptions(currentLayoutOptions(width));
     const xml = M.toMusicXml(M.transposedForDisplay(score));
@@ -2123,8 +2128,9 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const first = layout[0];
     if (!first || first.lines.length < 5) return;
     const unit = (first.lines[1] - first.lines[0]) / 2; // un staff space = 2 unidades de Verovio
-    const font = Math.min(28, Math.max(15, Math.round(4 * unit))); // como el visor: dos espacios del pentagrama
-    const minStep = Math.round(font * 1.4); // para que no se pisen los trastes de dos cifras
+    const scale = stageScale();
+    const font = scale < 1 ? 4 * unit : Math.min(28, Math.max(15, Math.round(4 * unit))); // como el visor: dos espacios del pentagrama
+    const minStep = scale < 1 ? font * 1.4 : Math.round(font * 1.4); // para que no se pisen los trastes de dos cifras
     const origin = stage.getBoundingClientRect();
     const all = M.attacks(score);
     const fingered = window.ScoreFingering.assign(all.map((attack) => attack.midis), M.tuningOf(score).opens);
@@ -2150,7 +2156,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         previous = Math.max(x - head.left, previous + minStep);
         return previous;
       });
-      const width = Math.max(last.right - head.left, (positions.length ? positions[positions.length - 1] : 0) + 12);
+      const width = Math.max(last.right - head.left, (positions.length ? positions[positions.length - 1] : 0) + 12 * scale);
       const tabs = document.createElement('ascii-tabs');
       tabs.className = 'score-tab';
       tabs.setAttribute('labels', row === 0 ? 'notes' : 'none');
@@ -2166,7 +2172,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const boxes = [...system.querySelectorAll('g.layer, g.fermata, g.slur, g.tie, g.hairpin, g.dynam')]
         .map(node => node.getBoundingClientRect()).filter(box => box.width || box.height);
       const contentBottom = Math.max(last.bottom, ...boxes.map(box => box.bottom - origin.top));
-      const offset = Math.max(TAB_CLEF_CLEARANCE, contentBottom - last.bottom + TAB_GAP);
+      const offset = Math.max(TAB_CLEF_CLEARANCE * scale, contentBottom - last.bottom + TAB_GAP * scale);
       tabs.style.top = (last.bottom + offset) + 'px';
       tabs.style.width = (last.right - head.left) + 'px';
       tabs.appendChild(document.createElement('ascii-tabs-sheet'));
@@ -2206,7 +2212,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         });
       });
       const want = Math.ceil(Math.max(...mounted.map(({ tabs, offset }) =>
-        tabs.getBoundingClientRect().height + offset + TAB_GAP)) / unit);
+        tabs.getBoundingClientRect().height + offset + TAB_GAP * scale)) / unit);
       // Subpixel SVG rounding can alternate between adjacent unit counts.
       if (Math.abs(want - tabSpace) > 1) { tabSpace = want; render(); return; }
       // Los botones de renglones van bajo el escenario: que no tapen la ultima tablatura.
@@ -2309,7 +2315,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       label.className = 'score-measure-number';
       label.textContent = first + 1;
       label.style.left = head.left + 'px';
-      label.style.top = (head.lines[0] - 4) + 'px';
+      label.style.top = (head.lines[0] - 4 * stageScale()) + 'px';
       stage.appendChild(label);
     });
   }
@@ -2635,7 +2641,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         if (r.right > box.left - 2 && r.left < box.right + 2 && r.height) limit = Math.min(limit, r.top);
       });
       const key = Math.round(target.top);
-      const goal = limit - INTERVAL_GAP;
+      const goal = limit - INTERVAL_GAP * stageScale();
       const group = groups.get(key) || { goal: Infinity, items: [] };
       group.goal = Math.min(group.goal, goal);
       group.items.push({ dir, bottom: box.bottom });
@@ -2684,7 +2690,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       });
       const key = Math.round(staff.querySelector(':scope > path').getBoundingClientRect().top);
       const row = rows.get(key) || { goal: Infinity, items: [] };
-      row.goal = Math.min(row.goal, limit - CHORD_NAME_GAP);
+      row.goal = Math.min(row.goal, limit - CHORD_NAME_GAP * stageScale());
       row.items.push({ dir, bottom: box.bottom });
       rows.set(key, row);
     });
@@ -5447,7 +5453,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // ---- indicacion metronomica: se aparta de lo que tiene encima y abre un popup con el tempo ----
 
-  const TEMPO_GAP = 4; // separacion minima (px) entre el tempo y lo que tiene debajo o al lado
+  const TEMPO_SPACE = 4; // separacion minima (px) entre el tempo y lo que tiene debajo o al lado
 
   // `refineTempo` la sube a una altura fija; despues los acordes, sus nombres o los intervalos pueden quedar en el mismo
   // lugar. Primero se corre a la izquierda (sobre la clave y la armadura, sin salir del pentagrama); si no alcanza, se sube
@@ -5456,6 +5462,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function placeTempo() {
     const tempo = stage.querySelector('g.tempo');
     if (!tempo) return;
+    const TEMPO_GAP = TEMPO_SPACE * stageScale();
     const ctm = tempo.getScreenCTM();
     if (!ctm || !ctm.a || !ctm.d) return;
     const system = tempo.closest('g.system') || stage;
@@ -5641,7 +5648,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (!lines[0].length) return;
     const firstLine = lines[0][0].getBoundingClientRect();
     const space = lines[0].length > 1 ? lines[0][1].getBoundingClientRect().top - firstLine.top : 22;
-    const x = firstLine.left + 4;
+    const x = firstLine.left + 4 * stageScale();
     for (let staff = 0; staff < Math.min(M.stavesOf(score), staves.length); staff += 1) {
       const top = lines[staff][0].getBoundingClientRect().top;
       const y = top - space * 2.6;
@@ -5652,7 +5659,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       if (M.registerOf(score, staff) === M.NO_REGISTER) button.classList.add('is-empty');
       button.dataset.staff = staff;
       button.style.left = (x - origin.left - stage.clientLeft) + 'px';
-      button.style.top = Math.max(12, y - origin.top - stage.clientTop) + 'px';
+      button.style.top = Math.max(12 * stageScale(), y - origin.top - stage.clientTop) + 'px';
       button.textContent = name;
       button.setAttribute('aria-label', t.registerButton.replace('{n}', staff + 1).replace('{name}', name));
       button.setAttribute('aria-controls', registerPopup.id);
