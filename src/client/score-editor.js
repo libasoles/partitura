@@ -344,6 +344,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function renderTabs() {
     document.getElementById('scoreClear').hidden = Boolean(score.demo);
     document.getElementById('scoreDuplicate').hidden = !proTabs || Boolean(score.demo);
+    // Sharing (share-ui.js) needs the score in the cloud: a signed-in session, and never a demo.
+    document.getElementById('scoreShare')?.toggleAttribute('hidden', !window.ScoreStore.remote || Boolean(score.demo) || !isOpen(active));
     tabsBar.querySelectorAll('.score-doc-tab').forEach((node) => node.remove());
     const add = document.getElementById('scoreNewTab');
     // Pro can close even the last tab, leaving only "+"; demo tabs are closable without Pro, while another is open.
@@ -594,6 +596,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   // ---- edicion ------------------------------------------------------------
 
   function change(mutate, tabRefs = M.captureTabReferences(score, score.showTabs ? tabColumns : score.tabs)) {
+    if (stage.inert) return false; // read only (score-viewer.js)
     clearBarSelection();
     selectedBeam = null;
     selectedLink = null;
@@ -4834,7 +4837,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   // Un arrastre que empieza en un lugar neutro junto a la partitura (margen, hueco entre las barras) tambien es un marco de seleccion,
   // en vez de arrastrar texto o la pagina; la seleccion se calcula igual, contra las figuras del pentagrama.
   document.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || event.pointerType === 'touch' || event.defaultPrevented || marquee || activeItem) return;
+    if (event.button !== 0 || event.pointerType === 'touch' || event.defaultPrevented || marquee || activeItem || stage.inert) return;
     const target = event.target;
     if (!(target instanceof Element) || !target.isConnected || target.closest('.score-stage')) return;
     const page = stage.closest('.score-page');
@@ -4987,6 +4990,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     event.clipboardData.setData('text/plain', text);
   });
   document.addEventListener('paste', (event) => {
+    if (stage.inert) return;
     // Destino: el compas elegido o, si no hay, el del cursor (la linea roja de un clic en una zona neutra), desde su tiempo.
     const atCursor = playbackHint && playbackHintPosition?.document === score && playbackActivityDocument === score && playbackActivityMeasure !== null;
     // El titulo de la pestaña queda enfocado al crearla: unas notas pegadas ahi van a la partitura, no al nombre.

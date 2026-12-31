@@ -1086,6 +1086,30 @@
   },
   "termsPath": "terms",
   "accountPath": "account",
+  "share": {
+    "button": "Share",
+    "loading": "Loading…",
+    "private": "This score is private: only you can see it. If you create a link, anyone who has it can view and play the score, but not edit it.",
+    "shared": "Anyone with the link can view and play the latest saved version, but not edit it. It does not show up in search engines.",
+    "create": "Create link",
+    "link": "Link to share",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "stop": "Stop sharing",
+    "stopTitle": "Stop sharing?",
+    "stopBody": "The link stops working for everyone who already has it. If you share the score again, the link will be a different one.",
+    "cancel": "Cancel",
+    "notSaved": "This score is not saved in your account yet. Try again in a moment.",
+    "failed": "That did not work. Check your connection and try again."
+  },
+  "sharedScore": {
+    "title": "Shared score",
+    "description": "A score shared on Partitura, to view and play.",
+    "missing": "This link does not lead to any score. It may no longer be shared.",
+    "error": "The score could not be loaded. Check your connection.",
+    "retry": "Try again",
+    "home": "Go to Partitura"
+  },
   "accountPage": {
     "metaTitle": "Your account · Partitura",
     "metaDescription": "Your Partitura account details.",
@@ -1159,7 +1183,7 @@
       ],
       [
         "Accounts",
-        "You can use Partitura without an account. If you create one (with Google or with an email link), we store your email address, your name and profile picture if Google shares them, and your scores, so they are available in any browser where you sign in. When you create the account, the scores saved in that browser are copied to your account and, once the copy is confirmed, removed from the browser; when you sign out, the editor saves in the browser again. We do not sell or share this data. You can delete your account and all its scores at any time from your account page (\"Delete account\")."
+        "You can use Partitura without an account. If you create one (with Google or with an email link), we store your email address, your name and profile picture if Google shares them, and your scores, so they are available in any browser where you sign in. When you create the account, the scores saved in that browser are copied to your account and, once the copy is confirmed, removed from the browser; when you sign out, the editor saves in the browser again. We do not sell or share this data. Your scores are private: only if you create a link to share one can whoever has it view, play and download it, until you stop sharing it. You can delete your account and all its scores at any time from your account page (\"Delete account\")."
       ],
       [
         "Intellectual property",

@@ -4,10 +4,12 @@
 //
 // /api/auth/*  Better Auth (Google, enlace por email, sesión, sign-out) — auth.ts
 // /api/me, /api/workspace, /api/scores (POST), /api/scores/:uid, /api/migrate, /api/account — scores.ts (exigen sesión)
+// /api/scores/:uid/share — enlace de solo lectura de una partitura (exige sesión); /api/shared/:token la lee, sin sesión — shares.ts
 // /api/dev/last-magic-link — solo con DEV_MAGIC_LINKS=1 (desarrollo local)
 import { createAuth, devLinks, hasGoogle, isLocalOrigin, mailSender, presenceCookie, trustedOrigins, withPresenceCookie, type AuthEnv, type AuthRequestState } from './auth.ts';
 import { lastDevMagicLink } from './email.ts';
 import { isMigrated, json, routeScores } from './scores.ts';
+import { readShared, routeShares } from './shares.ts';
 
 interface RateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -94,6 +96,9 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
     return row ? json(row) : json({ error: 'not_found' }, 404);
   }
 
+  const shared = /^\/api\/shared\/([^/]+)$/.exec(url.pathname);
+  if (shared) return readShared(request, env.DB, shared[1]);
+
   if (!env.BETTER_AUTH_SECRET) return json({ error: 'auth_unavailable' }, 503);
   const auth = createAuth(env, request);
   const result = await auth.api.getSession({ headers: request.headers, returnHeaders: true });
@@ -109,7 +114,7 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
       ? json({ user: { id: userId, email: session.user.email, name: session.user.name, image: session.user.image ?? null }, migrated: await isMigrated(env.DB, userId) })
       : json({ error: 'method_not_allowed' }, 405);
   } else {
-    response = await routeScores(request, env.DB, userId);
+    response = (await routeShares(request, env.DB, userId)) ?? await routeScores(request, env.DB, userId);
   }
   if (!response) return json({ error: 'not_found' }, 404);
   // Better Auth puede renovar la sesión al leerla: se reenvían sus cookies (y `pa` con la misma duración).

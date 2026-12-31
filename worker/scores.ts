@@ -195,6 +195,8 @@ export async function deleteScore(db: D1Database, userId: string, uid: string, u
     if (!stored || stored.deleted) return { uid, updated: stored ? stored.updated : updated };
     throw fail(409, 'stale', { current: stored });
   }
+  // El enlace para compartir se va con la partitura: si después reaparece (un PUT más nuevo), vuelve privada.
+  await db.prepare('DELETE FROM shares WHERE user_id = ? AND uid = ?').bind(userId, uid).run();
   return { uid, updated };
 }
 
@@ -363,6 +365,7 @@ export async function putScores(db: D1Database, userId: string, request: Request
 /** Borra la cuenta y todo lo suyo (sesiones y cuentas de proveedor caen en cascada con el usuario). */
 export async function deleteAccount(db: D1Database, userId: string) {
   await db.batch([
+    db.prepare('DELETE FROM shares WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM scores WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM workspaces WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM migrations WHERE user_id = ?').bind(userId),

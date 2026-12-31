@@ -512,6 +512,46 @@ body:has(> .site-footer) {
 .account [hidden] { display: none !important; }
 /* The menu keeps its place at the far right; the account button sits beside it. */
 .account:not([hidden]) + .site-menu { margin-left: 0.25rem; }
+.share-button {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.share-button[hidden],
+.share-popup [hidden] { display: none; }
+.share-button:hover,
+.share-button:has(+ .share-popup:popover-open) { color: var(--ink); }
+/* Right-aligned group: the button joins on its left end, so the account and the menu stay where they were. */
+.share-button:not([hidden]) ~ .account { margin-left: -1.1rem; }
+.share-popup {
+  position: fixed;
+  inset: auto;
+  width: min(22rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: 1.1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  font-family: var(--sans);
+}
+.share-note { margin: 0 0 1rem; font-size: 0.9rem; line-height: 1.45; color: var(--ink-soft); }
+.share-link { display: flex; border: 1px solid var(--rule); }
+.share-link input { flex: 1; min-width: 0; height: 2.5rem; padding: 0 0.7rem; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.85rem; text-overflow: ellipsis; }
+.share-link button { flex: none; display: grid; place-items: center; width: 2.5rem; padding: 0; border: 0; border-left: 1px solid var(--rule); background: none; color: var(--ink); cursor: pointer; }
+.share-link button:hover { background: #0000000f; }
+.share-link button .share-check-icon,
+.share-link button.is-copied .share-copy-icon { display: none; }
+.share-link button.is-copied .share-check-icon { display: block; color: #146c37; }
+.share-stop { margin-top: 0.9rem; padding: 0; border: 0; background: none; color: #b42318; font: inherit; font-size: 0.88rem; cursor: pointer; }
+.share-stop:hover { text-decoration: underline; }
+.share-stop:disabled { opacity: 0.6; }
 .account-signin {
   display: inline-flex;
   align-items: center;

@@ -1,0 +1,23 @@
+/* shared-score.css — A score opened from a shared link (SharedScorePage.astro): the read-only viewer of
+   mobile-library.css (`html.phone-viewer`) at any width, with the site's header. */
+.shared-score__message, .shared-score__actions { display: none; }
+
+/* Phones hide the editor's header; here it says what site this is. */
+html.shared-score-page .site-header--editor .brand { display: inline-flex; }
+html.shared-score-page .site-header--editor .site-menu { display: block; }
+
+/* The link does not open anything (removed or wrong): only the notice. */
+html.shared-unavailable :is(.score-editor, .mobile-play) { display: none; }
+html.shared-unavailable .shared-score { display: grid; justify-items: center; align-content: center; gap: 1rem; min-height: 60svh; text-align: center; }
+html.shared-unavailable .shared-score__message { display: block; max-width: 30rem; margin: 0; font-family: var(--serif); font-size: 1.4rem; line-height: 1.35; }
+html.shared-unavailable .shared-score__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem; margin: 0; }
+.shared-score__actions a { color: var(--ink); }
+.shared-score__retry { padding: 0.6rem 1.2rem; border: 1px solid var(--rule); border-radius: 999px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.shared-score__retry[hidden] { display: none; }
+
+@media (min-width: 900px) {
+  /* The header floats over the page (it shares its row with the tabs, which are not here). */
+  html.shared-score-page .score-page { padding-top: 5.4rem; }
+  /* Level with the staff, as in the editor. */
+  html.shared-score-page.phone-viewer .score-editor :is(.score-title, .score-author) { margin-inline: 36px; }
+}
