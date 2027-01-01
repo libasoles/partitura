@@ -14,7 +14,7 @@ import { allIntervals, intervalBlocks, lookupNames, noteInfo, noteLabel, rankByC
 import { applyUrlDefaults } from './url-defaults.js';
 import { HANDOFF_MEASURES, handoffUrl } from './score-handoff.js';
 import { createScoresDrawer } from './score-drawer.js';
-import { createMidiKeyboard, heldSize, writeHeld } from './midi-keyboard.js';
+import { createMidiKeyboard, harmonize, heldSize, writeHeld } from './midi-keyboard.js';
 import { drawerButton, drawerHandle, drawerHead } from './drawer-template.js';
 import { createTabLayout } from './score-tab-layout.js';
 import { DEMOS, demoLink } from './demos.js';
@@ -641,9 +641,11 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (!history.length) return;
     const undone = M.clone(score);
     M.pruneLower(undone);
-    travel(history.pop());
+    const entry = history.pop();
+    travel(entry);
     if (!redoStacks.has(history)) redoStacks.set(history, []);
     redoStacks.get(history).push(undone);
+    resumeHarmony(entry);
   }
 
   function redo() {
@@ -6083,10 +6085,67 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     return at(mi, last?.mi === mi ? last.staff : 0);
   }
 
+  // Con una nota elegida, las teclas la armonizan y la seleccion pasa a la siguiente de su linea. La nota que se acaba de
+  // escribir con el teclado tambien queda elegida, pero esa se continua (se distingue por ser el mismo objeto).
+  let justWritten = null;
+  let harmony = null; // { ref, voice }: la nota elegida al avanzar y la voz que se viene agregando
+  const harmonyUndo = new WeakMap(); // copia para deshacer -> { ref, voice } de la nota que se habia armonizado
+
+  function noteToHarmonize() {
+    if (!selected || selected === justWritten || lyricOnly || activeItem) return null;
+    const start = (ref) => measureOffset(0, ref.mi) + M.onsets(laneOf(ref)[ref.mi])[ref.i];
+    return picks().filter((ref) => eventAt(ref) && !eventAt(ref).rest).sort((a, b) => start(a) - start(b))[0] || null;
+  }
+
+  // Deshacer una nota armonizada vuelve a elegir la nota que se armonizaba, para tocarla de nuevo.
+  function resumeHarmony(entry) {
+    const back = harmonyUndo.get(entry);
+    if (!back) return;
+    harmony = back;
+    selectQuietly(back.ref);
+  }
+
+  function selectQuietly(ref) {
+    writingMidi = true;
+    try { setPicks(ref ? [ref] : []); } finally { writingMidi = false; }
+    if (ref) keepInView(ref);
+  }
+
+  function harmonizeMidi(ref, midis) {
+    const voice = harmony?.ref === ref ? harmony.voice : null;
+    let result = null;
+    writingMidi = true;
+    try {
+      change(() => {
+        result = harmonize(M, score, ref, midis, voice);
+        if (result.error) return false;
+        selected = result.next;
+        group = [];
+      });
+    } finally {
+      writingMidi = false;
+    }
+    if (result?.error) {
+      selectQuietly(ref);
+      return say({ range: t.midiOutOfRange, duplicate: t.duplicate, full: t.midiNoVoice }[result.error]);
+    }
+    if (!result) return;
+    harmonyUndo.set(history[history.length - 1], { ref, voice: result.voice });
+    harmony = result.next && { ref: result.next, voice: result.voice };
+    keepInView(result.next || ref);
+  }
+
+  function keepInView(ref) {
+    const box = nodeOf(ref)?.getBoundingClientRect();
+    if (box && (box.top < 120 || box.bottom > window.innerHeight - 40)) window.scrollBy({ top: box.top - window.innerHeight / 2, behavior: 'smooth' });
+  }
+
   function writeMidi(midis, ms) {
-    const target = activeMeasure();
     // La partitura muestra las notas transpuestas: se escribe la que, transpuesta, es la tecla que se toco.
     const written = midis.map((midi) => midi - M.transposeOf(score));
+    const beside = noteToHarmonize();
+    if (beside) return harmonizeMidi(beside, written);
+    const target = activeMeasure();
     let refs = null;
     writingMidi = true;
     try {
@@ -6095,6 +6154,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         if (!refs) return false;
         // La primera queda como principal: su compas sigue siendo el activo, y desde ahi se busca lugar para la siguiente.
         selected = activeItem ? null : refs[0];
+        justWritten = selected;
         group = !activeItem && refs.length > 1 ? refs : [];
       });
     } finally {
@@ -6103,8 +6163,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (!refs) return say(t.midiOutOfRange);
     lastMidi = { history, mi: refs[0].mi, staff: target.staff };
     rememberPlaybackMeasure(refs[0].mi);
-    const box = nodeOf(refs[refs.length - 1])?.getBoundingClientRect();
-    if (box && (box.top < 120 || box.bottom > window.innerHeight - 40)) window.scrollBy({ top: box.top - window.innerHeight / 2, behavior: 'smooth' });
+    keepInView(refs[refs.length - 1]);
   }
 
   async function soundKey(midi) {

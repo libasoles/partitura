@@ -81,3 +81,29 @@ test('a refused permission leaves the dot grey and says so', async ({ page }) =>
   await expect(page.getByText('El navegador no dio permiso').first()).toBeVisible();
   await expect(page.locator('#midiStatus')).not.toHaveClass(/is-connected/);
 });
+
+test('keys harmonize the chosen note and move on along the melody; undo goes back to it', async ({ page }) => {
+  await open(page, { permission: 'granted', scores: [{ instrument: 'piano', meter: '4/4', clef: 'treble', rows: [[[{ d: 'q', n: 42 }, { d: 'h', rest: true }, { d: 'q', n: 43 }], [{ d: 'w', n: 44 }]]] }] });
+  const lower = () => page.evaluate(() => window.ScoreModel.measures(window.scoreEditor.score).flatMap((m) => m.filter((ev) => ev.v === 2).map((ev) => ev.d + ev.n)));
+  const chosen = () => page.evaluate(() => [...document.querySelectorAll('#scoreStage .is-selected')].map((node) => node.id).join());
+  await page.locator('[id="e0-0"] .notehead').click();
+  await page.evaluate(() => window.key(69, 90)); // a short tap: the figure is the melody's
+  expect(await lower()).toEqual(['q40']);
+  expect(await chosen()).toBe('e0-3');
+  await page.evaluate(() => window.key(70, 90));
+  expect(await chosen()).toBe('e1-0');
+  await page.keyboard.press('Control+z');
+  expect(await chosen()).toBe('e0-3');
+  await page.evaluate(() => { window.key(71, 90); window.key(72, 90); });
+  expect(await lower()).toEqual(['q40', 'q41', 'w42']);
+  expect(await chosen()).toBe('');
+});
+
+test('notes written one after another continue the line; choosing one again harmonizes it', async ({ page }) => {
+  await open(page, { permission: 'granted' });
+  await page.evaluate(() => { window.key(72, 500); window.key(74, 500); });
+  expect(await figures(page, 0)).toEqual(['q42', 'q43']);
+  await page.locator('[id="e0-0"] .notehead').click();
+  await page.evaluate(() => { window.key(64, 500); window.key(65, 500); });
+  expect(await figures(page, 0)).toEqual(['q42', 'q37', 'q43', 'q38']);
+});

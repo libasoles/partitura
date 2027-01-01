@@ -274,6 +274,7 @@
     "midiConnected": "Teclado MIDI conectado: {name}",
     "midiDenied": "O navegador não deu permissão para usar o teclado MIDI.",
     "midiOutOfRange": "Essa nota fica fora da extensão do editor.",
+    "midiNoVoice": "Não há uma voz livre para essa nota.",
     "patternsTitle": "Padrões",
     "patternsInfo": "Como usar os padrões",
     "patternsInfoText": "Salve as figuras selecionadas (ou o compasso escolhido) com <kbd>Shift</kbd> + <kbd>S</kbd>.",
@@ -626,7 +627,8 @@
           "A ferramenta continua ativa depois de cada figura, então dá para escrever uma frase inteira sem escolher de novo. Colcheias e figuras mais curtas se unem com barra sozinhas.",
           "Aperte <kbd>A</kbd> ou <kbd>Esc</kbd> para soltar a ferramenta e voltar a selecionar figuras.",
           "Para preencher um compasso vazio com pausas, selecione-o com um clique e pressione <kbd>Tab</kbd>. São usados os maiores valores que completam sua duração; no piano, apenas a pauta escolhida é preenchida.",
-          "Com um teclado MIDI conectado, clique em <strong>MIDI</strong>, embaixo à direita, e aceite a permissão do navegador (só na primeira vez): o ponto fica verde. As notas que você toca são escritas no compasso ativo (o primeiro, se você não escolheu outro) e a figura depende de quanto tempo você segura a tecla, conforme o andamento da partitura: a 120, meio segundo é uma semínima. Teclas apertadas juntas formam um acorde."
+          "Com um teclado MIDI conectado, clique em <strong>MIDI</strong>, embaixo à direita, e aceite a permissão do navegador (só na primeira vez): o ponto fica verde. As notas que você toca são escritas no compasso ativo (o primeiro, se você não escolheu outro) e a figura depende de quanto tempo você segura a tecla, conforme o andamento da partitura: a 120, meio segundo é uma semínima. Teclas apertadas juntas formam um acorde.",
+          "Para harmonizar com o teclado MIDI, selecione uma nota e toque outra: ela é escrita em uma segunda voz, ao mesmo tempo e com a mesma duração, e a seleção passa à nota seguinte da melodia que ainda não a tem. Assim você percorre toda a linha sem usar o mouse. Se errar, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> volta à nota anterior."
         ],
         "tip": "Se uma figura não cabe no que sobra do compasso, o editor a coloca mesmo assim e marca o compasso com um ponto vermelho embaixo à direita; abra-o para ver quais compassos passam da duração e resolva quando quiser."
       },

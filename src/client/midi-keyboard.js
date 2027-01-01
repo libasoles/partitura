@@ -1,4 +1,4 @@
-// Writing with a MIDI keyboard (Web MIDI). It is step entry, not a recording: only how long each key is held counts, never
+// Writing with a MIDI keyboard (Web MIDI): new notes, or the harmony of the ones already there (`harmonize`). It is step entry, not a recording: only how long each key is held counts, never
 // the silences between keys. The top half is pure (tests); `createMidiKeyboard` talks to the browser.
 import { measurePitches } from './score-notes.js';
 
@@ -81,6 +81,97 @@ export function writeHeld(M, score, { mi, staff = 0, midis, size }) {
     left -= length;
   }
   return written.flatMap((piece) => piece.events.map(({ ev }) => M.refOf(staff, piece.mi, measureAt(piece.mi).indexOf(ev))));
+}
+
+const midiOf = ({ n, alter }) => 12 * Math.floor(n / 7) + SEMITONES[n % 7] + alter;
+
+// The next note of `voice` after time `at` of measure `mi` that has nothing in voice `beside` while it sounds; null at the end.
+function nextAlone(M, score, staff, mi, at, voice, beside) {
+  const lanes = M.measures(score, staff);
+  for (let index = mi; index < lanes.length; index += 1) {
+    const voices = M.voices(lanes[index]);
+    const group = voices[voice - 1]?.groups.find((g) => !g.rest && (index > mi || g.at > at) &&
+      !voices[beside - 1]?.groups.some((other) => other.at < g.at + g.size && g.at < other.at + other.size));
+    if (group) return M.refOf(staff, index, group.indices.reduce((top, i) => (lanes[index][i].n > lanes[index][top].n ? i : top)));
+  }
+  return null;
+}
+
+/* Harmonizes the note at `ref`: writes `midis` at the same time and with the same figure (the whole tie, if it is tied), in
+   another voice: `voice` while it is free there, otherwise the first free one after the note's own. Nothing else changes its
+   pitch or its time. Returns { refs, voice, next }, where `next` is the following note of the same line with nothing yet in
+   that voice; or { error: 'range' | 'duplicate' | 'full' }, without touching the score. */
+export function harmonize(M, score, ref, midis, voice = null) {
+  const staff = M.staffOf(ref);
+  const lanes = M.measures(score, staff);
+  const ties = M.links(score).filter((link) => link.type === 'tie');
+  const chain = [ref];
+  for (let link; (link = ties.find(({ from }) => M.sameRef(from, chain[chain.length - 1])));) chain.push(link.to);
+
+  const pitches = [...new Set(midis)].sort((a, b) => a - b);
+  const spans = chain.map(({ mi, i }) => {
+    const measure = lanes[mi];
+    const at = M.onsets(measure)[i];
+    const sounding = measurePitches(score, M, measure, mi);
+    const column = measure.filter((ev, k) => !ev.rest && M.onsets(measure)[k] === at);
+    // Two notes of the column cannot share a line with different accidentals: the new one takes the neighbour step.
+    const used = new Set(column.map((ev) => ev.n));
+    const spelled = pitches.map((midi) => {
+      let pitch = spellMidi(midi, M.keyAt(score, mi));
+      if (used.has(pitch.n)) {
+        const n = pitch.n + (pitch.alter > 0 ? 1 : -1);
+        const other = { n, alter: midi - midiOf({ n, alter: 0 }) };
+        if (!used.has(n) && Math.abs(other.alter) <= 1) pitch = other;
+      }
+      used.add(pitch.n);
+      return { midi, ...pitch };
+    });
+    return { mi, measure, source: measure[i], at, spelled, same: column.some((ev) => pitches.includes(sounding[measure.indexOf(ev)].midi)) };
+  });
+  if (!pitches.length || spans.some(({ spelled }) => spelled.some(({ n }) => n < M.LOWEST || n > M.HIGHEST))) return { error: 'range' };
+  if (spans.some(({ same }) => same)) return { error: 'duplicate' };
+
+  const laneOf = (measure, ev) => M.voices(measure).findIndex((lane) => lane.groups.some((g) => g.indices.includes(measure.indexOf(ev)))) + 1;
+  const own = laneOf(spans[0].measure, spans[0].source);
+  const isFree = (one) => spans.every(({ measure, source, at }) => laneOf(measure, source) !== one &&
+    !M.voices(measure)[one - 1]?.groups.some((g) => g.at < at + M.length(source) && at < g.at + g.size));
+  let target = voice && isFree(voice) ? voice : own + 1;
+  while (target <= M.MAX_VOICE && !isFree(target)) target += 1;
+  if (target > M.MAX_VOICE) return { error: 'full' };
+
+  const written = spans.map(({ mi, measure, source, at, spelled }, k) => {
+    M.settle(measure);
+    M.settleVoices(measure);
+    const sounding = measurePitches(score, M, measure, mi); // again: a tie may have written in this measure already
+    const wanted = new Map(measure.map((ev, i) => [ev, sounding[i]]));
+    const figure = { d: source.d, v: target };
+    if (source.dot) figure.dot = source.dot;
+    if (source.tp) {
+      // The same tuplet in the new voice: with the notes of it already harmonized, or a new group.
+      const mates = measure.filter((ev) => ev.tp === source.tp).map((ev) => ev.at);
+      figure.tp = measure.find((ev) => ev.v === target && ev.tp && mates.includes(ev.at))?.tp ?? Math.max(...measure.map((ev) => ev.tp || 0)) + 1;
+      if (source.tn) figure.tn = source.tn;
+    }
+    if (k < spans.length - 1) figure.tie = true;
+    const events = spelled.map(({ midi, n, alter }) => {
+      const ev = { ...figure, n };
+      wanted.set(ev, { midi, alter });
+      return ev;
+    });
+    M.insertMany(measure, events.map((ev) => [ev, at]));
+    // An accidental of the new notes must not change the ones after it in the measure.
+    measure.map((_, i) => i).sort((a, b) => measure[a].at - measure[b].at).forEach((i) => {
+      const pitch = wanted.get(measure[i]);
+      if (pitch && measurePitches(score, M, measure, mi)[i].midi !== pitch.midi) measure[i].acc = ACC_NAMES[pitch.alter];
+    });
+    return { mi, measure, events };
+  });
+  const last = spans[spans.length - 1];
+  return {
+    refs: written.flatMap(({ mi, measure, events }) => events.map((ev) => M.refOf(staff, mi, measure.indexOf(ev)))),
+    voice: target,
+    next: nextAlone(M, score, staff, last.mi, last.at, own, target),
+  };
 }
 
 // Groups key presses: keys pressed together are a chord, which lasts as long as its longest key. A chord is delivered once
