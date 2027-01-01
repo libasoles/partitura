@@ -214,7 +214,7 @@ export default function createExporter(editor) {
         minLastJustification: 0,
         mnumInterval: 0,
       });
-      pdfToolkit.loadData(M.toMusicXml(exportScore));
+      pdfToolkit.loadData(M.toMusicXml(exportScore, { sharedStems: true }));
       const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
       const totalPages = pdfToolkit.getPageCount();
       for (let page = 1; page <= totalPages; page += 1) {

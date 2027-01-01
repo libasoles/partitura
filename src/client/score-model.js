@@ -3771,6 +3771,45 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
     return marks;
   }
 
+  /* Voces con la plica hacia el mismo lado y el mismo ritmo se graban como un acorde: una sola plica y una sola barra, en vez de
+     dos superpuestas que se cruzan. Se decide por tramos (un grupo barrado, un grupo irregular o una figura suelta): el tramo
+     pasa entero a la voz de arriba o se queda en la suya. Es solo dibujo: devuelve otras `lanes`, sin tocar el modelo. */
+  function shareStems(lanes, measure, { stems, meter, slurred }) {
+    if (lanes.length < 3 && !measure.some((ev) => ev.stem) && !stems) return lanes;
+    const tracks = lanes.map((voice, vi) => {
+      const indices = voice.groups.flatMap((g) => g.indices);
+      const at = new Map(voice.groups.flatMap((g) => g.indices.map((i) => [i, g.at])));
+      const states = beamStates(indices.map((i) => Object.assign({}, measure[i], { at: at.get(i) })), { meter });
+      const runs = [];
+      voice.groups.forEach((g, gi) => {
+        const ev = measure[g.indices[0]];
+        const beam = states[indices.indexOf(g.indices[0])];
+        const previous = gi > 0 && measure[voice.groups[gi - 1].indices[0]];
+        const follows = gi > 0 && ((beam && beam[1] !== 'begin') || (ev.tp && ev.tp === previous.tp));
+        const item = { g, key: [g.at, ev.d, ev.dot || 0, ev.tp ? tupletSize(ev) : 0, g.indices.map((i) => measure[i].stem).find(Boolean) || stemOf(vi, lanes.length, stems), JSON.stringify(beam)].join() };
+        if (follows) runs[runs.length - 1].push(item);
+        else runs.push([item]);
+      });
+      return { voice, runs };
+    });
+    const pitchesOf = (run) => run.map(({ g }) => g.indices.map((i) => measure[i].n));
+    tracks.forEach((track, vi) => {
+      track.runs = track.runs.filter((run) => {
+        if (run.some(({ g }) => g.rest || g.indices.some(slurred))) return true;
+        for (const upper of tracks.slice(0, vi)) {
+          const into = upper.runs.find((other) => other.length === run.length && other.every((item, k) => item.key === run[k].key && !item.g.rest && !item.g.indices.some(slurred)));
+          // La misma linea dos veces en un acorde (unisono, o do y do sostenido) se lee mejor con dos plicas.
+          if (!into || pitchesOf(into).some((ns, k) => ns.some((n) => pitchesOf(run)[k].includes(n)))) continue;
+          into.forEach((item, k) => { item.g = Object.assign({}, item.g, { indices: item.g.indices.concat(run[k].g.indices) }); });
+          return false;
+        }
+        return true;
+      });
+    });
+    return tracks.map(({ voice, runs }) => Object.assign({}, voice, { groups: runs.flatMap((run) => run.map(({ g }) => g)) }));
+  }
+
+  // `options.sharedStems`: para dibujar (pantalla y PDF), ver `shareStems`; el MusicXML exportado conserva cada voz.
   // `options.pickups`: al exportar, las anacrusas deducidas salen como compas completo con un <forward> previo.
   function toMusicXml(score, options) {
     if (options && options.pickups) score = alignPickups(score);
@@ -3864,7 +3903,8 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
         const marks = barreMarks.concat(wedges, chordMarks).sort((a, b) => a.t - b.t);
         let barreOpen = !barre && Boolean(closing);
         let barreClosed = false;
-        const lanes = voices(measure);
+        const split = voices(measure);
+        const lanes = options?.sharedStems ? shareStems(split, measure, { stems: staff ? null : score.stems, meter: meterAt(score, mi), slurred: (i) => roles.get(staff + ':' + mi + '-' + i)?.slur.length > 0 }) : split;
         lanes.forEach((voice, vi, all) => {
           // Una voz mas larga que el compas (no entra) no debe correr a las siguientes: se retrocede lo que se escribio.
           if (vi > 0) xml += `<backup><duration>${Math.max(measureSpan(score, mi), all[vi - 1].end) * mult}</duration></backup>`;
