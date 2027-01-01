@@ -45,7 +45,7 @@
     "<strong>Transposição (Pro):</strong> faça a partitura soar mais aguda ou mais grave, de −12 a +12 semitons, sem mudar o que está escrito.",
     "<strong>Várias vozes (Pro):</strong> até 4 pautas, duplique uma voz uma terça, quarta, quinta ou sexta abaixo e una ou separe pautas.",
     "<strong>Intervalos e acordes (Pro):</strong> mostre a distância entre as vozes e o nome de cada acorde.",
-    "<strong>Abas e pastas (Pro):</strong> feche abas sem apagar, organize suas partituras em pastas e duplique-as para testar variações."
+    "<strong>Abas e pastas (Pro):</strong> feche abas sem apagar, organize suas partituras em pastas, abra uma pasta inteira arrastando-a até o editor e duplique partituras para testar variações."
   ],
   "scoreHowH2": "Como escrever uma partitura online",
   "scoreHow": [
@@ -94,7 +94,8 @@
     "drawerTitle": "Partituras",
     "drawerTools": "Ferramentas de pastas",
     "drawerClose": "Fechar",
-    "drawerHint": "Arraste as partituras para uma pasta para organizá-las.",
+    "drawerHint": "Arraste as partituras para uma pasta para organizá-las, ou uma pasta para o editor para abrir todas as suas partituras.",
+    "folderDrop": "Solte a pasta para abrir todas as suas partituras",
     "folderNew": "Nova pasta",
     "folderDefault": "Nova pasta",
     "folderRename": "Renomear pasta",
@@ -854,6 +855,7 @@
           "Abaixo da lixeira, <strong>Duplicar a partitura</strong> {{icon:copy}} abre numa aba nova uma cópia da ativa, com «(cópia)» no título: serve para testar variações sem perder a original.",
           "O menu <strong>☰</strong> lista suas partituras (até 7, sempre com a aberta); escolher uma a abre na sua aba. <em>Ver mais…</em> abre o painel com todas. A aba {{icon:library}} na borda esquerda também o abre.",
           "Nesse painel você pode criar pastas, renomeá-las ou excluí-las (as partituras voltam para «Sem pasta»), recolhê-las ou expandi-las todas, e arrastar partituras para uma pasta para organizá-las.",
+          "Para abrir uma pasta inteira, <strong>arraste-a</strong> do painel até o editor, recolhida ou expandida: cada uma das suas partituras abre na sua aba e a primeira é mostrada.",
           "Cada partitura tem seu próprio link (<code>?score=…</code>): ao recarregar a página ou abrir esse endereço no mesmo navegador, a mesma partitura volta."
         ],
         "tip": "Tudo continua salvo no seu navegador: fechar uma aba não apaga nada e as pastas só organizam."
@@ -1024,7 +1026,7 @@
       ],
       [
         "Arquivo",
-        "Crie pastas de partituras para mantê-las organizadas."
+        "Crie pastas de partituras para mantê-las organizadas e arraste uma até o editor para abrir todas."
       ],
       [
         "Músicas com várias vozes",

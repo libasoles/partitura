@@ -1332,6 +1332,33 @@ export function duplicateScore(s, aria) {
   return d.html(aria);
 }
 
+/** Opening a folder: dragged from the panel on the left onto the editor, each of its scores gets a tab. */
+export function openFolder(s, aria) {
+  const d = stage({ id: 'pro-open-folder', T: 11, h: 128, bottom: 108, staff: false });
+  const u = s.scoreUiStrings;
+  const DROP = 4.6;
+  const panel = 112;
+  const { tabX, frame, label } = tabStrip(d, { W: 62, x0: panel + 6 });
+  d.base(`<path d="M${d.w - panel - 6} 30H${d.w - 8}" stroke="var(--rule)" stroke-width="1" fill="none"/>`); // the strip's line, to the edge
+  const row = `<g transform="translate(8 0)" style="color:var(--ink)">${ico('folder', 12)}</g><text class="d-menutext" x="19" y="3.5" font-size="9.5" font-weight="700">${u.folderDefault}</text>`;
+  d.base(`<rect class="d-panel" x="2" y="2" width="${panel - 4}" height="${d.h - 4}" rx="6"/><text class="d-text" x="12" y="20" font-size="10" font-weight="700">${u.drawerTitle}</text>`);
+  const from = { x: 10, y: 44 };
+  d.base(`<g transform="translate(${from.x} ${from.y})">${row}</g>`);
+  const to = { x: 168, y: 72 };
+  // The folder travels with the pointer over the sign that marks where to drop it.
+  const zone = { x: panel + 8, y: 38, w: d.w - panel - 16, h: d.h - 46 };
+  d.add(zone.x, zone.y, `<rect width="${zone.w}" height="${zone.h}" rx="6" fill="#44c370" fill-opacity="0.2" stroke="#146c37" stroke-width="1.5" stroke-dasharray="5 4"/>`, between(2.2, DROP), { keep: false });
+  d.add(from.x, from.y, `<rect class="d-panel" x="-3" y="-10" width="100" height="20" rx="5"/>${row}`,
+    [[0, { o: 0, x: 0, y: 0 }], [2.0, { o: 0, x: 0, y: 0 }], [2.1, { o: 0.9 }], [4.2, { o: 0.9, x: to.x - from.x, y: to.y - from.y }], [DROP, { o: 0.9, x: to.x - from.x, y: to.y - from.y }], [DROP + 0.1, { o: 0 }]], { keep: false });
+  const name = (n) => `${s.scoreH1} ${n}`;
+  [1, 2, 3].forEach((n, i) => d.add(tabX(i), 0, (i ? '' : frame) + label(name(n), !i), spans(d, [DROP + i * 0.25])));
+  d.add(0, 0, d.lines(panel + 12, d.x1 - 8, d.bottom - 6 * SP), d.pop(DROP));
+  ['E4', 'G4', 'A4', 'G4'].forEach((n, i) => d.add(panel + 34 + i * 40, d.y(pitch(n)) - 2 * SP, noteInner(pitch(n), 'q'), d.pop(DROP)));
+  d.click(2.0, from.x + 30, from.y);
+  d.pointer([[0.6, 60, d.h - 20], ...visit(2.0, from.x + 30, from.y), [4.2, to.x + 30, to.y], [DROP, to.x + 30, to.y], [6.4, d.w - 30, d.h - 16]]);
+  return d.html(aria);
+}
+
 /**
  * Join or split staves. Join: two staves become one staff with both voices. Split: the reverse. The button opens its
  * popup, a box is ticked and the action button applies it.
