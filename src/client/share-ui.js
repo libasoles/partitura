@@ -1,5 +1,7 @@
 // The share button (ShareButton.astro), loaded by main.js only with a session: a score can be shared because it is in the
 // cloud. score-editor.js shows the button for the open score. Every score is private until its owner creates the link here.
+import { placeBeside } from './sidebar-popup.js';
+
 const COPIED_MS = 2000;
 
 async function call(uid, method) {
@@ -55,27 +57,17 @@ export function mountShare() {
     }
   }
 
-  function place() {
-    const anchor = button.getBoundingClientRect();
-    const view = document.documentElement;
-    // The button lives in the sidebar, often low on the page: the popup goes to its left and grows upward, so it never
-    // falls off the viewport (content changes after opening) nor covers the button that closes it.
-    popup.style.top = 'auto';
-    popup.style.bottom = `${Math.max(8, view.clientHeight - anchor.bottom)}px`;
-    popup.style.right = `${Math.max(16, view.clientWidth - anchor.left + 8)}px`;
-  }
-
   // The button opens and closes it natively (`popovertarget`); each opening asks for the state of the open score.
   let resuming = false;
   popup.addEventListener('beforetoggle', (event) => {
     if (event.newState !== 'open') return;
-    place();
+    placeBeside(button, popup);
     if (resuming) return;
     uid = window.scoreEditor.score.uid;
     show('loading');
     run('GET');
   });
-  window.addEventListener('resize', () => { if (popup.matches(':popover-open')) place(); });
+  window.addEventListener('resize', () => { if (popup.matches(':popover-open')) placeBeside(button, popup); });
 
   create.addEventListener('click', async () => {
     // What was just written has to be in the cloud: the link reads it from there.

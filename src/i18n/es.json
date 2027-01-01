@@ -82,6 +82,7 @@
   "scoreNewTab": "Nueva partitura",
   "scoreClear": "Borrar la partitura",
   "scoreDuplicate": "Duplicar la partitura",
+  "scoreDownload": "Descargar la partitura",
   "scoreUiStrings": {
     "titleLabel": "Título de la partitura",
     "untitledScore": "Sin título {n}",
@@ -741,7 +742,7 @@
           "Abrí el menú <strong>☰</strong> arriba a la derecha.",
           "<em>Cargar archivo…</em> abre un MusicXML (<code>.musicxml</code>, <code>.xml</code>) o un MIDI (<code>.mid</code>) y lo convierte en una partitura nueva.",
           "También podés <strong>arrastrar</strong> uno o varios archivos desde tu carpeta hasta la página: aparece un recuadro punteado, verde para MusicXML y MIDI y naranja para otros tipos. Cada archivo aceptado abre una pestaña nueva, conservando título y autor.",
-          "<em>Exportar</em> descarga la partitura: <strong>PDF</strong> para imprimir, <strong>MusicXML</strong> para MuseScore, Finale, Sibelius o Dorico y <strong>MIDI</strong> para escucharla en cualquier programa.",
+          "<em>Exportar</em>, o el icono {{icon:download}} de la barra derecha, descarga la partitura: <strong>PDF</strong> para imprimir, <strong>MusicXML</strong> para MuseScore, Finale, Sibelius o Dorico y <strong>MIDI</strong> para escucharla en cualquier programa.",
           "Si el PDF ocupa varias páginas, se numeran automáticamente; un PDF de una sola página no lleva número."
         ]
       },
