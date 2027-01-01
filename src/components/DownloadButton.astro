@@ -1,0 +1,21 @@
+---
+// Descargar la partitura abierta (PDF, MusicXML o MIDI): oculto en el HTML hasta que score-editor.js lo mueve a la barra
+// derecha, entre «duplicar» y «compartir». No exige sesión. Las descargas se conectan en site-actions.js.
+import { strings, type Locale } from '../i18n';
+import ExportIcon from './ExportIcon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const s = strings(Astro.props.locale);
+---
+
+<button type="button" class="score-palette-item tooltip" id="scoreDownload" aria-label={s.scoreDownload} data-tooltip={s.scoreDownload} aria-haspopup="true" popovertarget="downloadPopup" hidden>
+  <svg class="lucide" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+</button>
+<div class="download-popup" id="downloadPopup" popover="auto" role="group" aria-label={s.scoreDownload}>
+  <button type="button" id="downloadPdf"><ExportIcon format="pdf" class="lucide" />{s.ui.menuExportPdf}</button>
+  <button type="button" id="downloadXml"><ExportIcon format="xml" class="lucide" />{s.ui.menuExportXml}</button>
+  <button type="button" id="downloadMidi"><ExportIcon format="midi" class="lucide" />{s.ui.menuExportMidi}</button>
+</div>

@@ -86,6 +86,7 @@
   "scoreNewTab": "New score",
   "scoreClear": "Clear the score",
   "scoreDuplicate": "Duplicate the score",
+  "scoreDownload": "Download the score",
   "scoreUiStrings": {
     "titleLabel": "Score title",
     "untitledScore": "Untitled {n}",
@@ -745,7 +746,7 @@
           "Open the <strong>☰</strong> menu at the top right.",
           "<em>Load file…</em> opens a MusicXML (<code>.musicxml</code>, <code>.xml</code>) or a MIDI (<code>.mid</code>) file and turns it into a new score.",
           "You can also <strong>drag</strong> one or more files from your folder onto the page: a dotted box appears, green for MusicXML and MIDI and orange for other types. Each accepted file opens a new tab, keeping title and author.",
-          "<em>Export</em> downloads the score: <strong>PDF</strong> to print, <strong>MusicXML</strong> for MuseScore, Finale, Sibelius or Dorico, and <strong>MIDI</strong> to play it in any program.",
+          "<em>Export</em>, or the {{icon:download}} icon in the right sidebar, downloads the score: <strong>PDF</strong> to print, <strong>MusicXML</strong> for MuseScore, Finale, Sibelius or Dorico, and <strong>MIDI</strong> to play it in any program.",
           "Multi-page PDFs are numbered automatically; a single-page PDF has no page number."
         ]
       },

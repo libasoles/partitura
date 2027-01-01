@@ -1,5 +1,6 @@
 // Partitura's controls live in the site menu. Other hosts bind different controls.
 import { acceptsScoreFile } from './score-file-types.js';
+import { placeBeside } from './sidebar-popup.js';
 import { DEMOS, demoLink } from './demos.js';
 
 export function bindSiteActions(actions) {
@@ -80,7 +81,29 @@ export function bindSiteActions(actions) {
     window.addEventListener('blur', reset);
     document.addEventListener('dragend', reset);
   }
+  bindDownload(actions);
   document.getElementById('menuExportXml')?.addEventListener('click', () => actions.exportMusicXml());
   document.getElementById('menuExportMidi')?.addEventListener('click', () => actions.exportMidi());
   document.getElementById('menuExportPdf')?.addEventListener('click', (event) => actions.exportPdf(event.currentTarget));
+}
+
+// The download button of the right sidebar (DownloadButton.astro): the same exports as the menu, in a popup beside it.
+function bindDownload(actions) {
+  const button = document.getElementById('scoreDownload');
+  const popup = document.getElementById('downloadPopup');
+  if (!button || !popup) return;
+  popup.addEventListener('beforetoggle', (event) => {
+    if (event.newState !== 'open') return;
+    placeBeside(button, popup);
+    actions.warm();
+  });
+  window.addEventListener('resize', () => { if (popup.matches(':popover-open')) placeBeside(button, popup); });
+  const exports = { downloadPdf: actions.exportPdf, downloadXml: actions.exportMusicXml, downloadMidi: actions.exportMidi };
+  Object.entries(exports).forEach(([id, run]) => {
+    const option = document.getElementById(id);
+    option.addEventListener('click', () => {
+      popup.hidePopover();
+      run(option); // only the PDF uses the button, to disable it while it is being made
+    });
+  });
 }
