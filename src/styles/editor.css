@@ -337,7 +337,7 @@
 }
 
 /* Narrower screens wrap it onto more rows; these are the measured heights of the filled palette, step by step. */
-@media (max-width: 999px) { .score-palette:empty { min-height: 7.6rem; } }
+@media (max-width: 899px) { .score-palette:empty { min-height: 7.6rem; } }
 @media (max-width: 800px) { .score-palette:empty { min-height: 8.9rem; } }
 @media (max-width: 560px) { .score-palette:empty { min-height: 12.2rem; } }
 @media (max-width: 440px) { .score-palette:empty { min-height: 16.7rem; } }
@@ -773,6 +773,11 @@
 .score-stage[aria-busy="true"] {
   height: 53.1rem;
   overflow: hidden;
+}
+
+/* Tablets draw a 1008px sheet scaled down (TABLET_LAYOUT_WIDTH, score-editor.js); 12rem are the page margins. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .score-stage[aria-busy="true"] { height: calc((100vw - 12rem) * 0.843); }
 }
 
 /* A published demo already contains the full score, including without JavaScript. */

@@ -28,6 +28,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   const MOBILE_LAYOUT_WIDTH = 940; // same as WIDTH in src/lib/staff.js
   // From here the page has side margins (see editor.css) wide enough for the voices legend.
   const WIDE_PAGE = window.matchMedia('(min-width: 900px)');
+  // Between a phone and a desktop the sheet is too narrow for four measures with lyrics at full size: it is engraved as wide as
+  // the sheet of a 1200px page and drawn smaller, like on a phone.
+  const TABLET_PAGE = window.matchMedia('(min-width: 900px) and (max-width: 1199px)');
+  const TABLET_LAYOUT_WIDTH = 1008;
   const HISTORY_LIMIT = 100;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const t = JSON.parse(document.getElementById('scoreStrings').textContent);
@@ -1331,14 +1335,18 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // ---- dibujo -------------------------------------------------------------
 
+  // Ancho con el que se graba: el del escenario o, en tablets y telefonos, uno minimo que el CSS achica.
+  const minLayoutWidth = () => (TABLET_PAGE.matches ? TABLET_LAYOUT_WIDTH : WIDE_PAGE.matches ? 0 : MOBILE_LAYOUT_WIDTH);
+  const layoutWidth = (width) => Math.max(width, minLayoutWidth());
+
   // Las mismas opciones con las que se dibuja el escenario (la sonda de `clickTime` tiene que repartir el ancho igual).
   function currentLayoutOptions(width) {
-    return layoutOptions(WIDE_PAGE.matches ? width : Math.max(width, MOBILE_LAYOUT_WIDTH), score.showTabs && tabSpace ? { spacingSystem: Math.min(48, 12 + tabSpace), pageMarginBottom: 60 + tabSpace } : undefined);
+    return layoutOptions(layoutWidth(width), score.showTabs && tabSpace ? { spacingSystem: Math.min(48, 12 + tabSpace), pageMarginBottom: 60 + tabSpace } : undefined);
   }
 
-  // On a narrow screen CSS shrinks a MOBILE_LAYOUT_WIDTH drawing: whatever is placed in screen pixels has to shrink with it
+  // Where the drawing is engraved wider than the stage, CSS shrinks it: whatever is placed in screen pixels has to shrink with it
   // (the CSS reads it as `--score-scale`).
-  const drawnScale = () => (WIDE_PAGE.matches ? 1 : Math.min(1, stage.clientWidth / MOBILE_LAYOUT_WIDTH));
+  const drawnScale = () => stage.clientWidth / layoutWidth(stage.clientWidth);
 
   function layoutOptions(width, extra) {
     return Object.assign({
@@ -4685,13 +4693,13 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         M.moveMeasure(trial, d.from, before, row);
         const probe = newToolkit();
         try {
-          probe.setOptions(layoutOptions(stage.clientWidth, { noJustification: true }));
+          probe.setOptions(layoutOptions(layoutWidth(stage.clientWidth), { noJustification: true }));
           probe.loadData(M.toMusicXml(trial));
           const svg = new DOMParser().parseFromString(probe.renderToSVG(1), 'image/svg+xml');
           const paths = [...svg.querySelectorAll('g.system')][row]?.querySelectorAll('g.measure > g.staff > path');
           // Unjustified staff endpoints are in Verovio drawing units (10 per page unit).
           const ends = paths ? [...paths].map((p) => [...p.getAttribute('d').matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => +m[0])).flatMap((coords) => coords.filter((_, i) => i % 2 === 0)) : [];
-          const available = (Math.round(stage.clientWidth * 100 / SCALE) - 120) * 10;
+          const available = (Math.round(layoutWidth(stage.clientWidth) * 100 / SCALE) - 120) * 10;
           d.fit.set(row, ends.length > 0 && Math.max(...ends) - Math.min(...ends) <= available);
         } finally { probe.destroy(); }
       }
