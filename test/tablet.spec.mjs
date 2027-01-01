@@ -15,7 +15,7 @@ const header = (page) => page.evaluate(() => {
     oneRow: Math.max(...palette.map((r) => r.top)) < Math.min(...palette.map((r) => r.bottom)),
     palette: Math.max(...palette.map((r) => r.right)),
     tabs: Math.max(...boxes('#scoreTabs > :not(.score-tab-break)').map((r) => r.right)),
-    tools: Math.min(...boxes('#scoreShare, #account, #siteMenu').map((r) => r.left)),
+    tools: Math.min(...boxes('#account, #siteMenu').map((r) => r.left)),
   };
 });
 

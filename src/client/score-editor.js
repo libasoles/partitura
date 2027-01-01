@@ -7162,6 +7162,15 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const duplicate = document.getElementById('scoreDuplicate');
     duplicate.classList.replace('score-download', 'score-palette-item');
     clear.after(duplicate);
+    // Share sits under duplicate (desktop: the header no longer carries it). Its popup is anchored to the button wherever it is.
+    const share = document.getElementById('scoreShare');
+    if (share) {
+      share.classList.replace('share-button', 'score-palette-item');
+      share.classList.add('tooltip');
+      share.dataset.tooltip = share.getAttribute('aria-label');
+      share.removeAttribute('title');
+      duplicate.after(share);
+    }
 
     const title = document.createElement('h2');
     title.className = 'score-settings-heading-main';

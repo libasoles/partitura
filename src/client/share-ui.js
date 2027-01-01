@@ -57,8 +57,12 @@ export function mountShare() {
 
   function place() {
     const anchor = button.getBoundingClientRect();
-    popup.style.top = `${anchor.bottom + 5}px`;
-    popup.style.right = `${Math.max(16, document.documentElement.clientWidth - anchor.right)}px`;
+    const view = document.documentElement;
+    // The button lives in the sidebar, often low on the page: the popup goes to its left and grows upward, so it never
+    // falls off the viewport (content changes after opening) nor covers the button that closes it.
+    popup.style.top = 'auto';
+    popup.style.bottom = `${Math.max(8, view.clientHeight - anchor.bottom)}px`;
+    popup.style.right = `${Math.max(16, view.clientWidth - anchor.left + 8)}px`;
   }
 
   // The button opens and closes it natively (`popovertarget`); each opening asks for the state of the open score.
