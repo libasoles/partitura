@@ -10,7 +10,10 @@ test('Shift+Tab completes the selected staff, supports undo, and Tab only fills 
   await page.goto('/es/');
   await expect(page.locator('[id="e0-0"]')).toBeVisible();
   const select = async (staff, mi = 0) => {
-    const box = await page.locator(`[id="m${mi}"] > g.staff`).nth(staff).locator(':scope > path').last().boundingBox();
+    const line = page.locator(`[id="m${mi}"] > g.staff`).nth(staff).locator(':scope > path').last();
+    // The lower staff can start below the window, where a click by coordinates hits nothing.
+    await line.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const box = await line.boundingBox();
     await page.mouse.click(box.x + box.width * 0.85, box.y + box.height / 2);
   };
   const measure = () => page.evaluate(() => window.scoreEditor.score.rows[0][0]);

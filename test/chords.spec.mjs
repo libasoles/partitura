@@ -4,7 +4,7 @@ async function guitar(page) {
   await page.goto('/es/');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await page.locator('#scoreSettingsToggle').click();
-  await page.locator('#scoreSettingsPopup').getByRole('group', { name: 'Instrumento' }).getByRole('radio', { name: 'Guitarra' }).check({ force: true });
+  await page.locator('#scoreSettingsPopup').getByRole('group', { name: 'Instrumento' }).locator('label').filter({ hasText: 'Guitarra' }).click();
   await page.keyboard.press('Escape');
 }
 

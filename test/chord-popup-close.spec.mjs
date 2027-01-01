@@ -4,16 +4,17 @@ async function guitar(page) {
   await page.goto('/es/');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await page.locator('#scoreSettingsToggle').click();
-  await page.locator('#scoreSettingsPopup').getByRole('group', { name: 'Instrumento' }).getByRole('radio', { name: 'Guitarra' }).check({ force: true });
+  await page.locator('#scoreSettingsPopup').getByRole('group', { name: 'Instrumento' }).locator('label').filter({ hasText: 'Guitarra' }).click();
   await page.keyboard.press('Escape');
 }
 
+// La herramienta Am de la paleta, colocada sobre el primer compas, abre el campo del nombre.
 async function writeChord(page, name) {
-  const staff = await page.locator('#scoreStage g.measure').first().locator(':scope > g.staff > path').first().boundingBox();
-  const second = await page.locator('#scoreStage g.measure').first().locator(':scope > g.staff > path').nth(1).boundingBox();
-  const x = staff.x + staff.width / 2, y = staff.y - 4.5 * (second.y - staff.y);
-  await page.mouse.move(x, y);
-  await page.mouse.click(x, y);
+  await page.locator('[data-tool="chord"]').click({ position: { x: 5, y: 5 } });
+  const lines = page.locator('#scoreStage g.measure').first().locator(':scope > g.staff > path');
+  const staff = await lines.first().boundingBox();
+  const middle = await lines.nth(2).boundingBox();
+  await page.mouse.click(middle.x + 200, middle.y);
   await page.locator('.score-chord-draft').fill(name);
   await page.locator('.score-chord-draft').press('Enter');
   return staff;

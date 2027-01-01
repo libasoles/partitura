@@ -266,7 +266,10 @@ test('neutral clicks keep the cursor at the exact playback position after waitin
   await page.waitForTimeout(1100);
   await expect(hint).toBeVisible();
   expect(await hint.evaluate((node) => Number(getComputedStyle(node).opacity))).toBeCloseTo(0.8);
+  // The score is redrawn a moment after a resize (debounced): wait for it, so nothing is measured on a detached staff.
+  await page.locator('[id="m0"]').evaluate((node) => { node.dataset.beforeResize = '1'; });
   await page.setViewportSize({ width: 1300, height: 1000 });
+  await expect(page.locator('[id="m0"]:not([data-before-resize])')).toHaveCount(1);
   await expect(hint).toBeVisible();
   await page.locator('#scorePlayback').click();
   const cursor = page.locator('.score-playback-cursor');
@@ -336,6 +339,9 @@ for (const instrument of ['piano', 'guitar']) {
     page.on('request', (request) => { if (request.url().includes('score-playback')) playerRequests.push(request.url()); });
     page.on('pageerror', (error) => errors.push(error.message));
     await open(page, instrument);
+    // Once playback is on, the editor preloads the active sound when the browser is idle. Here it never is, so the
+    // samples can only come from pressing play.
+    await page.evaluate(() => { window.requestIdleCallback = () => 0; });
     await expect(page.locator('#scorePlayback')).toBeHidden();
     expect(audioRequests).toHaveLength(0);
     await enable(page);
@@ -396,17 +402,20 @@ test('voices: the Ajustes sound selector defaults to Chorale, is voices-only and
   await asPro(page);
   await page.goto('/es/');
   await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
+  // The editor preloads only the active sound while idle. Each preload is awaited, so the list of requests is exact.
+  const files = () => audioRequests.map((url) => url.split('/').at(-1));
+  await expect.poll(files).toEqual(['choir-chorale.json']);
   await page.locator('#scoreSettingsToggle').click();
   await expect(page.getByRole('radio', { name: 'Chorale', exact: true })).toBeChecked();
   await page.locator('label:has(input[name="scoreInstrument"][value="piano"])').click();
   await expect(page.getByRole('radio', { name: 'Oh', exact: true })).toBeHidden();
+  await expect.poll(files).toEqual(['choir-chorale.json', 'piano.json']);
   await page.locator('.score-settings-radio').filter({ hasText: /^Voces$/ }).click();
   await page.locator('.score-settings-radio').filter({ hasText: /^Oh$/ }).click();
   await page.keyboard.press('Escape');
   await page.locator('#scorePlayback').click();
   await expect(page.locator('#scorePlayback')).toHaveAccessibleName('Pausar');
-  expect(audioRequests).toHaveLength(1);
-  expect(audioRequests[0]).toContain('/choir-oh.json');
+  expect(files()).toEqual(['choir-chorale.json', 'piano.json', 'choir-oh.json']);
 });
 
 test('playback preference persists; disabling or changing document cancels audio', async ({ page }) => {
@@ -434,8 +443,9 @@ test('playback preference persists; disabling or changing document cancels audio
 
 test('a failed sound download can be retried', async ({ page }) => {
   await open(page);
-  await enable(page);
+  // Before enabling playback, or the idle preload could download the sound first.
   await page.route('**/audio/**', (route) => route.fulfill({ status: 503, body: '' }));
+  await enable(page);
   const button = page.locator('#scorePlayback');
   await button.click();
   await expect(button).toHaveAccessibleName('Reproducir');
@@ -447,10 +457,11 @@ test('a failed sound download can be retried', async ({ page }) => {
 
 test('changing instrument while sounds load prevents stale playback', async ({ page }) => {
   await open(page);
-  await enable(page);
   let release;
   const pending = new Promise((resolve) => { release = resolve; });
+  // Before enabling playback, or the idle preload could download the sound first.
   await page.route('**/audio/**', async (route) => { await pending; await route.continue(); });
+  await enable(page);
   const button = page.locator('#scorePlayback');
   try {
     await button.click();

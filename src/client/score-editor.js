@@ -6514,6 +6514,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function playbackSnapshotOf(document) {
     const clean = M.clone(document);
     M.pruneLower(clean);
+    // La fecha de guardado no es música: sin esto, guardar un cambio de tempo cancelaba el play que aún cargaba.
+    delete clean.updated;
     return JSON.stringify(clean);
   }
   // Settings can change while samples load; prepare the latest sound and tempo.
@@ -7905,7 +7907,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       sounds.forEach((radio) => { radio.checked = M.soundOf(score) === radio.value; });
       intervalModes.forEach((radio) => { radio.checked = M.intervalModeOf(score) === radio.value; });
       refreshTonic();
-      guitarCard.hidden = !M.choir || M.instrumentOf(score) !== 'guitar';
+      guitarCard.hidden = !isPro() || !M.choir || M.instrumentOf(score) !== 'guitar';
       partsSlider.max = String(M.partsCapOf(score)); // una demo admite mas voces: antes que el valor, que se recorta al tope
       partsSlider.value = String(M.partsOf(score));
       showParts();

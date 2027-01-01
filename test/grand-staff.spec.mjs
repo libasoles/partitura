@@ -29,10 +29,10 @@ test('a piano score is drawn as a grand staff, a guitar score as one staff', asy
   await expect(page.locator('#scoreStage g.system').first().locator('g.grpSym')).toHaveCount(1);
   await expect(page.locator('[id="m0"] > g.staff')).toHaveCount(2);
   await page.locator('#scoreSettingsToggle').click();
-  await page.locator('#scoreSettingsPopup').getByRole('radio', { name: 'Guitarra' }).check();
+  await page.locator('#scoreSettingsPopup').getByRole('group', { name: 'Instrumento' }).locator('label').filter({ hasText: 'Guitarra' }).click();
   await expect(page.locator('[id="m0"] > g.staff')).toHaveCount(1);
   await expect(page.locator('#scoreStage g.grpSym')).toHaveCount(0);
-  await page.locator('#scoreSettingsPopup').getByRole('radio', { name: 'Piano' }).check();
+  await page.locator('#scoreSettingsPopup').getByRole('group', { name: 'Instrumento' }).locator('label').filter({ hasText: 'Piano' }).click();
   await expect(page.locator('[id="m0"] > g.staff')).toHaveCount(2);
 });
 
@@ -115,7 +115,10 @@ test('selection, move, duplicate and copy/paste work in the lower staff', async 
   await open(page);
   await dropQuarter(page, await staffLine(page, 1, 2));
   const note = page.locator('[id="l0-0"] .notehead');
-  await note.click();
+  // A real click at the notehead's centre: the staff line drawn over it fails Playwright's actionability check.
+  await note.scrollIntoViewIfNeeded();
+  const head = await note.boundingBox();
+  await page.mouse.click(head.x + head.width / 2, head.y + head.height / 2);
   await expect(page.locator('[id="l0-0"]')).toHaveClass(/is-selected/);
 
   // Arrow up moves the selected note one step.
@@ -130,6 +133,7 @@ test('selection, move, duplicate and copy/paste work in the lower staff', async 
   expect(saved.rows[0][0]).toHaveLength(0);
 
   // Dragging a lower-staff note onto the upper staff moves it there.
+  await page.locator('[id="l0-1"] .notehead').scrollIntoViewIfNeeded();
   const from = await page.locator('[id="l0-1"] .notehead').boundingBox();
   const to = await staffLine(page, 0, 2, 0);
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
