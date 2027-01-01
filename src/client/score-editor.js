@@ -1337,7 +1337,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function auditionColumn(list) {
     const refs = list.filter((ref) => { const ev = eventAt(ref); return ev && !ev.rest; });
     if (!refs.length) return;
-    const start = (ref) => measureOffset(0, ref.mi) + M.onsets(laneOf(ref)[ref.mi])[ref.i];
+    const origins = playOrigins();
+    const start = (ref) => origins[ref.mi] + M.onsets(laneOf(ref)[ref.mi])[ref.i];
     const first = Math.min(...refs.map(start));
     const midis = [...new Set(refs.filter((ref) => start(ref) === first)
       .map((ref) => measurePitches(score, M, laneOf(ref)[ref.mi], ref.mi)[ref.i]?.midi)
@@ -2478,6 +2479,12 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     let time = 0;
     for (let k = mi; k < last; k += 1) time += M.capacity(score, k);
     return time;
+  }
+
+  // Inicio de cada compás al sonar: uno excedido dura toda su música (`M.playLengths`).
+  function playOrigins() {
+    let time = 0;
+    return M.playLengths(score).map((length) => { const start = time; time += length; return start; });
   }
 
   function barrePoint(mi, time) {
@@ -6113,7 +6120,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   function noteToHarmonize() {
     if (!selected || selected === justWritten || lyricOnly || activeItem) return null;
-    const start = (ref) => measureOffset(0, ref.mi) + M.onsets(laneOf(ref)[ref.mi])[ref.i];
+    const origins = playOrigins();
+    const start = (ref) => origins[ref.mi] + M.onsets(laneOf(ref)[ref.mi])[ref.i];
     return picks().filter((ref) => eventAt(ref) && !eventAt(ref).rest).sort((a, b) => start(a) - start(b))[0] || null;
   }
 
@@ -6244,7 +6252,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (!target || d.insert || d.pattern || d.item) return;
     const refs = (d.group?.length > 1 ? d.group : [d.from]).filter((ref) => { const ev = ref && eventAt(ref); return ev && !ev.rest; });
     if (!refs.length) return;
-    const start = (ref) => measureOffset(0, ref.mi) + M.onsets(laneOf(ref)[ref.mi])[ref.i];
+    const origins = playOrigins();
+    const start = (ref) => origins[ref.mi] + M.onsets(laneOf(ref)[ref.mi])[ref.i];
     const first = Math.min(...refs.map(start));
     const column = refs.filter((ref) => start(ref) === first);
     const pitches = (dn, mi) => [...new Set(column.map((ref) => {
@@ -6267,13 +6276,14 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // Las notas elegidas forman un tramo seguido: en cada pentagrama, ninguna nota sin elegir empieza entre la primera y la ultima.
   function selectionIsRun() {
+    const origins = playOrigins();
     const chosen = new Set(picks().map((ref) => M.staffOf(ref) + ':' + ref.mi + ':' + ref.i));
     const byStaff = new Map();
     picks().forEach((ref) => {
       const event = eventAt(ref);
       if (!event || event.rest) return;
       const staff = M.staffOf(ref);
-      const start = measureOffset(0, ref.mi) + M.onsets(laneOf(ref)[ref.mi])[ref.i];
+      const start = origins[ref.mi] + M.onsets(laneOf(ref)[ref.mi])[ref.i];
       const range = byStaff.get(staff) || { from: Infinity, to: -Infinity };
       range.from = Math.min(range.from, start);
       range.to = Math.max(range.to, start + M.length(event));
@@ -6283,7 +6293,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const starts = M.onsets(measure);
       return measure.every((event, i) => {
         if (event.rest || chosen.has(staff + ':' + mi + ':' + i)) return true;
-        const start = measureOffset(0, mi) + starts[i];
+        const start = origins[mi] + starts[i];
         return start < from || start >= to;
       });
     }));
@@ -6294,9 +6304,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const refs = picks().filter((ref) => { const event = eventAt(ref); return event && !event.rest; });
     if (!refs.length) return false;
     const seconds = 60 / (score.tempo || 120) / M.DIVISIONS;
+    const origins = playOrigins();
     const notes = refs.map((ref) => ({
       midi: measurePitches(score, M, laneOf(ref)[ref.mi], ref.mi)[ref.i]?.midi,
-      start: measureOffset(0, ref.mi) + M.onsets(laneOf(ref)[ref.mi])[ref.i],
+      start: origins[ref.mi] + M.onsets(laneOf(ref)[ref.mi])[ref.i],
       end: 0,
       length: M.length(eventAt(ref)),
     })).filter((note) => note.midi !== undefined);
@@ -6322,15 +6333,15 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function playbackOffset(mi, at = 0) {
     // Con repeticiones, un compás suena más de una vez: se usa su primera aparición.
     const slot = M.playSlots(score).find((s) => s.mi === mi);
-    const pickup = slot && slot.end - slot.start < M.capacity(score, mi);
+    const pickup = slot && slot.end - slot.start < M.playLengths(score)[mi];
     const local = pickup ? Math.max(0, Math.min(slot.end - slot.start, at - (slot.offset || 0))) : at;
-    return ((slot ? slot.start : measureOffset(0, mi)) + local) * 60 / (score.tempo || 120) / M.DIVISIONS;
+    return ((slot ? slot.start : playOrigins()[mi]) + local) * 60 / (score.tempo || 120) / M.DIVISIONS;
   }
 
   function activePlaybackPosition() {
     rememberPlaybackMeasure(null);
     const mi = Math.min(playbackActivityMeasure ?? 0, M.measures(score).length - 1);
-    return playbackOffset(mi, Math.min(playbackActivityAt, M.capacity(score, mi)));
+    return playbackOffset(mi, Math.min(playbackActivityAt, M.playLengths(score)[mi]));
   }
 
   function playbackPositionAt(event, mi) {
@@ -6344,7 +6355,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       const a = anchors[i - 1], b = anchors[i];
       if (x <= b.x) return a.time + (b.time - a.time) * (x - a.x) / (b.x - a.x);
     }
-    return M.capacity(score, mi);
+    return anchors[anchors.length - 1].time;
   }
 
   function playbackMeasureAt(event) {
@@ -6431,8 +6442,9 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function measurePlayback() {
     const origin = stage.getBoundingClientRect();
     let start = 0;
+    const lengths = M.playLengths(score);
     playbackLayout = layout.map((bounds, mi) => {
-      const duration = M.capacity(score, mi);
+      const duration = lengths[mi];
       const columns = new Map();
       for (let staff = 0; staff < M.stavesOf(score); staff += 1) {
         const measure = M.measures(score, staff)[mi] || [];

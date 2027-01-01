@@ -592,3 +592,31 @@ test('tempo changes while samples load use the latest tempo without cancelling p
   expect(advanced).toBeGreaterThan(5);
   expect(advanced).toBeLessThan(10);
 });
+
+test('an overfull bar plays every note in full before the next bar, and the playhead crosses it', async ({ page }) => {
+  const e = (n) => ({ d: 'e', n });
+  await open(page, 'guitar', { meter: '6/8', tempo: 120, lower: undefined, rows: [[
+    [e(36), e(35), e(34), { d: 'q', n: 33 }, e(34), e(35)], [e(36), e(36), e(39)],
+  ]] });
+  await enable(page);
+  await page.locator('#scorePlayback').click();
+  await expect.poll(() => page.evaluate(() => window.audioStarts.length)).toBe(9);
+  const starts = await page.evaluate(() => window.audioStarts.map(({ args }) => args[0]));
+  const offsets = starts.map((start) => +(start - starts[0]).toFixed(2));
+  expect(offsets).toEqual([0, 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2, 2.25]);
+  // The extra eighth (divisions 72 to 84) still belongs to the first bar.
+  const seen = await page.evaluate(async () => {
+    const marks = [];
+    while (marks.length < 400) {
+      const cursor = document.querySelector('.score-playback-cursor');
+      if (cursor) marks.push([Number(cursor.dataset.time), cursor.dataset.measure]);
+      if (marks.at(-1)?.[0] > 90) break;
+      await new Promise(requestAnimationFrame);
+    }
+    return marks;
+  });
+  const extra = seen.filter(([time]) => time >= 72 && time < 84);
+  expect(extra.length).toBeGreaterThan(0);
+  expect(extra.every(([, measure]) => measure === '0')).toBe(true);
+  expect(seen.at(-1)[1]).toBe('1');
+});
