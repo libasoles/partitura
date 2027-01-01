@@ -3005,6 +3005,7 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .scores-drawer-folder-head[draggable='true'] { cursor: grab; }
 .scores-drawer-folder-head:not([draggable='true']) .scores-drawer-grip { visibility: hidden; }
 .scores-drawer-folder-head.is-dragging { opacity: 0.4; }
+.scores-drawer-ghost { position: fixed; top: -10rem; left: 0; display: inline-flex; align-items: center; gap: 0.5rem; width: max-content; max-width: 22rem; padding: 0.4rem 0.7rem; border: 1px solid var(--rule); border-radius: 0.4rem; background: var(--paper); color: var(--ink); white-space: nowrap; }
 .scores-drawer-dropzone { left: calc(min(24rem, 100vw) + 1rem); }
 .scores-drawer-dropzone[hidden] { display: none; }
 .scores-drawer-dropzone.is-over { border-style: solid; background: rgb(68 195 112 / 40%); }

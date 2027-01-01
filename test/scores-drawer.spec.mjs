@@ -142,7 +142,19 @@ test('Pro: a folder dragged onto the editor opens all its scores, collapsed or n
   // Expanded.
   await closeTabs();
   await expect(tabs).toHaveCount(1);
+  await page.evaluate(() => {
+    const original = DataTransfer.prototype.setDragImage;
+    DataTransfer.prototype.setDragImage = function (node, ...rest) {
+      window.dragImage = { text: node.textContent, icons: node.querySelectorAll('svg').length, width: node.offsetWidth };
+      return original.call(this, node, ...rest);
+    };
+  });
   await drop();
+  // The drag image is only the folder icon and its name.
+  const image = await page.evaluate(() => window.dragImage);
+  expect(image).toMatchObject({ text: 'Coros', icons: 1 });
+  expect(image.width).toBeGreaterThan(40);
+  await expect(drawer.locator('.scores-drawer-ghost')).toHaveCount(0);
   await expect(tabs).toHaveCount(3);
   await expect(page.locator('#scoreTitle')).toHaveValue('S2');
   await expect(drawer).toBeVisible();
