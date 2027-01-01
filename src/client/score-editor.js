@@ -740,6 +740,17 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     setPicks(list, true);
   }
 
+  // Dos voces con el mismo ritmo pueden compartir una barra dibujada (`shareStems`): las figuras de cada una, por separado.
+  function beamLines(refs) {
+    const lines = new Map();
+    refs.forEach((ref) => {
+      const lane = M.voices(laneOf(ref)[ref.mi]).findIndex((voice) => voice.groups.some((g) => g.indices.includes(ref.i)));
+      const key = staffOf(ref) + ':' + lane;
+      lines.set(key, [...(lines.get(key) || []), ref]);
+    });
+    return [...lines.values()];
+  }
+
   function togglePick(ref) {
     const list = picks().slice();
     const k = list.findIndex((p) => same(p, ref));
@@ -1284,8 +1295,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       return;
     }
     if (selectedBeam) {
-      const refs = selectedBeam.refs;
-      change(() => M.applySelection(score, refs, 'unbeam'));
+      const lines = beamLines(selectedBeam.refs);
+      change(() => { lines.forEach((refs) => M.applySelection(score, refs, 'unbeam')); });
       return;
     }
     const list = picks().filter(eventAt);
@@ -1525,7 +1536,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     stage.style.setProperty('--score-scale', drawnScale());
     // On a phone the demo keeps the layout the server drew (a wide page scaled down by CSS), not a cramped one at screen width.
     toolkit.setOptions(currentLayoutOptions(width));
-    const xml = M.toMusicXml(M.transposedForDisplay(score));
+    const xml = M.toMusicXml(M.transposedForDisplay(score), { sharedStems: true });
     toolkit.loadData(xml);
     tuningPopup.hidePopover();
     meterPopup.hidePopover();
@@ -4171,7 +4182,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function drawnX(trial, staff, mi, index, ev) {
     probeToolkit = probeToolkit || newToolkit();
     probeToolkit.setOptions(currentLayoutOptions(stage.clientWidth));
-    probeToolkit.loadData(M.toMusicXml(M.transposedForDisplay(trial)));
+    probeToolkit.loadData(M.toMusicXml(M.transposedForDisplay(trial), { sharedStems: true }));
     const svg = new DOMParser().parseFromString(probeToolkit.renderToSVG(1), 'image/svg+xml');
     const { first, last } = M.rowOf(trial, mi);
     const original = [];
@@ -4634,7 +4645,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const beam = event.target.closest('g.beam');
     if (beam && event.target.matches('polygon') && event.target.parentElement === beam && !activeItem) {
       const refs = [...beam.querySelectorAll('g.note, g.rest')].map(refOfNode).filter(Boolean);
-      if (M.selectionActions(score, refs).includes('unbeam')) {
+      if (refs.length && beamLines(refs).every((line) => M.selectionActions(score, line).includes('unbeam'))) {
         event.preventDefault();
         setPicks([]);
         clearBarSelection();
@@ -4706,7 +4717,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         const probe = newToolkit();
         try {
           probe.setOptions(layoutOptions(layoutWidth(stage.clientWidth), { noJustification: true }));
-          probe.loadData(M.toMusicXml(trial));
+          probe.loadData(M.toMusicXml(trial, { sharedStems: true }));
           const svg = new DOMParser().parseFromString(probe.renderToSVG(1), 'image/svg+xml');
           const paths = [...svg.querySelectorAll('g.system')][row]?.querySelectorAll('g.measure > g.staff > path');
           // Unjustified staff endpoints are in Verovio drawing units (10 per page unit).
@@ -5190,7 +5201,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     };
     if (!previewToolkit) previewToolkit = newToolkit();
     previewToolkit.setOptions(layoutOptions(420, { breaks: 'none', pageMarginLeft: 10, pageMarginRight: 10, pageMarginTop: 10, pageMarginBottom: 10 }));
-    previewToolkit.loadData(M.toMusicXml(sample));
+    previewToolkit.loadData(M.toMusicXml(sample, { sharedStems: true }));
     const svg = document.importNode(new DOMParser().parseFromString(previewToolkit.renderToSVG(1), 'image/svg+xml').documentElement, true);
     svg.setAttribute('aria-hidden', 'true');
     svg.classList.add('score-problems-sketch');
@@ -5350,7 +5361,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     // `instrument` fija un solo pentagrama: la muestra es de una clave.
     const sample = { clef, fifths, meter, instrument: 'guitar', rows: [[[]]] };
     previewToolkit.setOptions(layoutOptions(300));
-    previewToolkit.loadData(M.toMusicXml(sample));
+    previewToolkit.loadData(M.toMusicXml(sample, { sharedStems: true }));
     const doc = new DOMParser().parseFromString(previewToolkit.renderToSVG(1), 'image/svg+xml');
     const staff = doc.querySelector('g.staff');
     const svg = document.createElementNS(SVG_NS, 'svg');
@@ -6960,11 +6971,12 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       link.classList.toggle('is-voice-on', !!start && start.classList.contains('is-voice-on'));
       if (start?.dataset.voice) link.dataset.voice = start.dataset.voice;
     });
-    // Las barras viven fuera de las notas: toman la voz de la primera nota que agrupan.
+    // Las barras viven fuera de las notas: toman la voz de las notas que agrupan. Una compartida por dos voces queda en negro.
     stage.querySelectorAll('g.beam').forEach((beam) => {
       const first = beam.querySelector('g.note[data-voice]');
-      beam.classList.toggle('is-voice-on', !!first && first.classList.contains('is-voice-on'));
-      if (first) beam.dataset.voice = first.dataset.voice;
+      const shared = !!first && [...beam.querySelectorAll('g.note[data-voice]')].some((note) => note.dataset.voice !== first.dataset.voice);
+      beam.classList.toggle('is-voice-on', !!first && !shared && first.classList.contains('is-voice-on'));
+      if (first && !shared) beam.dataset.voice = first.dataset.voice;
     });
     if (!voiceLegend.isConnected) stage.appendChild(voiceLegend);
     alignVoiceLegend();
@@ -7069,7 +7081,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     sample.rows = [M.measures(sample).slice(0, span)];
     if (!previewToolkit) previewToolkit = newToolkit();
     previewToolkit.setOptions(layoutOptions(900, { breaks: 'none', minLastJustification: 1, pageMarginLeft: 10, pageMarginRight: 10, pageMarginTop: 10, pageMarginBottom: 10 }));
-    previewToolkit.loadData(M.toMusicXml(sample));
+    previewToolkit.loadData(M.toMusicXml(sample, { sharedStems: true }));
     const svg = document.importNode(new DOMParser().parseFromString(previewToolkit.renderToSVG(1), 'image/svg+xml').documentElement, true);
     svg.setAttribute('aria-hidden', 'true');
     wrap.appendChild(svg);

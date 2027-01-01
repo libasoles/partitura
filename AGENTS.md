@@ -151,7 +151,9 @@ Con voces elegidas en la leyenda y la herramienta Voces activa, play reproduce s
 
 ### Dirección de las plicas
 
-- Con notas elegidas, <kbd>Option</kbd>/<kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> fija sus plicas hacia arriba o abajo (`M.setStems`; campo `stem: 'up' | 'down'` por nota, solo notas, lo conserva `sanitize`; se deshace). No cambia la altura (las flechas solas siguen moviéndola). Al exportar, `<stem>` de la nota manda sobre la convención por voz y sobre `score.stems`; en un acorde vale la dirección elegida en cualquiera de sus notas. No hay atajo para volver a la dirección automática. Tests: `test/stems.test.mjs` y `test/stems.spec.mjs`.
+- Con notas elegidas, <kbd>Option</kbd>/<kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> fija sus plicas hacia arriba o abajo (`M.setStems`; campo `stem: 'up' | 'down'` por nota, solo notas, lo conserva `sanitize`; se deshace). No cambia la altura (las flechas solas siguen moviéndola). Al exportar, `<stem>` de la nota manda sobre la convención por voz y sobre `score.stems`; en un acorde vale la dirección elegida en cualquiera de sus notas. No hay atajo para volver a la dirección automática.
+- **Plicas compartidas** (`shareStems` en `score-model.js`, opción `sharedStems` de `toMusicXml`): con tres o más voces, las que llevan la plica hacia el mismo lado y tienen el mismo ritmo se graban como un acorde, con una sola plica y barra (antes se superponían y se cruzaban). Se decide por tramos: grupo barrado, grupo irregular o figura suelta; no se comparte si difieren el ritmo, la barra o la dirección, si hay silencios o ligaduras de expresión, ni si repiten la línea. Es solo dibujo (pantalla, sondas y PDF): el modelo, el audio, la leyenda y el MusicXML exportado conservan cada voz. Una barra compartida va en negro y Suprimir la quita en ambas voces (`beamLines`). Tests: `test/shared-stems.test.mjs` y `test/shared-stems.spec.mjs`.
+- Tests de la dirección: `test/stems.test.mjs` y `test/stems.spec.mjs`.
 
 ### Teclado MIDI
 
