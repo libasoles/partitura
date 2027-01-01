@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
 
+// The editor selects by coordinates: a staff line can cover the notehead, so the click goes to its centre.
+async function clickHead(page, id) {
+  const head = page.locator(`[id="${id}"] .notehead`);
+  await head.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const box = await head.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
 for (const staff of [0, 1]) {
   test(`Cmd+vertical arrows duplicate a melody by a third in staff ${staff}, select copies and undo`, async ({ page }) => {
     await page.goto('/es/');
@@ -13,7 +21,7 @@ for (const staff of [0, 1]) {
       window.scoreEditor.render();
     }, staff);
     const prefix = staff ? 'l' : 'e';
-    await page.locator(`[id="${prefix}0-0"] .notehead`).click();
+    await clickHead(page, `${prefix}0-0`);
     await page.locator('#scoreStage').focus();
     for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowRight');
     await expect(page.locator('#scoreStage g.note.is-selected')).toHaveCount(4);
@@ -48,7 +56,7 @@ for (const staff of [0, 1]) {
       await page.keyboard.press('ControlOrMeta+z');
       await expect(page.locator('#scoreStage g.note')).toHaveCount(4);
       // Undo clears the selection; select the original line again for the next direction.
-      await page.locator(`[id="${prefix}0-0"] .notehead`).click();
+      await clickHead(page, `${prefix}0-0`);
       await page.locator('#scoreStage').focus();
       for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowRight');
     }

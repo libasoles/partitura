@@ -21,6 +21,11 @@
 
 - `npm run build` genera el sitio estático y sus archivos comprimidos.
 - `npm test` verifica el HTML generado y debe ejecutarse después del build cuando corresponda al cambio.
+- **La suite de tests debe estar siempre verde y andando**: `npm test` y `npm run test:browser` completos, sin fallos, antes de mergear a `main`. CI solo corre `npm test`, así que los de navegador hay que correrlos en local.
+  - Un cambio que altera un comportamiento, un texto o la posición de un control actualiza sus tests en el mismo commit.
+  - Ante un test rojo, averiguar primero si es un bug del editor (se arregla el editor) o un test desactualizado (se arregla el test, conservando lo que comprueba). No saltearlo, borrarlo ni aflojar sus aserciones para que pase, ni darlo por «ya fallaba de antes».
+  - Los tests no dependen de un puerto fijo (usar rutas relativas a `baseURL`) ni de que algo quede dentro de la ventana por casualidad: desplazar hasta el elemento antes de usar coordenadas.
+  - Opciones (`PW_PORT`, `PW_NO_BUILD`): `docs/desarrollo.md`.
 
 ## Arquitectura y decisiones internas
 

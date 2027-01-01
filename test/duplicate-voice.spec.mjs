@@ -42,7 +42,8 @@ test('Pro: with several voices a popup anchored to the button picks which to dup
   await picker.locator('.score-voice-picker-confirm').click();
   await expect(page.locator('#scoreStage g.note')).toHaveCount(5);
   const voices = await page.evaluate(() => [1, 2, 3, 4, 5].map((v) => window.scoreEditor.score.rows[0][0].filter((ev) => ev.v === v).map((ev) => ev.n)));
-  expect(voices).toEqual([[40], [34], [38], [32], [25]]);
+  // The existing voices keep their numbers; the copies take new ones below them.
+  expect(voices).toEqual([[40], [34], [25], [38], [32]]);
 });
 
 test('Pro: with a voice chosen in the legend only that voice is duplicated, without the popup', async ({ page }) => {

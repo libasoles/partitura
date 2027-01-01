@@ -31,8 +31,11 @@ test('the selected choir fonts and piano/guitar sounds load on demand and can be
   await page.locator('#scoreSettingsToggle').click();
   for (const { name } of ARCHIVE_CHOIRS) await expect(page.getByRole('radio', { name, exact: true })).toHaveCount(1);
   await expect(page.getByText('Sonidos', { exact: true })).toBeVisible();
-  await expect(page.locator('input[name="scoreSound"]')).toHaveCount(10);
-  expect(requests).toHaveLength(0);
+  await expect(page.locator('input[name="scoreSound"]')).toHaveCount(11);
+  // Only the active sound (Chorale) is preloaded while idle; listing the others downloads nothing.
+  await expect.poll(() => requests.length).toBeGreaterThan(0);
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toContain('/choir-chorale.json');
   await page.screenshot({ path: '/tmp/partitura-choir-soundfonts.png' });
   await page.keyboard.press('Escape');
   const play = page.locator('#scorePlayback');
@@ -47,7 +50,8 @@ test('the selected choir fonts and piano/guitar sounds load on demand and can be
     await expect.poll(() => page.evaluate(() => window.fontStarts.length), { message: id }).toBeGreaterThan(count);
     await play.click();
   }
-  expect(requests).toHaveLength(7);
+  // The preloaded Chorale plus one download per auditioned sound.
+  expect(requests).toHaveLength(8);
   expect(errors).toEqual([]);
   expect(await page.evaluate(() => window.fontStarts.every(({ rate, duration }) => rate > 0 && Number.isFinite(rate) && duration > 0))).toBe(true);
 });

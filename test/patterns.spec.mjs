@@ -150,8 +150,9 @@ test('saved patterns show both kinds of links and restore them when applied', as
 test('a chosen measure is saved with Shift+S and a click on a pattern writes it there', async ({ page }) => {
   await open(page, { patterns: true });
   const measure = await page.locator('#scoreStage g.measure').nth(0).boundingBox();
-  // Click an empty stretch of the first measure, away from its notes, to choose the measure.
-  await page.mouse.click(measure.x + measure.width * 0.8, measure.y + measure.height / 2);
+  // Click the empty stretch between the last note and the barline to choose the measure.
+  const last = await page.locator('[id="e0-3"]').boundingBox();
+  await page.mouse.click((last.x + last.width + measure.x + measure.width) / 2, measure.y + measure.height / 2);
   await page.keyboard.press('Shift+S');
   await expect(page.locator('.score-pattern')).toHaveCount(1);
   await settled(page);

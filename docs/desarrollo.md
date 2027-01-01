@@ -30,6 +30,8 @@ npx playwright install chromium   # una vez por equipo
 npm run test:browser              # inicia su propio servidor de prueba
 ```
 
+Usa el puerto 4455. `PW_PORT=4460` elige otro (para correr varias a la vez) y `PW_NO_BUILD=1` reutiliza el `dist/` ya generado. Un solo archivo: `npm run test:browser -- test/clef.spec.mjs`.
+
 ## Reutilizar el editor
 
 El editor también se consume durante el build de guitar-chords, desde una revisión fija de este repositorio. Ver [la integración y actualización de la dependencia](shared-editor.md).

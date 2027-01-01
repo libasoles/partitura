@@ -86,11 +86,11 @@ async function expectTreble(page) {
   await expectClefs(page);
 }
 
-test('the server renders the ordinary treble clef before JavaScript runs', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
+test('the server renders the ordinary treble clef before JavaScript runs', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   try {
     const page = await context.newPage();
-    await page.goto('http://127.0.0.1:4325/es/');
+    await page.goto('/es/');
     await expectClefs(page);
   } finally {
     await context.close();

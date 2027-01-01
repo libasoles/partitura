@@ -21,10 +21,15 @@ test('interval toggle sits below voices and engraves stacked intervals on both s
   const box = await button.boundingBox();
   expect(box.y).toBeGreaterThan(voice.y + voice.height);
   await expect(button).toHaveAttribute('data-tooltip', 'Intervalos entre voces');
-  const toolbarPosition = () => page.evaluate(() => ({
-    left: parseFloat(document.querySelector('#scoreIntervals').style.top),
-    right: parseFloat(document.querySelector('.score-side').style.marginTop),
-  }));
+  // The toolbars are sticky and Playwright scrolls (smoothly) to click: compare them with the page at the same scroll.
+  const toolbarPosition = () => page.evaluate(async () => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    for (let i = 0; i < 3; i += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+    return {
+      left: parseFloat(document.querySelector('#scoreIntervals').style.top),
+      right: parseFloat(document.querySelector('.score-side').style.marginTop),
+    };
+  });
   const before = await toolbarPosition();
   for (const voice of [1, 2, 3]) await page.locator(`.score-voice-legend button[data-voice="${voice}"]`).click();
   await button.click();
