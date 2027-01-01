@@ -2985,8 +2985,8 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .scores-drawer-folder.is-over, .scores-drawer-root.is-over { border-color: var(--ink-soft); background: var(--surface); }
 .scores-drawer-folder-head { position: relative; display: flex; align-items: center; gap: 0.1rem; }
 .scores-drawer-folder-head .scores-drawer-tool { position: absolute; top: 50%; width: 1.7rem; height: 1.7rem; transform: translateY(-50%); opacity: 0; }
-.scores-drawer-folder-head .scores-drawer-tool:nth-child(2) { right: 2.1rem; }
-.scores-drawer-folder-head .scores-drawer-tool:nth-child(3) { right: 0.3rem; }
+.scores-drawer-folder-head .scores-drawer-tool:nth-last-child(2) { right: 2.1rem; }
+.scores-drawer-folder-head .scores-drawer-tool:nth-last-child(1) { right: 0.3rem; }
 .scores-drawer-folder-head:hover .scores-drawer-count, .scores-drawer-folder-head:focus-within .scores-drawer-count { opacity: 0; }
 .scores-drawer-folder-head:hover .scores-drawer-tool, .scores-drawer-folder-head:focus-within .scores-drawer-tool { opacity: 1; }
 .scores-drawer-folder-toggle, .scores-drawer-open { display: flex; flex: 1; align-items: center; gap: 0.5rem; min-width: 0; padding: 0.4rem 0.5rem; border: 0; border-radius: 0.4rem; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
@@ -3002,6 +3002,12 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .scores-drawer-score.is-dragging { opacity: 0.4; }
 .scores-drawer-score.is-active .scores-drawer-open { font-weight: 600; }
 .scores-drawer-grip { display: inline-flex; color: var(--ink-soft); opacity: 0.5; }
+.scores-drawer-folder-head[draggable='true'] { cursor: grab; }
+.scores-drawer-folder-head:not([draggable='true']) .scores-drawer-grip { visibility: hidden; }
+.scores-drawer-folder-head.is-dragging { opacity: 0.4; }
+.scores-drawer-dropzone { left: calc(min(24rem, 100vw) + 1rem); }
+.scores-drawer-dropzone[hidden] { display: none; }
+.scores-drawer-dropzone.is-over { border-style: solid; background: rgb(68 195 112 / 40%); }
 .scores-drawer-heading { margin: 0.3rem 0.5rem 0.1rem; color: var(--ink-soft); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
 .scores-drawer-empty { padding: 0.4rem 0.5rem; color: var(--ink-soft); font-size: 0.8rem; font-style: italic; }
 .scores-drawer-root { min-height: 3rem; }

@@ -297,7 +297,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   const MENU_SCORES = 7;
   let scoresHandle = null; // se crea mas abajo, cuando ya hay iconos
   const scoresDrawer = createScoresDrawer({
-    t, lucide, docs: () => docs, folders, active: () => active, labelOf: tabLabel, open: (index) => openFromMenu(index),
+    t, lucide, docs: () => docs, folders, active: () => active, labelOf: tabLabel, open: (index) => openFromMenu(index), openAll: openScores,
     changed: () => save(),
     toggled: (open) => scoresHandle?.setAttribute('aria-expanded', String(open)),
   });
@@ -595,6 +595,14 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       return;
     }
     switchTo(index);
+  }
+
+  // A folder dropped on the editor: every score gets its tab and the first one shows.
+  function openScores(indexes) {
+    if (!indexes.length) return;
+    indexes.forEach((index) => { delete docs[index].closed; });
+    openFromMenu(indexes[0]);
+    save(); // openFromMenu does not save when the first one was already active
   }
 
   // ---- edicion ------------------------------------------------------------

@@ -79,7 +79,7 @@ const illustrations: Partial<Record<Slug, Record<number, Demo | Demo[]>>> = {
   transpose: { 0: settingItem('transpose') },
   staves: { 0: settingItem('parts'), 1: demos.duplicateButtons, 2: demos.splitVoices, 3: demos.joinStaves },
   intervals: { 2: demos.chordNames },
-  workspace: { 1: demos.duplicateScore },
+  workspace: { 1: demos.duplicateScore, 4: demos.openFolder },
   chords: { 0: demos.chordTool, 1: demos.chordType, 2: demos.chordPopup, 4: demos.chordMove, 5: demos.chordDelete },
 };
 

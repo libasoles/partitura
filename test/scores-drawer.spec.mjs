@@ -97,3 +97,75 @@ test('Pro: a tab on the left edge opens the scores drawer, with the same header 
   await page.waitForTimeout(400);
   expect(await look('.score-library')).toEqual(first);
 });
+
+test('Pro: a folder dragged onto the editor opens all its scores, collapsed or not', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await asPro(page);
+  await open(page, '/es/');
+  await page.locator('#scoreTitle').fill('S1');
+  for (let n = 2; n <= 4; n += 1) {
+    await page.locator('#scoreNewTab').click();
+    await page.locator('#scoreTitle').fill(`S${n}`);
+  }
+  await page.getByRole('button', { name: 'Partituras', exact: true }).click();
+  const drawer = page.locator('.scores-drawer');
+  await drawer.getByRole('button', { name: 'Nueva carpeta' }).click();
+  await page.keyboard.type('Coros');
+  await page.keyboard.press('Enter');
+  const folder = drawer.locator('.scores-drawer-folder');
+  const head = folder.locator('.scores-drawer-folder-head');
+  const zone = drawer.locator('.scores-drawer-dropzone');
+  const tabs = page.locator('.score-doc-tab');
+  await expect(head).not.toHaveAttribute('draggable', 'true'); // empty: nothing to open
+  for (const name of ['S2', 'S3']) await drawer.locator('.scores-drawer-score', { hasText: name }).dragTo(folder);
+  await expect(folder.locator('.scores-drawer-score')).toHaveText(['S2', 'S3']);
+
+  // Leaves only the first tab open, whichever it is.
+  const closeTabs = async () => {
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    while (await tabs.count() > 1) await page.locator('.score-doc-tab-close').nth(1).click();
+    await page.getByRole('button', { name: 'Partituras', exact: true }).click();
+  };
+  const drop = async () => {
+    await head.hover();
+    await page.mouse.down();
+    await page.mouse.move(700, 400, { steps: 5 });
+    await page.mouse.move(900, 500, { steps: 5 });
+    await expect(zone).toBeVisible();
+    await expect(zone).toHaveClass(/is-over/);
+    await page.mouse.up();
+    await expect(zone).toBeHidden();
+  };
+
+  // Expanded.
+  await closeTabs();
+  await expect(tabs).toHaveCount(1);
+  await drop();
+  await expect(tabs).toHaveCount(3);
+  await expect(page.locator('#scoreTitle')).toHaveValue('S2');
+  await expect(drawer).toBeVisible();
+
+  // Collapsed.
+  await closeTabs();
+  await expect(tabs).toHaveCount(1);
+  await folder.locator('.scores-drawer-folder-toggle').click();
+  await expect(folder).toHaveClass(/is-collapsed/);
+  await drop();
+  await expect(tabs).toHaveCount(3);
+  await expect(page.locator('#scoreTitle')).toHaveValue('S2');
+
+  // The opened tabs are saved.
+  await page.waitForTimeout(500);
+  await page.reload();
+  await page.waitForFunction(() => window.scoreEditor && document.querySelector('.score-doc-tab-input'));
+  await expect(tabs).toHaveCount(3);
+
+  // Dropped back on the drawer, nothing changes.
+  await page.getByRole('button', { name: 'Partituras', exact: true }).click();
+  await head.dragTo(drawer.locator('.scores-drawer-root'));
+  await expect(zone).toBeHidden();
+  await expect(tabs).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
