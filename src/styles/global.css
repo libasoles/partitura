@@ -557,6 +557,18 @@ body:has(> .site-footer) {
   border: 1px solid var(--ink);
   font-family: var(--sans);
 }
+.download-popup {
+  position: fixed;
+  inset: auto;
+  min-width: 10rem;
+  margin: 0;
+  padding: 0.3rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+}
 .share-note { margin: 0 0 1rem; font-size: 0.9rem; line-height: 1.45; color: var(--ink-soft); }
 .share-link { display: flex; border: 1px solid var(--rule); }
 .share-link input { flex: 1; min-width: 0; height: 2.5rem; padding: 0 0.7rem; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.85rem; text-overflow: ellipsis; }
@@ -635,7 +647,7 @@ body:has(> .site-footer) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.account-menu :is(a, button) {
+:is(.account-menu, .download-popup) :is(a, button) {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -651,9 +663,9 @@ body:has(> .site-footer) {
   text-decoration: none;
   cursor: pointer;
 }
-.account-menu :is(a, button) .lucide { flex: none; color: var(--ink-soft); }
-.account-menu :is(a, button):hover,
-.account-menu :is(a, button):focus-visible { background: var(--surface); }
+:is(.account-menu, .download-popup) :is(a, button) .lucide { flex: none; color: var(--ink-soft); }
+:is(.account-menu, .download-popup) :is(a, button):hover,
+:is(.account-menu, .download-popup) :is(a, button):focus-visible { background: var(--surface); }
 .account-dialog {
   width: min(24rem, calc(100vw - 2rem));
   padding: 1.5rem;
