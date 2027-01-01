@@ -6123,14 +6123,24 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     // Otra ventana o pestaña tambien recibe las teclas: solo escribe la que se esta usando.
     accepts: () => Boolean(toolkit) && !stage.inert && !drag && isOpen(active) && playbackState !== 'playing' && playbackState !== 'loading' && document.hasFocus(),
     onDevices: (names) => {
-      midiStatus.hidden = !names.length;
-      if (names.length) midiStatus.dataset.tooltip = t.midiConnected.replace('{name}', names.join(', '));
+      midiStatus.classList.toggle('is-connected', names.length > 0);
+      const label = names.length ? t.midiConnected.replace('{name}', names.join(', ')) : t.midiNone;
+      midiStatus.dataset.tooltip = label;
+      midiStatus.setAttribute('aria-label', label);
     },
     onPress: soundKey,
     onNotes: writeMidi,
   }) : null;
-  // El navegador pide permiso para usar MIDI: se lo pide la casilla de Ajustes, nunca la carga de la pagina.
-  if (midiKeyboard?.supported && !stage.inert && getSetting('midiKeyboard', true)) midiKeyboard.startIfAllowed();
+  // Sin permiso el navegador no dice si hay un teclado: se pide con un clic en el indicador (nunca en la carga, para no
+  // mostrarle el cartel a cada visitante). Una vez dado, se conecta solo.
+  if (midiKeyboard?.supported && !stage.inert) {
+    midiStatus.hidden = false;
+    midiStatus.addEventListener('click', async () => {
+      midiStatus.blur(); // la barra espaciadora sigue siendo play
+      if (!await midiKeyboard.start()) say(t.midiDenied);
+    });
+    midiKeyboard.startIfAllowed();
+  }
 
   // Sounds a short chord of midi pitches while a note is dragged, so the ear finds the drop point.
   function auditionPitches(midis) {
@@ -7787,35 +7797,6 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       content.appendChild(wrap);
     }
 
-    // El teclado MIDI tambien es del usuario: vale para todas las partituras de este navegador.
-    let midiCheck = null;
-    if (midiKeyboard?.supported) {
-      const wrap = document.createElement('div');
-      wrap.className = 'score-settings-section score-settings-category';
-      wrap.dataset.category = 'midi';
-      const field = document.createElement('label');
-      field.className = 'score-settings-check';
-      midiCheck = document.createElement('input');
-      midiCheck.type = 'checkbox';
-      field.append(midiCheck, document.createTextNode(t.midiKeyboard));
-      const hint = document.createElement('p');
-      hint.className = 'score-settings-hint';
-      hint.textContent = t.midiHint;
-      midiCheck.addEventListener('change', async () => {
-        const on = midiCheck.checked;
-        if (!on) midiKeyboard.stop();
-        else if (!await midiKeyboard.start()) {
-          // Apagarla mientras el navegador preguntaba no es un rechazo.
-          if (midiCheck.checked) say(t.midiDenied);
-          midiCheck.checked = false;
-          return;
-        }
-        setSetting('midiKeyboard', on);
-      });
-      wrap.append(field, hint);
-      content.appendChild(wrap);
-    }
-
     // Cada glifo se recorta a su tinta: la caja comun deja mas aire arriba en unos que en otros
     // y la distancia al checkbox se veria despareja.
     let fitted = false;
@@ -7835,7 +7816,6 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
     function sync() {
       if (patternsCheck) patternsCheck.checked = libraryEnabled;
-      if (midiCheck) midiCheck.checked = midiKeyboard.running;
       instruments.forEach((radio, i) => {
         radio.checked = M.instrumentOf(score) === instrumentIds[i];
         radio.disabled = Boolean(score.demo);

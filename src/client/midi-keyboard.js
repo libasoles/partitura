@@ -122,7 +122,6 @@ export function createKeyPresses(onNotes) {
 export function createMidiKeyboard({ accepts, onDevices, onPress, onNotes }) {
   const keys = createKeyPresses(onNotes);
   let access = null;
-  let wanted = false;
 
   function onMessage({ data, timeStamp }) {
     const [status, midi, velocity] = data;
@@ -137,38 +136,30 @@ export function createMidiKeyboard({ accepts, onDevices, onPress, onNotes }) {
 
   function refresh() {
     // "Midi Through" is a port Linux always has, with no keyboard behind it.
-    const inputs = wanted ? [...access.inputs.values()].filter((input) => input.state === 'connected' && !/^midi through/i.test(input.name || '')) : [];
+    const inputs = [...access.inputs.values()].filter((input) => input.state === 'connected' && !/^midi through/i.test(input.name || ''));
     access.inputs.forEach((input) => { input.onmidimessage = inputs.includes(input) ? onMessage : null; });
     onDevices(inputs.map((input) => input.name || 'MIDI'));
   }
 
   async function start() {
-    wanted = true;
     try {
       access ||= await navigator.requestMIDIAccess();
     } catch (error) {
-      wanted = false;
       return false;
     }
     access.onstatechange = () => { keys.clear(); refresh(); };
     refresh();
-    return wanted;
+    return true;
   }
 
   return {
     supported: typeof navigator.requestMIDIAccess === 'function',
-    get running() { return wanted; },
     start,
     async startIfAllowed() {
       try {
         const { state } = await navigator.permissions.query({ name: 'midi' });
         return state === 'granted' && start();
       } catch (error) { return false; }
-    },
-    stop() {
-      wanted = false;
-      keys.clear();
-      if (access) refresh();
     },
   };
 }
