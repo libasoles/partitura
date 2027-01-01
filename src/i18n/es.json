@@ -266,6 +266,7 @@
     "libraryPatterns": "Biblioteca de patrones",
     "libraryHint": "Mayús+S guarda la selección o el compás elegido.",
     "midiConnect": "Conectar un teclado MIDI",
+    "midiUnsupported": "Este navegador no admite teclados MIDI. Probá con Chrome, Edge o Firefox.",
     "midiNone": "No hay un teclado MIDI conectado",
     "midiConnected": "Teclado MIDI conectado: {name}",
     "midiDenied": "El navegador no dio permiso para usar el teclado MIDI.",
@@ -320,6 +321,7 @@
     "meter": "Compás",
     "meterFull": "Las figuras existentes no caben en ese compás. Quitá o mové algunas antes de cambiarlo.",
     "scoreLabel": "Partitura",
+    "problemsLabel": "Errores",
     "problemsTitle": "Compases con problemas",
     "problemsOne": "Hay {n} compás con problemas",
     "problemsMany": "Hay {n} compases con problemas",
@@ -626,7 +628,7 @@
           "Con un teclado MIDI conectado, hacé clic en <strong>MIDI</strong>, abajo a la derecha, y aceptá el permiso del navegador (solo la primera vez): el punto se pone verde. Las notas que tocás se escriben en el compás activo (el primero, si no elegiste otro) y la figura depende de cuánto mantenés apretada la tecla, según el tempo de la partitura: a 120, medio segundo es una negra. Las teclas apretadas juntas forman un acorde.",
           "Para armonizar con el teclado MIDI, elegí una nota y tocá otra: se escribe en una segunda voz, al mismo tiempo y con la misma duración, y la selección pasa a la nota siguiente de la melodía que todavía no la tiene. Así podés recorrer toda la línea sin usar el mouse. Si te equivocás, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> vuelve a la nota anterior."
         ],
-        "tip": "Si una figura no cabe en lo que queda del compás, el editor la coloca igual y marca el compás con un punto rojo abajo a la derecha; al abrirlo ves qué compases se pasan y los resolvés cuando quieras."
+        "tip": "Si una figura no cabe en lo que queda del compás, el editor la coloca igual y muestra <strong>Errores</strong> con un punto rojo abajo a la derecha; al abrirlo ves qué compases se pasan y los resolvés cuando quieras."
       },
       "accidentals": {
         "steps": [

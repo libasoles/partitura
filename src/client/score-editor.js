@@ -5166,7 +5166,15 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   problemsHead.append(problemsHeading, problemsClose);
   const problemsList = document.createElement('ul');
   problemsDrawer.append(problemsHead, problemsList);
-  document.querySelector('.score-page').append(problemsDot, problemsDrawer);
+  // En la esquina va apilado entre el autoguardado y el MIDI, con su palabra; un sitio sin esa esquina conserva el punto solo.
+  const corner = document.querySelector('.corner-status');
+  if (corner) {
+    problemsDot.classList.add('corner-button');
+    problemsDot.innerHTML = '<span></span><span class="corner-dot" aria-hidden="true"></span>';
+    problemsDot.firstChild.textContent = t.problemsLabel;
+    corner.insertBefore(problemsDot, document.getElementById('midiStatus'));
+  } else document.querySelector('.score-page').append(problemsDot);
+  document.querySelector('.score-page').append(problemsDrawer);
 
   const durationName = (extra) => {
     const key = Object.keys(M.VALUES).find((k) => M.VALUES[k] === extra);
@@ -5193,7 +5201,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const found = M.problems(score);
     problemsDot.hidden = !found.length;
     if (!found.length) problemsDrawer.hidden = true;
-    problemsDot.setAttribute('aria-label', (found.length === 1 ? t.problemsOne : t.problemsMany).replace('{n}', found.length));
+    problemsDot.setAttribute('aria-label', (corner ? t.problemsLabel + ': ' : '') + (found.length === 1 ? t.problemsOne : t.problemsMany).replace('{n}', found.length));
     if (problemsDrawer.hidden) return;
     if (!problemsClose.firstChild) problemsClose.innerHTML = lucide('x');
     problemsList.replaceChildren(...found.map((problem) => {
@@ -6193,13 +6201,14 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   }) : null;
   // Sin permiso el navegador no dice si hay un teclado: se pide con un clic en el indicador (nunca en la carga, para no
   // mostrarle el cartel a cada visitante). Una vez dado, se conecta solo.
-  if (midiKeyboard?.supported && !stage.inert) {
-    midiStatus.hidden = false;
+  if (midiStatus && (!midiKeyboard || stage.inert)) midiStatus.hidden = true;
+  else if (midiKeyboard) {
     midiStatus.addEventListener('click', async () => {
       midiStatus.blur(); // la barra espaciadora sigue siendo play
-      if (!await midiKeyboard.start()) say(t.midiDenied);
+      if (!midiKeyboard.supported) say(t.midiUnsupported);
+      else if (!await midiKeyboard.start()) say(t.midiDenied);
     });
-    midiKeyboard.startIfAllowed();
+    if (midiKeyboard.supported) midiKeyboard.startIfAllowed();
   }
 
   // Sounds a short chord of midi pitches while a note is dragged, so the ear finds the drop point.
