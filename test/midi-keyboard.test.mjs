@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createScoreModel } from '../src/client/score-model.js';
-import { createKeyPresses, heldSize, spellMidi, writeHeld } from '../src/client/midi-keyboard.js';
+import { createKeyPresses, harmonize, heldSize, spellMidi, writeHeld } from '../src/client/midi-keyboard.js';
 import { measurePitches, soundingNotes } from '../src/client/score-notes.js';
 
 const M = createScoreModel({ grandStaff: true, choir: true });
@@ -92,4 +92,66 @@ test('key presses: chords, legato order, and lost releases', () => {
   assert.deepEqual(out, [[[60, 64], 500], [[62], 600], [[65], 100], [[67], 500], [[67], 500]]);
   keys.down(60, 4000); keys.clear(); keys.up(60, 4500);
   assert.equal(out.length, 5);
+});
+
+const sounding = (score, mi) => { const measure = M.measures(score)[mi]; return measurePitches(score, M, measure, mi).map((p, i) => [p?.midi ?? null, measure[i].v, measure[i].at]); };
+
+test('harmonize: same time and figure, another voice, and on to the next note of the line', () => {
+  const score = blank({ rows: [[[{ d: 'q', dot: true, n: 39 }, { d: 'e', rest: true }, { d: 'h', n: 40 }], [{ d: 'w', n: 41 }]]] });
+  let step = harmonize(M, score, { mi: 0, i: 0 }, [64]);
+  assert.deepEqual(M.measures(score)[0].filter((ev) => ev.v === 2), [{ d: 'q', v: 2, dot: true, n: 37, at: 0 }]);
+  assert.deepEqual(step.next, { mi: 0, i: 3 }); // over the rest
+  step = harmonize(M, score, step.next, [76], step.voice); // above the melody: still the same line
+  assert.deepEqual(step.next, { mi: 1, i: 0 });
+  step = harmonize(M, score, step.next, [60, 64], step.voice);
+  assert.equal(step.next, null);
+  assert.deepEqual(M.measures(score).flatMap((m) => m.filter((ev) => !ev.rest).map((ev) => ev.v)), [1, 2, 1, 2, 1, 2, 2]);
+  assert.equal(M.problems(score).length, 0);
+});
+
+test('harmonize skips the notes that already have the new voice, and a third voice starts its own round', () => {
+  const score = blank({ rows: [[[{ d: 'q', n: 39 }, { d: 'q', n: 40 }, { d: 'q', n: 41 }]]] });
+  harmonize(M, score, { mi: 0, i: 1 }, [60]);
+  const melody = (at) => ({ mi: 0, i: M.measures(score)[0].findIndex((ev) => ev.v === 1 && ev.at === at) });
+  const first = harmonize(M, score, melody(0), [60]);
+  assert.deepEqual(first.next, melody(48));
+  const third = harmonize(M, score, melody(0), [55]);
+  assert.equal(third.voice, 3);
+  assert.deepEqual(third.next, melody(24));
+});
+
+test('harmonize leaves every other pitch as it was, and refuses a unison or a pitch out of range', () => {
+  const score = blank({ rows: [[[{ d: 'q', n: 42 }, { d: 'q', n: 35 }, { d: 'q', n: 37 }, { d: 'q', n: 37 }]]] });
+  harmonize(M, score, { mi: 0, i: 0 }, [61]); // C#, then the melody's C natural
+  assert.deepEqual(sounding(score, 0).filter(([, v]) => v === 1).map(([midi]) => midi), [72, 60, 64, 64]);
+  harmonize(M, score, { mi: 0, i: 3 }, [63]); // against an E: D#, not Eb on the same line
+  assert.deepEqual(M.measures(score)[0].filter((ev) => ev.v === 2).map((ev) => [ev.n, ev.acc]), [[35, '#'], [36, '#']]);
+  const before = JSON.stringify(score);
+  assert.equal(harmonize(M, score, { mi: 0, i: 0 }, [72]).error, 'duplicate');
+  assert.equal(harmonize(M, score, { mi: 0, i: 0 }, [21]).error, 'range');
+  assert.equal(JSON.stringify(score), before);
+});
+
+test('harmonize follows a tie over the barline and a triplet, and works on the lower staff', () => {
+  const score = blank({ rows: [[[{ d: 'h', n: 39 }, { d: 'h', n: 40, tie: true }], [{ d: 'h', n: 40 }, { d: 'q', n: 41, tp: 1 }, { d: 'q', n: 42, tp: 1 }, { d: 'q', n: 43, tp: 1 }]]] });
+  let step = harmonize(M, score, { mi: 0, i: 1 }, [66]);
+  assert.equal(step.refs.length, 2);
+  assert.equal(M.links(score).length, 2);
+  assert.deepEqual(sounding(score, 1).filter(([, v]) => v === 2), [[66, 2, 0]]);
+  while (step.next) step = harmonize(M, score, step.next, [60], step.voice);
+  const triplet = M.measures(score)[1].filter((ev) => ev.v === 2 && ev.tp);
+  assert.equal(triplet.length, 3);
+  assert.equal(new Set(triplet.map((ev) => ev.tp)).size, 1);
+  assert.notEqual(triplet[0].tp, 1);
+  assert.deepEqual(triplet.map((ev) => ev.at), [48, 64, 80]);
+  const piano = blank({ lower: { 0: [{ d: 'h', n: 28 }, { d: 'h', n: 29 }] } });
+  assert.deepEqual(harmonize(M, piano, { s: 1, mi: 0, i: 0 }, [41]).next, { s: 1, mi: 0, i: 2 });
+});
+
+test('harmonize a tie inside a measure keeps the pitches of the melody', () => {
+  const score = blank({ rows: [[[{ d: 'q', n: 42, acc: '#', tie: true }, { d: 'q', n: 42 }, { d: 'q', n: 39 }, { d: 'q', n: 40 }]]] });
+  const { refs, next } = harmonize(M, score, { mi: 0, i: 0 }, [66]);
+  assert.equal(refs.length, 2);
+  assert.deepEqual(sounding(score, 0), [[73, 1, 0], [66, 2, 0], [73, 1, 24], [66, 2, 24], [67, 1, 48], [69, 1, 72]]);
+  assert.deepEqual(next, { mi: 0, i: 4 });
 });

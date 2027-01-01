@@ -274,6 +274,7 @@
     "midiConnected": "MIDI keyboard connected: {name}",
     "midiDenied": "The browser did not allow using the MIDI keyboard.",
     "midiOutOfRange": "That note is outside the editor’s range.",
+    "midiNoVoice": "There is no free voice for that note.",
     "patternsTitle": "Patterns",
     "patternsInfo": "How patterns work",
     "patternsInfoText": "Save the selected notes (or the chosen measure) with <kbd>Shift</kbd> + <kbd>S</kbd>.",
@@ -626,7 +627,8 @@
           "The tool stays active after each figure, so you can write a whole phrase without picking it again. Eighth notes and shorter ones beam themselves.",
           "Press <kbd>A</kbd> or <kbd>Esc</kbd> to drop the tool and go back to selecting figures.",
           "To fill an empty measure with rests, click to select it and press <kbd>Tab</kbd>. The largest values that complete its duration are used; in piano mode, only the selected staff is filled.",
-          "With a MIDI keyboard connected, click <strong>MIDI</strong>, at the bottom right, and accept the browser’s permission (only the first time): the dot turns green. The notes you play are written in the active measure (the first one, unless you chose another) and the figure depends on how long you hold the key, according to the score’s tempo: at 120, half a second is a quarter note. Keys pressed together make a chord."
+          "With a MIDI keyboard connected, click <strong>MIDI</strong>, at the bottom right, and accept the browser’s permission (only the first time): the dot turns green. The notes you play are written in the active measure (the first one, unless you chose another) and the figure depends on how long you hold the key, according to the score’s tempo: at 120, half a second is a quarter note. Keys pressed together make a chord.",
+          "To harmonize with the MIDI keyboard, select a note and play another: it is written in a second voice, at the same time and with the same duration, and the selection moves to the next note of the melody that does not have one yet. That way you can go through the whole line without the mouse. If you make a mistake, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> goes back to the previous note."
         ],
         "tip": "If a figure does not fit in what is left of the measure, the editor places it anyway and flags the measure with a red dot at the bottom right; open it to see which measures run over and fix them whenever you like."
       },
