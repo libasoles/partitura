@@ -14,6 +14,7 @@ import { allIntervals, intervalBlocks, lookupNames, noteInfo, noteLabel, rankByC
 import { applyUrlDefaults } from './url-defaults.js';
 import { HANDOFF_MEASURES, handoffUrl } from './score-handoff.js';
 import { createScoresDrawer } from './score-drawer.js';
+import { createMidiKeyboard, heldSize, writeHeld } from './midi-keyboard.js';
 import { drawerButton, drawerHandle, drawerHead } from './drawer-template.js';
 import { createTabLayout } from './score-tab-layout.js';
 import { DEMOS, demoLink } from './demos.js';
@@ -6039,7 +6040,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const key = JSON.stringify([mi, selected, at]);
     if (playbackActivityDocument !== score || playbackMarkedSelection !== key) {
       playbackMarkedSelection = key;
-      previewSelectedNote();
+      if (!writingMidi) previewSelectedNote(); // a key already sounded when it was pressed
       if (mi !== null) rememberPlaybackMeasure(mi, at ?? 0);
     }
   }
@@ -6065,6 +6066,71 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       await player.preview(M.clone(score), M, midi, seconds, () => request === previewRequest && playbackState !== 'playing' && playbackState !== 'loading');
     } catch (error) { /* a missing sample or blocked audio just stays silent */ }
   }
+
+  // ---- teclado MIDI ---------------------------------------------------------
+  // Las notas se escriben en el compas activo, a continuacion de lo que tenga; la figura sale de cuanto se mantuvo la tecla.
+  let writingMidi = false;
+  let lastMidi = null; // { history, mi, staff }: donde se escribio por ultima vez en cada partitura (sobrevive a deshacer)
+
+  // El compas activo: el elegido, el de la figura elegida, el ultimo en el que se hizo clic o se escribio, o el primero.
+  function activeMeasure() {
+    const count = M.measures(score).length;
+    const at = (mi, staff) => ({ mi: Math.min(mi, count - 1), staff: Math.min(staff, M.stavesOf(score) - 1) });
+    if (selectedMeasure !== null) return at(selectedMeasure, selectedMeasureStaff);
+    if (selected) return at(selected.mi, staffOf(selected));
+    const last = lastMidi?.history === history ? lastMidi : null;
+    const mi = (playbackActivityDocument === score ? playbackActivityMeasure : null) ?? last?.mi ?? 0;
+    return at(mi, last?.mi === mi ? last.staff : 0);
+  }
+
+  function writeMidi(midis, ms) {
+    const target = activeMeasure();
+    // La partitura muestra las notas transpuestas: se escribe la que, transpuesta, es la tecla que se toco.
+    const written = midis.map((midi) => midi - M.transposeOf(score));
+    let refs = null;
+    writingMidi = true;
+    try {
+      change(() => {
+        refs = writeHeld(M, score, { ...target, midis: written, size: heldSize(ms, score.tempo || 120) });
+        if (!refs) return false;
+        // La primera queda como principal: su compas sigue siendo el activo, y desde ahi se busca lugar para la siguiente.
+        selected = activeItem ? null : refs[0];
+        group = !activeItem && refs.length > 1 ? refs : [];
+      });
+    } finally {
+      writingMidi = false;
+    }
+    if (!refs) return say(t.midiOutOfRange);
+    lastMidi = { history, mi: refs[0].mi, staff: target.staff };
+    rememberPlaybackMeasure(refs[0].mi);
+    const box = nodeOf(refs[refs.length - 1])?.getBoundingClientRect();
+    if (box && (box.top < 120 || box.bottom > window.innerHeight - 40)) window.scrollBy({ top: box.top - window.innerHeight / 2, behavior: 'smooth' });
+  }
+
+  async function soundKey(midi) {
+    const pressed = performance.now();
+    try {
+      audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+      const [{ createPlayer }] = await Promise.all([import('./score-playback.js'), audioContext.resume()]);
+      player ||= createPlayer(audioContext, vendorUrl, resetPlayback);
+      // The first key waits for its sample: too late, it would only confuse.
+      await player.preview(M.clone(score), M, midi, 0.8, () => performance.now() - pressed < 400 && playbackState !== 'playing' && playbackState !== 'loading');
+    } catch (error) { /* silent */ }
+  }
+
+  const midiStatus = document.getElementById('midiStatus');
+  const midiKeyboard = settings && midiStatus ? createMidiKeyboard({
+    // Otra ventana o pestaña tambien recibe las teclas: solo escribe la que se esta usando.
+    accepts: () => Boolean(toolkit) && !stage.inert && !drag && isOpen(active) && playbackState !== 'playing' && playbackState !== 'loading' && document.hasFocus(),
+    onDevices: (names) => {
+      midiStatus.hidden = !names.length;
+      if (names.length) midiStatus.dataset.tooltip = t.midiConnected.replace('{name}', names.join(', '));
+    },
+    onPress: soundKey,
+    onNotes: writeMidi,
+  }) : null;
+  // El navegador pide permiso para usar MIDI: se lo pide la casilla de Ajustes, nunca la carga de la pagina.
+  if (midiKeyboard?.supported && !stage.inert && getSetting('midiKeyboard', true)) midiKeyboard.startIfAllowed();
 
   // Sounds a short chord of midi pitches while a note is dragged, so the ear finds the drop point.
   function auditionPitches(midis) {
@@ -7721,6 +7787,35 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       content.appendChild(wrap);
     }
 
+    // El teclado MIDI tambien es del usuario: vale para todas las partituras de este navegador.
+    let midiCheck = null;
+    if (midiKeyboard?.supported) {
+      const wrap = document.createElement('div');
+      wrap.className = 'score-settings-section score-settings-category';
+      wrap.dataset.category = 'midi';
+      const field = document.createElement('label');
+      field.className = 'score-settings-check';
+      midiCheck = document.createElement('input');
+      midiCheck.type = 'checkbox';
+      field.append(midiCheck, document.createTextNode(t.midiKeyboard));
+      const hint = document.createElement('p');
+      hint.className = 'score-settings-hint';
+      hint.textContent = t.midiHint;
+      midiCheck.addEventListener('change', async () => {
+        const on = midiCheck.checked;
+        if (!on) midiKeyboard.stop();
+        else if (!await midiKeyboard.start()) {
+          // Apagarla mientras el navegador preguntaba no es un rechazo.
+          if (midiCheck.checked) say(t.midiDenied);
+          midiCheck.checked = false;
+          return;
+        }
+        setSetting('midiKeyboard', on);
+      });
+      wrap.append(field, hint);
+      content.appendChild(wrap);
+    }
+
     // Cada glifo se recorta a su tinta: la caja comun deja mas aire arriba en unos que en otros
     // y la distancia al checkbox se veria despareja.
     let fitted = false;
@@ -7740,6 +7835,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
     function sync() {
       if (patternsCheck) patternsCheck.checked = libraryEnabled;
+      if (midiCheck) midiCheck.checked = midiKeyboard.running;
       instruments.forEach((radio, i) => {
         radio.checked = M.instrumentOf(score) === instrumentIds[i];
         radio.disabled = Boolean(score.demo);

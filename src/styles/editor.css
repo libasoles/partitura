@@ -2921,24 +2921,42 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   pointer-events: none;
 }
 
-/* Feedback del autoguardado, en la esquina inferior derecha. */
-.autosave-status {
+/* Esquina inferior derecha: el autoguardado y, en su propio renglon arriba, el teclado MIDI. Al costado taparian la
+   barra derecha; los avisos (.autosave-held, .score-problems-dot) van mas arriba, asi ninguno mueve a otro. */
+.corner-status {
   position: fixed;
   right: 1rem;
   bottom: 1rem;
   z-index: 5;
-  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
   font-size: 0.8rem;
+  line-height: 1.25rem;
   color: var(--ink-soft);
   pointer-events: none;
 }
+.autosave-status { min-height: 1.25rem; margin: 0; }
+.midi-status {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  letter-spacing: 0.04em;
+  pointer-events: auto;
+}
+.midi-status[hidden] { display: none; }
+.midi-status .midi-status-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #2fa35a; }
+.midi-status.tooltip::after { left: auto; right: 0; transform: none; }
+@media print { .midi-status { display: none; } }
 @media print { .autosave-status { display: none; } }
 
 /* Scores the cloud refused (remote-storage.js): persistent, above the autosave status. Icon first, in a fixed slot. */
 .autosave-held {
   position: fixed;
   right: 1rem;
-  bottom: 2.6rem;
+  bottom: 4.1rem;
   z-index: 5;
   display: flex;
   gap: 0.5rem;
@@ -3020,7 +3038,7 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-problems-dot {
   position: fixed;
   right: 1rem;
-  bottom: 2.5rem;
+  bottom: 4rem;
   z-index: 6;
   width: 1.1rem;
   height: 1.1rem;
@@ -3035,7 +3053,7 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-problems-drawer {
   position: fixed;
   right: 1rem;
-  bottom: 4rem;
+  bottom: 5.5rem;
   z-index: 7;
   width: min(20rem, calc(100vw - 2rem));
   max-height: 50vh;
