@@ -89,8 +89,17 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
       draggedFolder = folder;
       event.dataTransfer.effectAllowed = 'copy';
       event.dataTransfer.setData('text/plain', folder.name);
+      // Its own drag image, only the icon and the name: the browser's snapshot of the row also takes what is around it.
+      const ghost = el('div', 'scores-drawer-ghost');
+      ghost.innerHTML = lucide('folder');
+      const name = el('span', 'scores-drawer-folder-name');
+      name.textContent = folder.name;
+      ghost.append(name);
+      root.append(ghost);
+      event.dataTransfer.setDragImage(ghost, 16, 16);
       // After the browser takes the drag image: changing the page during dragstart can cancel the drag.
       requestAnimationFrame(() => {
+        ghost.remove();
         if (draggedFolder !== folder) return;
         head.classList.add('is-dragging');
         dropzone.hidden = false;
