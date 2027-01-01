@@ -45,7 +45,7 @@
     "<strong>Transposition (Pro):</strong> make the score sound higher or lower, from −12 to +12 semitones, without changing what is written.",
     "<strong>Several voices (Pro):</strong> up to 4 staves, duplicate a voice a third, fourth, fifth or sixth below, and join or split staves.",
     "<strong>Intervals and chords (Pro):</strong> show the distance between voices and the name of each chord.",
-    "<strong>Tabs and folders (Pro):</strong> close tabs without deleting, sort your scores into folders and duplicate them to try variations."
+    "<strong>Tabs and folders (Pro):</strong> close tabs without deleting, sort your scores into folders, open a whole folder by dragging it onto the editor and duplicate scores to try variations."
   ],
   "scoreHowH2": "How to write sheet music online",
   "scoreHow": [
@@ -94,7 +94,8 @@
     "drawerTitle": "Scores",
     "drawerTools": "Folder tools",
     "drawerClose": "Close",
-    "drawerHint": "Drag scores into a folder to organize them.",
+    "drawerHint": "Drag scores into a folder to organize them, or a folder onto the editor to open all its scores.",
+    "folderDrop": "Drop the folder to open all its scores",
     "folderNew": "New folder",
     "folderDefault": "New folder",
     "folderRename": "Rename folder",
@@ -854,6 +855,7 @@
           "Under the trash can, <strong>Duplicate score</strong> {{icon:copy}} opens a copy of the active score in a new tab, with “(copy)” in the title: handy to try variations without losing the original.",
           "The <strong>☰</strong> menu lists your scores (up to 7, always including the open one); choosing one opens it in its tab. <em>See more…</em> opens the panel with all of them. The {{icon:library}} tab on the left edge opens it too.",
           "In that panel you can create folders, rename or delete them (the scores go back to “No folder”), fold or unfold them all, and drag scores into a folder to sort them.",
+          "To open a whole folder, <strong>drag it</strong> from the panel onto the editor, folded or unfolded: each of its scores opens in its own tab and the first one is shown.",
           "Each score has its own link (<code>?score=…</code>): reloading the page or opening that address in the same browser brings the same score back."
         ],
         "tip": "Everything is still stored in your browser: closing a tab deletes nothing and folders only organize."
@@ -1024,7 +1026,7 @@
       ],
       [
         "Archive",
-        "Create score folders to keep them organized."
+        "Create score folders to keep them organized, and drag one onto the editor to open them all."
       ],
       [
         "Songs with several voices",

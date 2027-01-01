@@ -43,7 +43,7 @@
     "<strong>Transposición (Pro):</strong> hacé sonar la partitura más aguda o más grave, de −12 a +12 semitonos, sin cambiar lo escrito.",
     "<strong>Varias voces (Pro):</strong> hasta 4 pentagramas, duplicá una voz a una tercera, cuarta, quinta o sexta, y uní o separá pentagramas.",
     "<strong>Intervalos y acordes (Pro):</strong> mostrá la distancia entre las voces y el nombre de cada acorde.",
-    "<strong>Pestañas y carpetas (Pro):</strong> cerrá pestañas sin borrar, ordená tus partituras en carpetas y duplicalas para probar variantes."
+    "<strong>Pestañas y carpetas (Pro):</strong> cerrá pestañas sin borrar, ordená tus partituras en carpetas, abrí una carpeta entera arrastrándola al editor y duplicá partituras para probar variantes."
   ],
   "scoreHowH2": "Cómo escribir una partitura online",
   "scoreHow": [
@@ -90,7 +90,8 @@
     "drawerTitle": "Partituras",
     "drawerTools": "Herramientas de carpetas",
     "drawerClose": "Cerrar",
-    "drawerHint": "Arrastrá las partituras a una carpeta para ordenarlas.",
+    "drawerHint": "Arrastrá las partituras a una carpeta para ordenarlas, o una carpeta al editor para abrir todas sus partituras.",
+    "folderDrop": "Soltá la carpeta para abrir todas sus partituras",
     "folderNew": "Nueva carpeta",
     "folderDefault": "Nueva carpeta",
     "folderRename": "Renombrar carpeta",
@@ -850,6 +851,7 @@
           "Bajo la papelera, <strong>Duplicar la partitura</strong> {{icon:copy}} abre en una pestaña nueva una copia de la activa, con «(copia)» en el título: sirve para probar variantes sin perder la original.",
           "El menú <strong>☰</strong> lista tus partituras (hasta 7, siempre con la abierta); elegir una la abre en su pestaña. <em>Ver más…</em> abre el panel con todas. También se abre con la solapa {{icon:library}} del borde izquierdo.",
           "En ese panel podés crear carpetas, renombrarlas o eliminarlas (las partituras vuelven a «Sin carpeta»), plegarlas o desplegarlas todas, y arrastrar partituras a una carpeta para ordenarlas.",
+          "Para abrir una carpeta entera, <strong>arrastrala</strong> desde el panel hasta el editor, esté plegada o desplegada: cada una de sus partituras se abre en su pestaña y se muestra la primera.",
           "Cada partitura tiene su propio enlace (<code>?score=…</code>): al recargar la página o abrir esa dirección en el mismo navegador, vuelve la misma partitura."
         ],
         "tip": "Todo sigue guardado en tu navegador: cerrar una pestaña no borra nada y las carpetas solo ordenan."
@@ -1021,7 +1023,7 @@
       ],
       [
         "Archivo",
-        "Creá carpetas de partituras para mantenerlas organizadas."
+        "Creá carpetas de partituras para mantenerlas organizadas y arrastrá una al editor para abrirlas todas."
       ],
       [
         "Canciones a varias voces",
