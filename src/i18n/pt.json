@@ -270,6 +270,7 @@
     "libraryPatterns": "Biblioteca de padrões",
     "libraryHint": "Shift+S guarda a seleção ou o compasso escolhido.",
     "midiConnect": "Conectar um teclado MIDI",
+    "midiUnsupported": "Este navegador não aceita teclados MIDI. Tente com Chrome, Edge ou Firefox.",
     "midiNone": "Nenhum teclado MIDI conectado",
     "midiConnected": "Teclado MIDI conectado: {name}",
     "midiDenied": "O navegador não deu permissão para usar o teclado MIDI.",
@@ -324,6 +325,7 @@
     "meter": "Compasso",
     "meterFull": "As figuras existentes não cabem nesse compasso. Remova ou mova algumas antes de mudá-lo.",
     "scoreLabel": "Partitura",
+    "problemsLabel": "Erros",
     "problemsTitle": "Compassos com problemas",
     "problemsOne": "{n} compasso com problemas",
     "problemsMany": "{n} compassos com problemas",
@@ -630,7 +632,7 @@
           "Com um teclado MIDI conectado, clique em <strong>MIDI</strong>, embaixo à direita, e aceite a permissão do navegador (só na primeira vez): o ponto fica verde. As notas que você toca são escritas no compasso ativo (o primeiro, se você não escolheu outro) e a figura depende de quanto tempo você segura a tecla, conforme o andamento da partitura: a 120, meio segundo é uma semínima. Teclas apertadas juntas formam um acorde.",
           "Para harmonizar com o teclado MIDI, selecione uma nota e toque outra: ela é escrita em uma segunda voz, ao mesmo tempo e com a mesma duração, e a seleção passa à nota seguinte da melodia que ainda não a tem. Assim você percorre toda a linha sem usar o mouse. Se errar, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> volta à nota anterior."
         ],
-        "tip": "Se uma figura não cabe no que sobra do compasso, o editor a coloca mesmo assim e marca o compasso com um ponto vermelho embaixo à direita; abra-o para ver quais compassos passam da duração e resolva quando quiser."
+        "tip": "Se uma figura não cabe no que sobra do compasso, o editor a coloca mesmo assim e mostra <strong>Erros</strong> com um ponto vermelho embaixo à direita; abra-o para ver quais compassos passam da duração e resolva quando quiser."
       },
       "accidentals": {
         "steps": [

@@ -34,11 +34,12 @@ test('the browser is only asked on a click; then the MIDI dot turns green and ke
   await open(page);
   const badge = page.locator('#midiStatus');
   expect(await page.evaluate(() => window.midiRequests)).toBe(0);
-  await expect(badge).not.toHaveClass(/is-connected/);
+  await expect(badge).toBeVisible();
+  await expect(badge.locator('.corner-dot')).toHaveCSS('background-color', 'rgb(180, 184, 194)');
   await badge.click();
   await expect(badge).toHaveClass(/is-connected/);
   await expect(badge).toHaveAccessibleName('Teclado MIDI conectado: Test Keys');
-  await expect(badge.locator('.midi-status-dot')).toHaveCSS('background-color', 'rgb(47, 163, 90)');
+  await expect(badge.locator('.corner-dot')).toHaveCSS('background-color', 'rgb(47, 163, 90)');
 
   await page.evaluate(() => { window.key(60, 500); window.key(62, 250); window.chord([64, 67], 1000); });
   expect(await figures(page, 0)).toEqual(['q35', 'e36', 'h37', 'h39']);

@@ -2921,8 +2921,8 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   pointer-events: none;
 }
 
-/* Esquina inferior derecha: el teclado MIDI, a la altura del boton Beta (global.css), y el autoguardado en el renglon de
-   arriba. Al costado taparian la barra derecha; los avisos (.autosave-held, .score-problems-dot) van mas arriba. */
+/* Esquina inferior derecha, una pila: de abajo arriba, MIDI (a la altura del boton Beta, global.css), Errores si hay, el
+   autoguardado y el aviso de partituras retenidas. Lo que no esta deja su lugar al de arriba. */
 .corner-status {
   position: fixed;
   right: 1rem;
@@ -2938,7 +2938,7 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   pointer-events: none;
 }
 .autosave-status { min-height: 1.25rem; margin: 0; }
-.midi-status {
+.corner-button {
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -2952,20 +2952,17 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   cursor: pointer;
   pointer-events: auto;
 }
+.corner-button[hidden] { display: none; }
+.corner-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #b4b8c2; }
 .midi-status.is-connected { cursor: default; }
-.midi-status[hidden] { display: none; }
-.midi-status-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #b4b8c2; }
-.midi-status.is-connected .midi-status-dot { background: #2fa35a; }
+.midi-status.is-connected .corner-dot { background: #2fa35a; }
 .midi-status.tooltip::after { left: auto; right: 0; transform: none; }
+html.phone-viewer .midi-status { display: none; }
 @media print { .midi-status { display: none; } }
 @media print { .autosave-status { display: none; } }
 
-/* Scores the cloud refused (remote-storage.js): persistent, above the autosave status. Icon first, in a fixed slot. */
+/* Scores the cloud refused (remote-storage.js): persistent, on top of the corner stack. Icon first, in a fixed slot. */
 .autosave-held {
-  position: fixed;
-  right: 1rem;
-  bottom: 4.1rem;
-  z-index: 5;
   display: flex;
   gap: 0.5rem;
   align-items: flex-start;
@@ -2978,6 +2975,7 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   font-size: 0.8rem;
   line-height: 1.35;
   box-shadow: 0 2px 8px rgb(20 22 28 / 10%);
+  margin-bottom: 0.3rem;
 }
 .autosave-held[hidden] { display: none; }
 .autosave-held .lucide { flex: none; margin-top: 0.1rem; }
@@ -3042,26 +3040,13 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 /* Pro: with every tab closed only the tab strip ("+") remains. */
 .score-editor.is-no-score :is(.score-toolbar, .score-status, .score-sheet, .score-side-track, .score-rows) { display: none; }
 
-/* Compases con problemas: punto rojo discreto y listado lateral; no bloquean la escritura. */
-.score-problems-dot {
-  position: fixed;
-  right: 1rem;
-  bottom: 4rem;
-  z-index: 6;
-  width: 1.1rem;
-  height: 1.1rem;
-  padding: 0;
-  border: 2px solid var(--paper, #fff);
-  border-radius: 50%;
-  background: #d92d20;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
-  cursor: pointer;
-}
+/* Compases con problemas: «Errores» con un punto rojo en la pila de la esquina y su listado; no bloquean la escritura. */
+.score-problems-dot .corner-dot { background: #d92d20; }
 .score-problems-dot[hidden], .score-problems-drawer[hidden] { display: none; }
 .score-problems-drawer {
   position: fixed;
   right: 1rem;
-  bottom: 5.5rem;
+  bottom: 6rem;
   z-index: 7;
   width: min(20rem, calc(100vw - 2rem));
   max-height: 50vh;

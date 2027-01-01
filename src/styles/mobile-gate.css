@@ -26,7 +26,7 @@
   .score-editor[data-demo-id] .score-author { grid-column: 1 / -1; grid-row: 2; margin: 0 12px; text-align: left; }
   .score-editor[data-demo-id] .score-author input { text-align: left; }
   .score-editor[data-demo-id] .score-author:has(> input:placeholder-shown) { display: none; }
-  .score-page :is(.score-problems-dot, .score-problems-drawer) { display: none; }
+  .score-page :is(.score-problems-dot, .score-problems-drawer, .midi-status) { display: none; }
   .site-header--editor :is(.brand, .site-menu) { display: none; }
   .beta-badge, .beta-popover { display: none; }
   .score-page:has(.score-editor[data-demo-id]) ~ .site-footer { display: none; }
