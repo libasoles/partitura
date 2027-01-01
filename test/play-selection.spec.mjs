@@ -52,6 +52,8 @@ test('Loop in the selection menu repeats the selected notes until pause', async 
   await open(page);
   const play = page.locator('#scorePlayback');
   await page.locator('[id="e0-1"] .notehead').click();
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect(page.locator('#scoreStage g.note.is-selected')).toHaveCount(2);
   await page.waitForTimeout(1800);
   const before = await heard(page);
   await page.locator('.score-selection-action[data-action="loop"]').click();
@@ -66,12 +68,15 @@ test('Loop in the selection menu repeats the selected notes until pause', async 
   expect(await heard(page)).toBe(stopped);
 });
 
-test('Loop is offered only when the selected notes are consecutive', async ({ page }) => {
+test('Loop is offered only for two or more consecutive notes', async ({ page }) => {
   await open(page);
   const loop = page.locator('.score-selection-action[data-action="loop"]');
   // The menu may float over the next note; the test only reads which actions it lists.
   await page.addStyleTag({ content: '.score-selection-menu { pointer-events: none; }' });
   await page.locator('[id="e0-0"] .notehead').click();
+  // A single note is never offered as a loop.
+  await expect(page.locator('#scoreStage g.note.is-selected')).toHaveCount(1);
+  await expect(loop).toHaveCount(0);
   await page.locator('[id="e0-2"] .notehead').click({ modifiers: ['Shift'], force: true });
   await expect(page.locator('#scoreStage g.note.is-selected')).toHaveCount(2);
   await expect(loop).toHaveCount(0);
@@ -84,6 +89,8 @@ test('Loop hides the menu and a click on the score ends it', async ({ page }) =>
   await open(page);
   const play = page.locator('#scorePlayback');
   await page.locator('[id="e0-1"] .notehead').click();
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect(page.locator('#scoreStage g.note.is-selected')).toHaveCount(2);
   await page.locator('.score-selection-action[data-action="loop"]').click();
   await expect(page.locator('.score-selection-menu')).toHaveCount(0);
   await expect(play).toHaveAttribute('aria-pressed', 'true');

@@ -4064,7 +4064,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     const list = picks();
     if (!list.length || drag?.active) return;
     const actions = M.selectionActions(score, list, toolOn('voices', false) && !M.voicePerStaff(score) ? shownVoices : []).filter((action) => action !== 'mergeLyrics' || lyricsActive());
-    if (playbackSelection() && selectionIsRun() && toolState.available('playback') && WIDE_PAGE.matches) actions.push('loop');
+    // Repetir una sola nota en bucle no tiene sentido.
+    if (playbackSelection()?.length > 1 && selectionIsRun() && toolState.available('playback') && WIDE_PAGE.matches) actions.push('loop');
     if (!actions.length) return;
     const origin = stage.getBoundingClientRect();
     let boxes = list.map((p) => nodeOf(p).getBoundingClientRect());
