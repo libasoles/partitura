@@ -235,6 +235,12 @@ Tercer instrumento (`score.instrument === 'voices'`): 2 a 4 pentagramas en clave
 - **Lista y carpetas**: el menú muestra como máximo 7 partituras (siempre incluye la abierta) y al final «Ver más…» (`#menuScoresMore`), que abre el drawer (`src/client/score-drawer.js`, `createScoresDrawer`) con todas. El drawer tiene herramientas Lucide: nueva carpeta (`folder-plus`), plegar/desplegar (`chevrons-down-up`), y por carpeta renombrar (`pencil`) y eliminar (`trash`; las partituras vuelven a «Sin carpeta»). Las partituras se arrastran (HTML5 drag and drop) a una carpeta o a la zona raíz. Modelo: `folders` `[{ id, name, collapsed? }]` viaja en el registro `tabs` de IndexedDB junto a `scores`; cada partitura lleva `folder` (id) o nada. Test: `test/scores-drawer.spec.mjs`. Sin alternativa de teclado para mover (pendiente).
 - Con la X, las pestañas inactivas pasan de `<button>` a `div.score-doc-tab.has-close` con un botón de etiqueta y otro de cierre (no se anidan botones). Tests: `test/tab-close.spec.mjs`.
 
+### Tablets (900 a 1199 px)
+
+- **Partitura**: con la hoja a tamaño real, cuatro compases con armadura y letra no entran y las sílabas se pisan. El pentagrama se graba a 1008 px (`TABLET_LAYOUT_WIDTH`, `layoutWidth` en `score-editor.js`; el ancho de la hoja en una página de 1200 px) y el CSS lo achica, igual que en el teléfono: toda distancia en píxeles sobre él va multiplicada por `drawnScale()`. Todo `layoutOptions` del escenario recibe `layoutWidth(stage.clientWidth)`. Desde 1200 px se graba al ancho real.
+- **Header**: la paleta (fija al hacer scroll) y las pestañas comparten la fila con compartir, cuenta y menú, y terminan antes de ellos (`--header-tools`, `global.css`); la paleta queda en un solo renglón y sus botones se angostan. «Iniciar sesión» muestra solo el icono. En pantallas táctiles de 1200 a 1649 px se reserva el lugar del texto. Con mouse desde 1200 px no cambia nada.
+- Test: `test/tablet.spec.mjs`.
+
 ### Compresión y caché
 
 `npm run build` deja junto a cada archivo de texto de `dist/` su `.br` y `.gz` (`scripts/compress.mjs`). El servidor debe enviarlos tal cual

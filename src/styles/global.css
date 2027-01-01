@@ -199,6 +199,22 @@ a { color: var(--blue-france); }
   .site-header--editor ~ .score-page { padding-top: 1.5rem; }
 }
 
+/* Tablets (and windows that narrow): the tabs and, once scrolled, the sticky palette share the header row with the account
+   and the menu, so both end before them. `--header-tools` is what those take from the sheet's right edge. */
+@media (min-width: 900px) and (max-width: 1199px), (min-width: 1200px) and (max-width: 1649px) and (any-pointer: coarse) {
+  .site-header--editor ~ .score-page { --header-tools: 11.5rem; }
+  .site-header--editor ~ .score-page .score-doc-tabs { padding-right: var(--header-tools); }
+  .site-header--editor ~ .score-page .score-toolbar { padding-right: var(--header-tools); }
+  .site-header--editor ~ .score-page .score-palette { flex-wrap: nowrap; }
+  .site-header--editor ~ .score-page .score-palette .score-palette-item { flex: 0 1 2.75rem; min-width: 0; padding-inline: 0; }
+  .site-header--editor ~ .score-page .score-palette-sep { flex: 0 1 0.8rem; }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .site-header--editor ~ .score-page { --header-tools: 5.5rem; }
+  /* Only the icon; the text stays for screen readers. */
+  .account-signin span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+
 /* ----- Page ----- */
 
 .score-page {
