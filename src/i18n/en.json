@@ -269,6 +269,11 @@
     "playbackError": "Could not play the score. Please try again.",
     "libraryPatterns": "Pattern library",
     "libraryHint": "Shift+S saves the selection or the chosen measure.",
+    "midiKeyboard": "MIDI keyboard",
+    "midiHint": "Writes in the active measure; how long you hold a key sets the figure, according to the tempo.",
+    "midiConnected": "MIDI keyboard connected: {name}",
+    "midiDenied": "The browser did not allow using the MIDI keyboard.",
+    "midiOutOfRange": "That note is outside the editor’s range.",
     "patternsTitle": "Patterns",
     "patternsInfo": "How patterns work",
     "patternsInfoText": "Save the selected notes (or the chosen measure) with <kbd>Shift</kbd> + <kbd>S</kbd>.",
@@ -619,7 +624,8 @@
           "To insert a note or rest between figures, place it in the gap between two columns: it is inserted before the right column in the voice nearest the chosen pitch. The following figures shift if they fit in the measure.",
           "The tool stays active after each figure, so you can write a whole phrase without picking it again. Eighth notes and shorter ones beam themselves.",
           "Press <kbd>A</kbd> or <kbd>Esc</kbd> to drop the tool and go back to selecting figures.",
-          "To fill an empty measure with rests, click to select it and press <kbd>Tab</kbd>. The largest values that complete its duration are used; in piano mode, only the selected staff is filled."
+          "To fill an empty measure with rests, click to select it and press <kbd>Tab</kbd>. The largest values that complete its duration are used; in piano mode, only the selected staff is filled.",
+          "With a MIDI keyboard connected, turn on <em>MIDI keyboard</em> in Settings {{icon:settings}} and accept the browser’s permission; <strong>MIDI</strong> appears at the bottom right with a green dot. The notes you play are written in the active measure (the first one, unless you chose another) and the figure depends on how long you hold the key, according to the score’s tempo: at 120, half a second is a quarter note. Keys pressed together make a chord."
         ],
         "tip": "If a figure does not fit in what is left of the measure, the editor places it anyway and flags the measure with a red dot at the bottom right; open it to see which measures run over and fix them whenever you like."
       },

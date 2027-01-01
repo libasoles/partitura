@@ -269,6 +269,11 @@
     "playbackError": "Não foi possível reproduzir a partitura. Tente novamente.",
     "libraryPatterns": "Biblioteca de padrões",
     "libraryHint": "Shift+S guarda a seleção ou o compasso escolhido.",
+    "midiKeyboard": "Teclado MIDI",
+    "midiHint": "Escreve no compasso ativo; a figura depende de quanto tempo você segura a tecla, conforme o andamento.",
+    "midiConnected": "Teclado MIDI conectado: {name}",
+    "midiDenied": "O navegador não deu permissão para usar o teclado MIDI.",
+    "midiOutOfRange": "Essa nota fica fora da extensão do editor.",
     "patternsTitle": "Padrões",
     "patternsInfo": "Como usar os padrões",
     "patternsInfoText": "Salve as figuras selecionadas (ou o compasso escolhido) com <kbd>Shift</kbd> + <kbd>S</kbd>.",
@@ -619,7 +624,8 @@
           "Para intercalar uma nota ou pausa, coloque-a no espaço entre duas colunas: ela entra antes da coluna da direita, na voz mais próxima da altura escolhida. As figuras seguintes se deslocam se couberem no compasso.",
           "A ferramenta continua ativa depois de cada figura, então dá para escrever uma frase inteira sem escolher de novo. Colcheias e figuras mais curtas se unem com barra sozinhas.",
           "Aperte <kbd>A</kbd> ou <kbd>Esc</kbd> para soltar a ferramenta e voltar a selecionar figuras.",
-          "Para preencher um compasso vazio com pausas, selecione-o com um clique e pressione <kbd>Tab</kbd>. São usados os maiores valores que completam sua duração; no piano, apenas a pauta escolhida é preenchida."
+          "Para preencher um compasso vazio com pausas, selecione-o com um clique e pressione <kbd>Tab</kbd>. São usados os maiores valores que completam sua duração; no piano, apenas a pauta escolhida é preenchida.",
+          "Com um teclado MIDI conectado, ative <em>Teclado MIDI</em> nos Ajustes {{icon:settings}} e aceite a permissão do navegador; embaixo à direita aparece <strong>MIDI</strong> com um ponto verde. As notas que você toca são escritas no compasso ativo (o primeiro, se você não escolheu outro) e a figura depende de quanto tempo você segura a tecla, conforme o andamento da partitura: a 120, meio segundo é uma semínima. Teclas apertadas juntas formam um acorde."
         ],
         "tip": "Se uma figura não cabe no que sobra do compasso, o editor a coloca mesmo assim e marca o compasso com um ponto vermelho embaixo à direita; abra-o para ver quais compassos passam da duração e resolva quando quiser."
       },
