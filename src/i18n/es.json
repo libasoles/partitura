@@ -265,8 +265,8 @@
     "playbackError": "No se pudo reproducir la partitura. Inténtalo de nuevo.",
     "libraryPatterns": "Biblioteca de patrones",
     "libraryHint": "Mayús+S guarda la selección o el compás elegido.",
-    "midiKeyboard": "Teclado MIDI",
-    "midiHint": "Escribe en el compás activo; la figura sale de cuánto mantenés la tecla, según el tempo.",
+    "midiConnect": "Conectar un teclado MIDI",
+    "midiNone": "No hay un teclado MIDI conectado",
     "midiConnected": "Teclado MIDI conectado: {name}",
     "midiDenied": "El navegador no dio permiso para usar el teclado MIDI.",
     "midiOutOfRange": "Esa nota queda fuera del registro del editor.",
@@ -622,7 +622,7 @@
           "La herramienta sigue activa después de cada figura, así que podés escribir una frase entera sin volver a elegirla. Las corcheas y las figuras más cortas se unen con barra solas.",
           "Apretá <kbd>A</kbd> o <kbd>Esc</kbd> para soltar la herramienta y volver a seleccionar figuras.",
           "Para llenar un compás vacío con silencios, seleccionalo con un clic y presioná <kbd>Tab</kbd>. Se usan los valores más grandes que completan su duración; en piano se llena solo el pentagrama elegido.",
-          "Con un teclado MIDI conectado, activá <em>Teclado MIDI</em> en Ajustes {{icon:settings}} y aceptá el permiso del navegador; abajo a la derecha aparece <strong>MIDI</strong> con un punto verde. Las notas que tocás se escriben en el compás activo (el primero, si no elegiste otro) y la figura depende de cuánto mantenés apretada la tecla, según el tempo de la partitura: a 120, medio segundo es una negra. Las teclas apretadas juntas forman un acorde."
+          "Con un teclado MIDI conectado, hacé clic en <strong>MIDI</strong>, abajo a la derecha, y aceptá el permiso del navegador (solo la primera vez): el punto se pone verde. Las notas que tocás se escriben en el compás activo (el primero, si no elegiste otro) y la figura depende de cuánto mantenés apretada la tecla, según el tempo de la partitura: a 120, medio segundo es una negra. Las teclas apretadas juntas forman un acorde."
         ],
         "tip": "Si una figura no cabe en lo que queda del compás, el editor la coloca igual y marca el compás con un punto rojo abajo a la derecha; al abrirlo ves qué compases se pasan y los resolvés cuando quieras."
       },

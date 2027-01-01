@@ -30,25 +30,24 @@ async function open(page, { permission = 'prompt', deny = false, scores } = {}) 
 }
 const figures = (page, mi) => page.evaluate((mi) => window.ScoreModel.measures(window.scoreEditor.score)[mi].map((ev) => ev.d + (ev.dot ? '.' : '') + ev.n), mi);
 
-test('the browser is only asked from Ajustes; then MIDI shows its green dot and keys write in the first measure', async ({ page }) => {
+test('the browser is only asked on a click; then the MIDI dot turns green and keys write in the first measure', async ({ page }) => {
   await open(page);
   const badge = page.locator('#midiStatus');
   expect(await page.evaluate(() => window.midiRequests)).toBe(0);
-  await expect(badge).toBeHidden();
-  await page.locator('#scoreSettingsToggle').click();
-  await page.getByLabel('Teclado MIDI', { exact: true }).check();
-  await expect(badge).toBeVisible();
-  await expect(badge).toHaveText('MIDI');
+  await expect(badge).not.toHaveClass(/is-connected/);
+  await badge.click();
+  await expect(badge).toHaveClass(/is-connected/);
+  await expect(badge).toHaveAccessibleName('Teclado MIDI conectado: Test Keys');
   await expect(badge.locator('.midi-status-dot')).toHaveCSS('background-color', 'rgb(47, 163, 90)');
-  await page.keyboard.press('Escape');
 
   await page.evaluate(() => { window.key(60, 500); window.key(62, 250); window.chord([64, 67], 1000); });
   expect(await figures(page, 0)).toEqual(['q35', 'e36', 'h37', 'h39']);
   await expect(page.locator('#scoreStage [id="e0-3"]')).toHaveCount(1);
   await expect(page.locator('#saveStatus')).toHaveText('Guardado');
   const [midi, saved] = [await badge.boundingBox(), await page.locator('#saveStatus').boundingBox()];
-  expect(midi.y + midi.height).toBeLessThanOrEqual(saved.y); // its own line, both against the edge
-  expect(Math.abs(midi.x + midi.width - saved.x - saved.width)).toBeLessThan(1);
+  const beta = await page.locator('#betaOpen').boundingBox();
+  expect(Math.abs(midi.y + midi.height / 2 - beta.y - beta.height / 2)).toBeLessThan(1); // level with Beta
+  expect(saved.y + saved.height).toBeLessThanOrEqual(midi.y);
 
   // Undo takes back the last chord and the next key goes to its place.
   await page.keyboard.press('Control+z');
@@ -60,12 +59,12 @@ test('the browser is only asked from Ajustes; then MIDI shows its green dot and 
   expect(await figures(page, 0)).toEqual(['q35', 'e36']);
 
   await page.evaluate(() => window.plug(false));
-  await expect(badge).toBeHidden();
+  await expect(badge).not.toHaveClass(/is-connected/);
 });
 
 test('with the permission already given it connects on load, and the chosen measure is the one written', async ({ page }) => {
   await open(page, { permission: 'granted' });
-  await expect(page.locator('#midiStatus')).toBeVisible();
+  await expect(page.locator('#midiStatus')).toHaveClass(/is-connected/);
   const box = await page.locator('#scoreStage [id="m2"] g.staff').first().boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.evaluate(() => { window.key(60, 500); window.key(62, 500); });
@@ -76,12 +75,9 @@ test('with the permission already given it connects on load, and the chosen meas
   expect(await figures(page, 2)).toEqual(['q35', 'q37']);
 });
 
-test('a refused permission leaves the option off and says so', async ({ page }) => {
+test('a refused permission leaves the dot grey and says so', async ({ page }) => {
   await open(page, { deny: true });
-  await page.locator('#scoreSettingsToggle').click();
-  const check = page.getByLabel('Teclado MIDI', { exact: true });
-  await check.click();
-  await expect(check).not.toBeChecked();
+  await page.locator('#midiStatus').click();
   await expect(page.getByText('El navegador no dio permiso').first()).toBeVisible();
-  await expect(page.locator('#midiStatus')).toBeHidden();
+  await expect(page.locator('#midiStatus')).not.toHaveClass(/is-connected/);
 });

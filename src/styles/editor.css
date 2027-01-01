@@ -2921,8 +2921,8 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   pointer-events: none;
 }
 
-/* Esquina inferior derecha: el autoguardado y, en su propio renglon arriba, el teclado MIDI. Al costado taparian la
-   barra derecha; los avisos (.autosave-held, .score-problems-dot) van mas arriba, asi ninguno mueve a otro. */
+/* Esquina inferior derecha: el teclado MIDI, a la altura del boton Beta (global.css), y el autoguardado en el renglon de
+   arriba. Al costado taparian la barra derecha; los avisos (.autosave-held, .score-problems-dot) van mas arriba. */
 .corner-status {
   position: fixed;
   right: 1rem;
@@ -2931,7 +2931,7 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.3rem;
+  gap: 0.1rem;
   font-size: 0.8rem;
   line-height: 1.25rem;
   color: var(--ink-soft);
@@ -2942,12 +2942,20 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  margin: 0;
+  height: calc(1.45rem + 2px); /* as tall as .beta-badge */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 0.75rem/1.4 var(--sans);
   letter-spacing: 0.04em;
+  cursor: pointer;
   pointer-events: auto;
 }
+.midi-status.is-connected { cursor: default; }
 .midi-status[hidden] { display: none; }
-.midi-status .midi-status-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #2fa35a; }
+.midi-status-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #b4b8c2; }
+.midi-status.is-connected .midi-status-dot { background: #2fa35a; }
 .midi-status.tooltip::after { left: auto; right: 0; transform: none; }
 @media print { .midi-status { display: none; } }
 @media print { .autosave-status { display: none; } }
