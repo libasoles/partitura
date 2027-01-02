@@ -39,3 +39,16 @@ test('a demo can be downloaded too', async ({ page }) => {
   await page.goto('/es/demos/canto-en-la-rama/');
   await expect(page.locator('#scoreDownload')).toBeVisible();
 });
+
+// It waits in the header until the editor moves it: it must not show there, next to the logo, while the page loads.
+for (const [device, viewport] of [['desktop', { width: 1440, height: 1000 }], ['phone', { width: 390, height: 844 }]]) {
+  test(`before the editor starts it is not visible (${device})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.route('**/*.js', (route) => route.abort());
+    await page.goto('/es/');
+    await expect(page.locator('.site-header > #scoreDownload')).toBeAttached();
+    await expect(page.locator('.site-header > #scoreDownload')).toBeHidden();
+    await expect(page.locator('.site-header > #scoreShare')).toBeHidden();
+    await expect(page.locator('#scoreBarlines')).toBeHidden();
+  });
+}
