@@ -2917,8 +2917,8 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   pointer-events: none;
 }
 
-/* Esquina inferior derecha, una pila: de abajo arriba, MIDI (a la altura del boton Beta, global.css), Errores si hay, el
-   autoguardado y el aviso de partituras retenidas. Lo que no esta deja su lugar al de arriba. */
+/* Esquina inferior derecha, una pila: de abajo arriba, el autoguardado (a la altura del boton Beta, global.css; reserva su
+   lugar aunque este vacio), un espacio amplio, MIDI, Errores si hay y el aviso de partituras retenidas. */
 .corner-status {
   position: fixed;
   right: 1rem;
@@ -2933,7 +2933,11 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   color: var(--ink-soft);
   pointer-events: none;
 }
-.autosave-status { min-height: 1.25rem; margin: 0; }
+.autosave-status {
+  height: calc(1.45rem + 2px); /* as tall as .beta-badge */
+  margin: 4rem 0 0; /* sets the save status apart from the indicators */
+  line-height: calc(1.45rem + 2px);
+}
 .corner-button {
   display: flex;
   align-items: center;
@@ -3042,7 +3046,7 @@ html.phone-viewer .midi-status { display: none; }
 .score-problems-drawer {
   position: fixed;
   right: 1rem;
-  bottom: 6rem;
+  bottom: 10.25rem;
   z-index: 7;
   width: min(20rem, calc(100vw - 2rem));
   max-height: 50vh;
