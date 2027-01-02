@@ -25,6 +25,14 @@ export const withNested = (folders, id) => [id, ...childFolders(folders, id).fla
 // Whether `id` can go inside `parent` (null: the top level): not into itself nor into one of its own subfolders.
 export const canNest = (folders, id, parent) => !parent || !withNested(folders, id).includes(parent);
 
+// Puts a folder right before or after another one (`target`), at that one's level. The array's order is the order shown.
+export function placeFolder(folders, folder, target, after) {
+  if (folder === target) return;
+  folders.splice(folders.indexOf(folder), 1);
+  folders.splice(folders.indexOf(target) + (after ? 1 : 0), 0, folder);
+  if (target.parent) folder.parent = target.parent; else delete folder.parent;
+}
+
 // Deletes a folder; its subfolders go up to the folder that held it. Returns that folder's id, or null.
 export function removeFolder(folders, folder) {
   const parent = folder.parent || null;

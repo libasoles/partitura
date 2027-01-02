@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canNest, cleanParents, removeFolder, withNested } from '../src/client/folder-tree.js';
+import { canNest, cleanParents, placeFolder, removeFolder, withNested } from '../src/client/folder-tree.js';
 import { cleanFolders } from '../worker/scores.ts';
 
 const make = (spec) => Object.entries(spec).map(([id, parent]) => ({ id, name: id, ...(parent ? { parent } : {}) }));
@@ -14,6 +14,23 @@ test('a folder cannot go inside itself or one of its subfolders', () => {
   assert.equal(canNest(folders, 'cccc', 'aaaa'), true);
   assert.equal(canNest(folders, 'aaaa', 'dddd'), true);
   assert.equal(canNest(folders, 'cccc', null), true);
+});
+
+test('a folder is placed before or after another one, at its level', () => {
+  const folders = make({ aaaa: null, bbbb: null, cccc: null, dddd: 'aaaa' });
+  const [a, b, c, d] = folders;
+  const order = () => folders.map((one) => one.id).join(' ');
+  placeFolder(folders, c, b, false);
+  assert.equal(order(), 'aaaa cccc bbbb dddd');
+  placeFolder(folders, a, b, true);
+  assert.equal(order(), 'cccc bbbb aaaa dddd');
+  placeFolder(folders, b, d, true);
+  assert.deepEqual(parents(folders), { cccc: null, aaaa: null, dddd: 'aaaa', bbbb: 'aaaa' });
+  placeFolder(folders, d, c, false);
+  assert.equal(order(), 'dddd cccc aaaa bbbb');
+  assert.equal('parent' in d, false);
+  placeFolder(folders, d, d, true);
+  assert.equal(order(), 'dddd cccc aaaa bbbb');
 });
 
 test('deleting a folder moves its subfolders up one level', () => {

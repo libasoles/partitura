@@ -300,7 +300,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   const MENU_SCORES = 7;
   let scoresHandle = null; // se crea mas abajo, cuando ya hay iconos
   const scoresDrawer = createScoresDrawer({
-    t, lucide, docs: () => docs, folders, active: () => active, labelOf: tabLabel, open: (index) => openFromMenu(index), openAll: openScores,
+    t, lucide, docs: () => docs, folders, active: () => active, labelOf: tabLabel, open: (index) => openFromMenu(index), openAll: openScores, move: moveDoc,
     changed: () => save(),
     toggled: (open) => scoresHandle?.setAttribute('aria-expanded', String(open)),
   });
@@ -419,7 +419,24 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     renderScoresMenu();
   }
 
-  // Keep document order and undo histories together, without changing the open score.
+  // Moves a score to right before the one at `before`. Keeps document order and undo histories together, without changing
+  // the open score.
+  function moveDoc(from, before) {
+    const to = before > from ? before - 1 : before;
+    if (to === from) return;
+    docs[active] = score;
+    histories[active] = history;
+    const order = docs.map((_, index) => index);
+    order.splice(to, 0, order.splice(from, 1)[0]);
+    const reorderedDocs = order.map((index) => docs[index]);
+    const reorderedHistories = order.map((index) => histories[index]);
+    active = order.indexOf(active);
+    docs.splice(0, docs.length, ...reorderedDocs);
+    histories.splice(0, histories.length, ...reorderedHistories);
+    save();
+    renderTabs();
+  }
+
   let tabDrag = null;
   let suppressTabClick = false;
   function finishTabDrag(commit) {
@@ -436,19 +453,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     suppressTabClick = true;
     setTimeout(() => { suppressTabClick = false; }, 0);
     if (!commit || before === null) return;
-    const to = before > from ? before - 1 : before;
-    if (to === from) return;
-    docs[active] = score;
-    histories[active] = history;
-    const order = docs.map((_, index) => index);
-    order.splice(to, 0, order.splice(from, 1)[0]);
-    const reorderedDocs = order.map((index) => docs[index]);
-    const reorderedHistories = order.map((index) => histories[index]);
-    active = order.indexOf(active);
-    docs.splice(0, docs.length, ...reorderedDocs);
-    histories.splice(0, histories.length, ...reorderedHistories);
-    save();
-    renderTabs();
+    moveDoc(from, before);
   }
 
   tabsBar.addEventListener('dragstart', (event) => event.preventDefault());

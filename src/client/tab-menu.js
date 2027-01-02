@@ -1,4 +1,4 @@
-// Context menu of a score tab: a small menu at the pointer. It closes on a choice, Escape, a press outside it, or when the page moves.
+// Context menu of a score tab, or of a folder in the scores drawer: a small menu at the pointer. It closes on a choice, Escape, a press outside it, or when the page moves.
 export function createTabMenu() {
   let menu = null;
   let opener = null;
