@@ -121,6 +121,9 @@ test('the remove button is always visible in the top right corner, above the rhy
   expect(Math.abs(box.x + box.width - item.x - item.width)).toBeLessThan(1);
   expect(box.y - item.y).toBeLessThan(8);
   expect(toggle.y).toBeGreaterThanOrEqual(box.y + box.height);
+  // The strokes of both icons end at the same right edge.
+  const inkRight = (selector) => page.locator(`${selector} svg`).evaluate((svg) => Math.max(...[...svg.children].map((el) => el.getBoundingClientRect().right)));
+  expect(Math.abs(await inkRight('.score-pattern-remove') - await inkRight('.score-pattern-rhythm'))).toBeLessThan(1);
   await remove.click();
   await expect(page.locator('.score-pattern')).toHaveCount(0);
 });
@@ -233,6 +236,9 @@ test('on a narrower window the drawer steps aside while a pattern is dragged ont
 test('saved patterns come with a drag hint and use the site tooltip, unclipped', async ({ page }) => {
   await open(page, { patterns: true, patternItems: [M.patternFromMeasure(source(), 0)] });
   await expect(page.locator('.score-library-hint')).toHaveText('Arrastrá un patrón sobre un compás');
+  const panel = await page.locator('.score-library').boundingBox();
+  const hint = await page.locator('.score-library-hint').boundingBox();
+  expect(Math.abs(hint.y + hint.height - panel.y - panel.height)).toBeLessThan(2);
   await expect(page.locator('.score-pattern [title]')).toHaveCount(0);
   const melody = page.locator('.score-pattern-melody');
   await expect(melody).toHaveAttribute('data-tooltip', 'Arrastrá el patrón melódico');
