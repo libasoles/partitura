@@ -2,6 +2,7 @@
 // only reads `GET /api/workspace`; nothing here writes, so a score cannot be changed from a phone.
 import { clearSessionCookie, currentUser } from './auth.js';
 import { offerInstall } from './app-install.js';
+import { childFolders } from './folder-tree.js';
 import { viewScore } from './score-viewer.js';
 
 function leave() {
@@ -48,10 +49,14 @@ function renderList(root, data) {
   body.removeAttribute('aria-busy');
   document.fonts?.load("1rem 'Special Elite'");
   if (!scores.length) body.append(Object.assign(document.createElement('p'), { textContent: t.empty }));
-  for (const folder of folders) {
+  // A subfolder follows the one that holds it, with the whole path as its heading.
+  const show = (folder, path) => {
+    const name = [...path, folder.name];
     const inside = scores.filter((one) => one.folder === folder.id);
-    if (inside.length) body.append(Object.assign(document.createElement('h3'), { textContent: folder.name }), list(inside));
-  }
+    if (inside.length) body.append(Object.assign(document.createElement('h3'), { textContent: name.join(' › ') }), list(inside));
+    childFolders(folders, folder.id).forEach((child) => show(child, name));
+  };
+  childFolders(folders, null).forEach((folder) => show(folder, []));
   const loose = scores.filter((one) => !known.has(one.folder));
   if (loose.length) body.append(list(loose));
 }

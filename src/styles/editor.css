@@ -3023,14 +3023,15 @@ html.phone-viewer .midi-status { display: none; }
 .scores-drawer-score.is-active .scores-drawer-open { font-weight: 600; }
 .scores-drawer-grip { display: inline-flex; color: var(--ink-soft); opacity: 0.5; }
 .scores-drawer-folder-head[draggable='true'] { cursor: grab; }
-.scores-drawer-folder-head:not([draggable='true']) .scores-drawer-grip { visibility: hidden; }
+.scores-drawer-folder-head:not([draggable='true']) .scores-drawer-grip { visibility: hidden; } /* while renaming */
+.scores-drawer-folder.is-current > .scores-drawer-folder-head { border-radius: 0.4rem; background: var(--surface); box-shadow: inset 2px 0 0 var(--ink-soft); }
 .scores-drawer-folder-head.is-dragging { opacity: 0.4; }
 .scores-drawer-ghost { position: fixed; top: -10rem; left: 0; display: inline-flex; align-items: center; gap: 0.5rem; width: max-content; max-width: 22rem; padding: 0.4rem 0.7rem; border: 1px solid var(--rule); border-radius: 0.4rem; background: var(--paper); color: var(--ink); white-space: nowrap; }
 .scores-drawer-dropzone { left: calc(min(24rem, 100vw) + 1rem); }
 .scores-drawer-dropzone[hidden] { display: none; }
 .scores-drawer-dropzone.is-over { border-style: solid; background: rgb(68 195 112 / 40%); }
 .scores-drawer-heading { margin: 0.3rem 0.5rem 0.1rem; color: var(--ink-soft); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
-.scores-drawer-empty { padding: 0.4rem 0.5rem; color: var(--ink-soft); font-size: 0.8rem; font-style: italic; }
+.scores-drawer-empty { display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.5rem; color: var(--ink-soft); font-size: 0.8rem; font-style: italic; }
 .scores-drawer-root { min-height: 3rem; }
 
 /* Pro: with every tab closed only the tab strip ("+") remains. */
