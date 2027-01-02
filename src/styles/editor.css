@@ -2532,10 +2532,9 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-library.is-tucked { translate: -100% 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .score-library { animation: none; transition: none; } }
 .score-page:has(.score-editor.is-no-score) > :is(.score-library, .score-library-handle) { display: none; }
-/* A la izquierda queda lugar para la x de borrar de cada patron. La importacion se apoya al pie. */
+/* La importacion se apoya al pie. */
 .score-library-body { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0.8rem 1rem 1rem; }
 .score-library-body > * { flex: none; }
-.score-library-list { padding-left: 1.5rem; }
 .score-library-help { flex: none; margin: 0.2rem 0.8rem 0.6rem 1rem; padding: 0.85rem 1rem; border: 1px solid var(--rule); border-radius: 0.6rem; background: var(--surface); font-size: 0.85rem; line-height: 1.7; color: var(--ink); }
 .score-library-help[hidden] { display: none; }
 .score-library-help p { margin: 0 0 0.6rem; }
@@ -2556,13 +2555,15 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-library-import button:hover, .score-library-import button:focus-visible { background: var(--surface); }
 .score-library-import button > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .score-library-count { color: var(--ink-soft); font-size: 0.75rem; }
-.score-library-list { display: flex; flex-direction: column; margin: 0; padding-block: 0; padding-right: 0; list-style: none; }
+.score-library-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .score-pattern {
   display: grid;
   min-width: 0;
   position: relative;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
+  grid-template-rows: auto 1fr;
+  column-gap: 0.4rem;
+  padding-block: 0.3rem;
   transition: opacity 0.3s ease-out;
 }
 .score-pattern.is-removing { opacity: 0; pointer-events: none; }
@@ -2588,37 +2589,31 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 }
 .score-pattern-staff { display: flex; align-items: center; overflow: hidden; }
 .score-pattern-staff svg { flex: none; }
-.score-pattern-rhythm {
-  grid-column: 2;
+/* Columna derecha fija: la x en la esquina superior y, debajo, el switch de solo ritmo. */
+.score-pattern :is(.score-pattern-remove, .score-pattern-rhythm) {
   display: flex;
+  grid-column: 2;
   align-items: center;
-  gap: 0.05rem;
-  max-width: 6.5rem;
-  padding: 0.3rem 0.4rem;
-  border-left: 1px solid var(--rule);
-}
-.score-pattern-rhythm svg { flex: none; width: 1.4rem; height: 1.4rem; }
-.score-pattern-remove {
-  width: 1.5rem;
+  justify-content: center;
+  justify-self: end;
+  width: 2rem;
   min-height: 0;
-  height: 1.5rem;
+  height: 1.6rem;
   padding: 0;
-  /* Fuera del borde izquierdo del widget; solo aparece al pasar sobre el patron. */
-  position: absolute;
-  top: 50%;
-  right: calc(100% + 0.25rem);
-  translate: 0 -50%;
-  opacity: 0;
-  transition: opacity 0.12s ease-out;
+  border-radius: 0.3rem;
+  color: var(--ink-soft);
+  cursor: pointer;
 }
-.score-pattern:hover .score-pattern-remove, .score-pattern-remove:focus-visible { opacity: 1; }
-.score-pattern button.score-pattern-remove { cursor: default; }
+.score-pattern .score-pattern-remove { grid-row: 1; }
+.score-pattern .score-pattern-rhythm { grid-row: 2; align-self: start; }
+.score-pattern-rhythm svg { width: 1.5rem; height: 1.5rem; }
+.score-pattern .score-pattern-rhythm:is(:hover, [aria-checked="true"]) { color: var(--accent); }
 .score-pattern-remove svg { width: 1rem; height: 1rem; transition: transform 0.12s ease-out; }
 .score-pattern button.score-pattern-remove:hover, .score-pattern button.score-pattern-remove:focus-visible { color: #c0392b; }
 .score-pattern-remove:hover svg, .score-pattern-remove:focus-visible svg { transform: scale(1.35); }
-/* La biblioteca no recorta: el tooltip del ritmo sale hacia la izquierda. */
-/* Debajo del patron; el de arriba de la lista no tiene lugar hacia arriba. */
-.score-pattern-melody { display: grid; min-width: 0; }
+/* Solo ocupa lo que mide el dibujo: el espacio en blanco que le sigue no muestra el tooltip. */
+.score-pattern-melody { display: grid; grid-row: 1 / -1; min-width: 0; max-width: 100%; align-self: center; justify-self: start; }
+/* Los tooltips van debajo del patron; el de arriba de la lista no tiene lugar hacia arriba. El del ritmo sale hacia la izquierda. */
 .score-pattern :is(.score-pattern-melody, .score-pattern-rhythm).tooltip::after { bottom: auto; top: calc(100% + 0.3rem); }
 .score-pattern :is(.score-pattern-melody, .score-pattern-rhythm).tooltip::before { bottom: auto; top: calc(100% - 0.05rem); }
 .score-pattern-rhythm.tooltip::after { left: auto; right: 0; transform: none; }

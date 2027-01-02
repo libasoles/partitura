@@ -965,7 +965,9 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
       ev.at = raw.at;
       events.push(ev);
     }
-    return { events, first: Number.isInteger(data.first) && data.first >= 0 ? data.first : events[0].at };
+    const pattern = { events, first: Number.isInteger(data.first) && data.first >= 0 ? data.first : events[0].at };
+    if (data.flat === true) pattern.flat = true; // switch "solo el ritmo" de la biblioteca
+    return pattern;
   }
 
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];

@@ -5794,7 +5794,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     voices: '<path d="m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12"/><path d="M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5"/><circle cx="16" cy="7" r="5"/>',
     guitar: '<path d="m11.9 12.1 4.514-4.514"/><path d="M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z"/><path d="m6 16 2 2"/><path d="M8.2 9.9C8.7 8.8 9.8 8 11 8c2.8 0 5 2.2 5 5 0 1.2-.8 2.3-1.9 2.8l-.9.4A2 2 0 0 0 12 18a4 4 0 0 1-4 4c-3.3 0-6-2.7-6-6a4 4 0 0 1 4-4 2 2 0 0 0 1.8-1.2z"/><circle cx="11.5" cy="12.5" r=".5" fill="currentColor"/>',
     settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
-    'square-chevrons-down': '<path d="M9 14L12 17L15 14"/><path d="M9 8L12 11L15 8"/><rect x="3" y="3" width="18" height="18" rx="2"/>',
+    'toggle-left': '<circle cx="9" cy="12" r="3"/><rect width="20" height="14" x="2" y="5" rx="7"/>',
+    'toggle-right': '<circle cx="15" cy="12" r="3"/><rect width="20" height="14" x="2" y="5" rx="7"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
     minus: '<path d="M5 12h14"/>',
     'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -7191,33 +7192,49 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     library.forEach((pattern, index) => {
       const item = document.createElement('li');
       item.className = 'score-pattern';
-      const section = (flat, label) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = flat ? 'score-pattern-rhythm' : 'score-pattern-notes';
-        button.setAttribute('aria-label', label);
-        if (flat) { button.classList.add('tooltip'); button.dataset.tooltip = label; }
-        // Sin foco por el pointerdown: se arrastra o se hace click, como los botones de la paleta.
-        button.addEventListener('pointerdown', (event) => {
-          if (event.button !== 0) return;
-          event.preventDefault();
-          beginDrag(event, { pattern, flat, kind: 'pattern' });
-        });
-        button.addEventListener('click', (event) => { if (event.detail === 0) applyToChosenMeasure(pattern, flat); });
-        return button;
-      };
-      const notes = section(false, t.patternRelative);
-      notes.appendChild(patternStaff(pattern, { space: 0.5 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) }));
+      const notes = document.createElement('button');
+      notes.type = 'button';
+      notes.className = 'score-pattern-notes';
+      // Sin foco por el pointerdown: se arrastra o se hace click, como los botones de la paleta.
+      notes.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        beginDrag(event, { pattern, flat, kind: 'pattern' });
+      });
+      notes.addEventListener('click', (event) => { if (event.detail === 0) applyToChosenMeasure(pattern, flat); });
       const scroll = document.createElement('div');
       scroll.className = 'score-pattern-scroll';
       scroll.appendChild(notes);
       // El tooltip va por fuera del contenedor con scroll, que lo recortaria.
       const melody = document.createElement('div');
       melody.className = 'score-pattern-melody tooltip';
-      melody.dataset.tooltip = t.patternRelative;
       melody.appendChild(scroll);
-      const rhythm = section(true, t.patternRhythm);
-      rhythm.innerHTML = lucide('square-chevrons-down');
+      // Switch "solo el ritmo": el patron se dibuja, se arrastra y se aplica con todas las notas a una misma altura.
+      let flat = pattern.flat === true;
+      const rhythm = document.createElement('button');
+      rhythm.type = 'button';
+      rhythm.className = 'score-pattern-rhythm tooltip';
+      rhythm.setAttribute('role', 'switch');
+      rhythm.setAttribute('aria-label', t.patternRhythm);
+      rhythm.dataset.tooltip = t.patternRhythm;
+      const draw = () => {
+        const label = flat ? t.patternRelativeFlat : t.patternRelative;
+        rhythm.setAttribute('aria-checked', String(flat));
+        rhythm.innerHTML = lucide(flat ? 'toggle-right' : 'toggle-left');
+        notes.setAttribute('aria-label', label);
+        melody.dataset.tooltip = label;
+        const staff = patternStaff(pattern, { flat, space: 0.5 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) });
+        notes.replaceChildren(staff);
+        if (staff.fit) staff.fit();
+      };
+      rhythm.addEventListener('click', () => {
+        flat = !flat;
+        // Por indice: aplicar un patron reemplaza los objetos de la partitura por copias.
+        const stored = libraryOf()[index];
+        if (flat) stored.flat = true; else delete stored.flat;
+        saveLibrary();
+        draw();
+      });
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'score-pattern-remove';
@@ -7233,9 +7250,9 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         item.addEventListener('transitionend', done, { once: true });
         setTimeout(done, 400);
       });
-      item.append(remove, melody, rhythm);
+      item.append(melody, remove, rhythm);
       libraryList.appendChild(item);
-      if (notes.firstChild?.fit) notes.firstChild.fit();
+      draw(); // ya en el DOM: la miniatura se mide en pantalla
     });
   }
 
@@ -7261,7 +7278,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     openLibrary();
     const key = JSON.stringify(pattern);
     const library = libraryOf();
-    if (library.some((other) => JSON.stringify(other) === key)) return;
+    if (library.some(({ flat, ...other }) => JSON.stringify(other) === key)) return; // el switch no lo hace otro patron
     library.unshift(pattern);
     library.length = Math.min(library.length, LIBRARY_LIMIT);
     saveLibrary();
