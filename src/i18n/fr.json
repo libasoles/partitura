@@ -234,6 +234,7 @@
     "restructureNoJoin": "Il n’y a qu’une seule portée : rien à réunir",
     "restructureSplitHint": "Seules les voix choisies passeront sur une nouvelle portée.",
     "restructureNoSplit": "Aucune portée ne contient plusieurs voix à séparer",
+    "restructureSplitFull": "Il y a déjà quatre portées, le maximum : réduisez le nombre de voix ou réunissez-en deux avant de séparer",
     "restructureFailed": "Impossible : les voix ne tiendraient pas, joueraient la même note en même temps, ou il n’y a plus de place pour une autre portée",
     "intervalsVoices": "Entre les voix",
     "intervalsBass": "Par rapport à la basse",
