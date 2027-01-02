@@ -1671,10 +1671,11 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   // Margen (en unidades de Verovio) entre el fin de la clave/armadura/compas y el centro de una figura en el tiempo 0, y entre
   // el centro de lo que seria el tiempo final y la barra.
   const PROPORTIONAL_PAD = 420;
-  // Compases dibujados en proporcion al tiempo: indice -> { lead, pad } en unidades de Verovio (se llena en `applyMeasureWidths`).
+  // Compases dibujados en proporcion al tiempo: indice -> [{ t, x }], x en unidades de Verovio desde el borde del
+  // compas (se llena en `applyMeasureWidths`).
   const proportionalFrames = new Map();
 
-  // El contenido del compas se puede colocar por tiempo sin romper nada anclado a las figuras: solo negras o mas largas, sin
+  // El contenido del compas se puede colocar por tiempo sin romper nada anclado a las figuras: cualquier figura, sin
   // tresillos, ligaduras (tampoco una que llegue del compas anterior), acordes, letra de acordes, dinamicas, reguladores ni
   // etiquetas de intervalos. Esas marcas las dibuja Verovio junto a la figura y no se mueven con ella.
   function isProportionalContent(doc, index) {
@@ -1683,13 +1684,20 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (marked('dynamics', index) || marked('chords', index) || marked('barres', index)) return false;
     const reaches = Object.keys(doc.hairpins || {}).some((key) => (doc.hairpins[key] || []).some((h) => +key <= index && index <= +key + (h.span || 0)));
     if (reaches) return false;
-    const plain = (ev) => !ev.tie && !ev.slur && !ev.tp && ['w', 'h', 'q'].includes(ev.d);
+    const plain = (ev) => !ev.tie && !ev.slur && !ev.tp;
     for (let staff = 0; staff < M.stavesOf(doc); staff += 1) {
       const rows = M.measures(doc, staff);
       if (!(rows[index] || []).every(plain)) return false;
       if (index > 0 && (rows[index - 1] || []).some((ev) => ev.tie || ev.slur)) return false;
     }
     return true;
+  }
+
+  // Compas poco denso: a lo sumo una figura por pulso en cada pentagrama, sin exceder su duracion y sin ancho propio.
+  function isSparse(doc, index, over = new Set(M.problems(doc).map((p) => p.mi))) {
+    if (doc.measureWidths?.[index] || over.has(index)) return false;
+    const beats = M.capacity(doc, index) / 24;
+    return Array.from({ length: M.stavesOf(doc) }, (_, staff) => new Set(M.onsets(M.measures(doc, staff)[index] || [])).size).every((count) => count <= beats);
   }
 
   // El espaciado se aplica al SVG; las figuras conservan su tamano y las plicas anclan los haces.
@@ -1708,12 +1716,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     // pulso y sin exceder su duracion) y sin ancho propio se reparten por igual lo que Verovio les asigna entre todos;
     // solo los densos conservan su ancho natural.
     const over = new Set(M.problems(doc).map((p) => p.mi));
-    const sparse = original.map((m, i) => {
-      const index = first + i;
-      if (weights[i] || over.has(index)) return false;
-      const beats = M.capacity(doc, index) / 24;
-      return Array.from({ length: M.stavesOf(doc) }, (_, staff) => new Set(M.onsets(M.measures(doc, staff)[index] || [])).size).every((count) => count <= beats);
-    });
+    const sparse = original.map((m, i) => isSparse(doc, first + i, over));
     // En un compas poco denso y simple cada figura se dibuja en x proporcional a su tiempo (`placeProportionally`): la posicion
     // depende solo de `at`, no de las demas figuras, asi que agregar una nota no mueve las que ya estaban.
     const proportional = sparse.map((ok, i) => ok && isProportionalContent(doc, first + i));
@@ -1804,8 +1807,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
           });
         }
         if (proportional[i]) {
-          proportionalFrames.set(first + i, { lead, pad: PROPORTIONAL_PAD });
-          placeProportionally(node, first + i, { left, width, lead, scale, shift });
+          proportionalFrames.set(first + i, placeProportionally(node, first + i, { left, width, lead, scale, shift }));
         }
         // Las ligaduras, cejillas y reguladores pueden terminar en otro compas, con una escala diferente.
         node.querySelectorAll('g.tie, g.slur, g.bracketSpan, g.hairpin').forEach((span) => {
@@ -1846,18 +1848,33 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   }
 
   // Lleva el centro de cada figura del compas `index` a x = inicio + tiempo / capacidad * ancho (unidades de Verovio, ya con la
-  // escala del compas). `frame` es donde quedo el compas: su borde, ancho, `lead`, escala y desplazamiento. Se mueven la figura
-  // y sus lineas adicionales (que Verovio dibuja aparte, en el pentagrama).
+  // escala del compas). `frame` es donde quedo el compas: su borde, ancho, `lead`, escala y desplazamiento. Se mueven la figura,
+  // sus barras y sus lineas adicionales (que Verovio dibuja aparte, en el pentagrama). Dos columnas que asi se pisarian
+  // (semicorcheas o fusas seguidas) se separan lo justo. Devuelve los puntos tiempo -> x que usa `proportionalTime`.
   function placeProportionally(node, index, frame) {
     const span = frame.width - frame.lead - 2 * PROPORTIONAL_PAD;
     const cap = M.capacity(score, index);
-    if (!(span > 0) || !(cap > 0)) return;
+    if (!(span > 0) || !(cap > 0)) return null;
     const target = (t) => frame.left + frame.lead + PROPORTIONAL_PAD + span * t / cap;
-    node.querySelectorAll(':scope > g.staff').forEach((staffNode) => {
-      const placed = [];
+    const columns = new Map();
+    // Cuanto ocupa la figura a cada lado de su centro. Entre figuras se deja COLUMN_GAP; las silabas pueden llegar a tocarse,
+    // para que la letra no aleje las notas de donde se escribieron.
+    const COLUMN_GAP = 80;
+    const extent = (glyph, center) => {
+      // Un silencio es un `<use>` suelto: su traslacion solo entra en la caja del grupo.
+      const sides = (glyph.matches('.rest') ? [glyph] : [...glyph.children]).filter((child) => child.getBBox).map((child) => {
+        const box = child.getBBox();
+        const less = child.matches('.verse') ? COLUMN_GAP / 2 + 15 : 0;
+        return box.width ? { before: center - box.x - less, after: box.x + box.width - center - less } : null;
+      }).filter(Boolean);
+      return { before: Math.max(0, ...sides.map((side) => side.before)), after: Math.max(0, ...sides.map((side) => side.after)) };
+    };
+    const staves = [...node.querySelectorAll(':scope > g.staff')].map((staffNode) => {
+      const figures = [];
       staffNode.querySelectorAll('g.note, g.chord, g.rest').forEach((glyph) => {
         if (glyph.parentElement.closest('.chord, .note, .rest')) return;
-        const id = /^([a-z])(\d+)-(\d+)$/.exec(glyph.id || '');
+        // Verovio no le da a un acorde el id de una figura: vale el de su primera nota.
+        const id = /^([a-z])(\d+)-(\d+)$/.exec((glyph.matches('.chord') ? glyph.querySelector('.note') : glyph)?.id || '');
         const staff = id ? M.ID_PREFIX.indexOf(id[1]) : -1;
         const ev = staff >= 0 ? (M.measures(score, staff)[index] || [])[+id[3]] : null;
         if (!ev) return;
@@ -1868,12 +1885,38 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         const anchor = stem ? stem.getBBox().x : box.x;
         const headX = /translate\(\s*(-?[\d.]+)/.exec((head && head.getAttribute('transform')) || '');
         const center = headX ? +headX[1] + (ev.d === 'w' ? 150 : 106) : box.x + box.width / 2;
-        const goal = target(start);
-        const dx = (goal - (frame.scale * anchor + frame.shift + (center - anchor))) / frame.scale;
-        glyph.setAttribute('transform', `translate(${dx} 0) ${glyph.getAttribute('transform') || ''}`);
-        placed.push({ center, goal });
+        figures.push({ glyph, stem, start, anchor, center, ...extent(glyph, center), offset: 0 });
+      });
+      figures.forEach((figure) => {
+        // Dos voces a distancia de segunda: Verovio corre una cabeza al lado de la otra, y esa separacion se conserva.
+        const base = Math.min(...figures.filter((other) => other.start === figure.start).map((other) => other.center));
+        if (figure.center - base > 60) figure.offset = figure.center - base;
+        const column = columns.get(figure.start) || { t: figure.start, before: 0, after: 0 };
+        column.before = Math.max(column.before, figure.before - figure.offset);
+        column.after = Math.max(column.after, figure.after + figure.offset);
+        columns.set(figure.start, column);
+      });
+      return { staffNode, figures };
+    });
+    const order = [...columns.values()].sort((a, b) => a.t - b.t);
+    const gaps = order.slice(1).map((column, i) => order[i].after + column.before + COLUMN_GAP);
+    const needed = gaps.reduce((sum, gap) => sum + gap, 0);
+    const tight = needed > span ? span / needed : 1;
+    order.forEach((column, i) => { column.x = i ? Math.max(target(column.t), order[i - 1].x + gaps[i - 1] * tight) : target(column.t); });
+    for (let i = order.length - 1, limit = target(cap); i >= 0; i -= 1) {
+      order[i].x = Math.min(order[i].x, limit);
+      if (i) limit = order[i].x - gaps[i - 1] * tight;
+    }
+    staves.forEach(({ staffNode, figures }) => {
+      const placed = figures.map((figure) => {
+        const { glyph, anchor, center } = figure;
+        const goal = columns.get(figure.start).x + figure.offset;
+        figure.dx = (goal - (frame.scale * anchor + frame.shift + (center - anchor))) / frame.scale;
+        glyph.setAttribute('transform', `translate(${figure.dx} 0) ${glyph.getAttribute('transform') || ''}`);
+        return { center, goal };
       });
       if (!placed.length) return;
+      staffNode.querySelectorAll('g.beam').forEach((beam) => moveBeam(beam, figures.filter((figure) => figure.stem && beam.contains(figure.glyph)), frame.scale));
       staffNode.querySelectorAll('g.ledgerLines path').forEach((line) => {
         const [x1, , x2] = [...(line.getAttribute('d') || '').matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => +m[0]);
         if (![x1, x2].every(Number.isFinite)) return;
@@ -1882,6 +1925,42 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
         const dx = (near.goal - (frame.scale * c + frame.shift)) / frame.scale;
         line.setAttribute('transform', `translate(${dx} 0) translate(${c} 0) scale(${1 / frame.scale} 1) translate(${-c} 0)`);
       });
+    });
+    const points = order.map(({ t, x }) => ({ t, x: x - frame.left }));
+    if (!points.length || points[0].t > 0) points.unshift({ t: 0, x: target(0) - frame.left });
+    points.push({ t: cap, x: target(cap) - frame.left });
+    return points;
+  }
+
+  // Las barras siguen a las plicas que `placeProportionally` ya corrio (`dx`). La principal conserva sus alturas en los extremos;
+  // las plicas intermedias y las barras secundarias se ajustan a la recta que queda entre ellos.
+  function moveBeam(beam, stems, scale) {
+    const polygons = [...beam.querySelectorAll(':scope > polygon')].map((node) => ({
+      node, points: (node.getAttribute('points') || '').trim().split(/\s+/).map((point) => point.split(',').map(Number)),
+    }));
+    if (stems.length < 2 || !polygons.length || polygons.some(({ points }) => points.length !== 4 || points.flat().some((v) => !Number.isFinite(v)))) return;
+    const sorted = [...stems].sort((a, b) => a.anchor - b.anchor);
+    const first = sorted[0], last = sorted[sorted.length - 1];
+    const main = polygons[0].points;
+    const rise = main[1][1] - main[0][1];
+    const from = first.anchor + first.dx, to = last.anchor + last.dx;
+    if (!(last.anchor > first.anchor) || !(to > from)) return;
+    const lift = (x, moved) => rise * ((moved - from) / (to - from) - (x - first.anchor) / (last.anchor - first.anchor));
+    const nearest = (x) => sorted.reduce((best, s) => (Math.abs(s.anchor - x) < Math.abs(best.anchor - x) ? s : best));
+    polygons.forEach(({ node, points }) => {
+      // Una barra corta (la semicorchea tras una corchea con puntillo) toca una sola plica: su otro extremo va con ella.
+      const ends = [points[0][0], points[1][0]].map((x) => ({ x, stem: nearest(x) }));
+      const touches = ends.map(({ x, stem }) => Math.abs(stem.anchor - x) <= 30);
+      if (touches[0] !== touches[1]) ends[touches[0] ? 1 : 0].stem = ends[touches[0] ? 0 : 1].stem;
+      node.setAttribute('points', points.map(([x, y]) => {
+        const { stem } = ends[x === points[0][0] ? 0 : 1];
+        const moved = stem.anchor + stem.dx + (x - stem.anchor) / scale;
+        return moved + ',' + (y + lift(x, moved));
+      }).join(' '));
+    });
+    sorted.slice(1, -1).forEach((s) => {
+      const d = /^(M\s*\S+\s+\S+\s+L\s*\S+\s+)(-?[\d.]+)$/.exec((s.stem.getAttribute('d') || '').trim());
+      if (d) s.stem.setAttribute('d', d[1] + (+d[2] + lift(s.anchor, s.anchor + s.dx)));
     });
   }
 
@@ -4208,17 +4287,18 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
 
   // Tiempo (en divisiones) que le corresponde a una x dentro del compas, interpolando entre las figuras ya dibujadas.
   // En un compas dibujado en proporcion al tiempo (`placeProportionally`) la x da el tiempo directamente: x = inicio + t / capacidad * ancho.
+  // Entre dos figuras que hubo que separar para que no se pisen, interpola entre ellas.
   function proportionalTime(mi, x) {
-    const frame = proportionalFrames.get(mi);
+    const points = proportionalFrames.get(mi);
     const m = layout[mi];
     const natural = naturalLayout[mi];
-    if (!frame || !m || !natural || !(natural.width > 0)) return null;
-    const unit = natural.pixels / natural.width;
-    const origin = m.left + (frame.lead + frame.pad) * unit;
-    const span = m.right - m.left - (frame.lead + 2 * frame.pad) * unit;
-    if (!(span > 0)) return null;
-    const cap = M.capacity(score, mi);
-    return Math.max(0, Math.min(cap, (x - origin) / span * cap));
+    if (!points || !m || !natural || !(natural.pixels > 0)) return null;
+    const at = (x - m.left) * natural.width / natural.pixels;
+    if (at <= points[0].x) return 0;
+    const next = points.findIndex((p) => at <= p.x);
+    if (next < 0) return points[points.length - 1].t;
+    const a = points[next - 1], b = points[next];
+    return a.t + (b.t - a.t) * (at - a.x) / (b.x - a.x);
   }
 
   function timeAt(x, m, starts, centers) {
@@ -4274,11 +4354,17 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function clickTime(target, measure, ev) {
     const m = layout[target.mi];
     if (!target.free || !toolkit || !m || !(m.right > m.left) || !Number.isFinite(target.rawX)) return target.t;
-    // Dibujo proporcional: el tiempo del clic es el de su x (a la cuadricula), sin sondear a Verovio.
+    // Dibujo proporcional: el tiempo del clic es el de su x (a la cuadricula), sin sondear a Verovio. Solo vale si el compas
+    // se sigue dibujando asi con la nota nueva: si al recibirla pasa a ser denso, lo espacia Verovio y hay que sondear.
     const exact = proportionalTime(target.mi, target.rawX);
     if (exact !== null) {
       const grid = M.gridOf([ev]);
-      return Math.max(0, Math.round(exact / grid) * grid);
+      const t = Math.max(0, Math.round(exact / grid) * grid);
+      const spot = M.placement(measure, ev, t, score, target.mi);
+      if (!spot) return t;
+      const trial = M.clone(score);
+      M.insertNote(M.measures(trial, target.staff)[target.mi], Object.assign({}, ev), spot.at, M.capacity(trial, target.mi));
+      if (isSparse(trial, target.mi) && isProportionalContent(trial, target.mi)) return t;
     }
     try {
       const goal = target.rawX;
