@@ -6,16 +6,21 @@ test('the save status sits at the bottom of the corner, well apart from MIDI and
   score.rows[0][0] = [{ d: 'h', n: 38, v: 1, at: 0 }, { d: 'q', n: 38, v: 1, at: 48 }];
   await page.addInitScript((score) => localStorage.setItem('scoreEditor.tabs.v1', JSON.stringify({ active: 0, scores: [score] })), score);
   await page.goto('/es/');
-  const errors = page.locator('#scoreProblemsDot'), midi = page.locator('#midiStatus'), status = page.locator('#saveStatus');
+  const errors = page.locator('#scoreProblemsDot'), midi = page.locator('#midiStatus'), status = page.locator('#saveStatus'), contact = page.locator('#contactLink');
   await expect(errors).toBeVisible();
   await expect(midi).toBeVisible();
   await page.locator('#scoreTitle').fill('Prueba');
   await expect(status).toHaveText('Guardado');
   const box = (one) => one.boundingBox();
-  const [e, m, s] = [await box(errors), await box(midi), await box(status)];
+  const [e, m, c, s] = [await box(errors), await box(midi), await box(contact), await box(status)];
   expect(e.y + e.height).toBeLessThanOrEqual(m.y);
-  expect(s.y - m.y - m.height).toBeGreaterThan(48);
-  for (const one of [e, s]) expect(Math.abs(one.x + one.width - m.x - m.width)).toBeLessThan(1);
+  // Contact, right under MIDI, opens the repository issues in another tab.
+  expect(m.y + m.height).toBeLessThanOrEqual(c.y);
+  await expect(contact).toHaveText('Contacto');
+  await expect(contact).toHaveAttribute('href', 'https://github.com/libasoles/partitura/issues');
+  await expect(contact).toHaveAttribute('target', '_blank');
+  expect(s.y - c.y - c.height).toBeGreaterThan(48);
+  for (const one of [e, c, s]) expect(Math.abs(one.x + one.width - m.x - m.width)).toBeLessThan(1);
   const dots = await page.locator('.corner-dot').evaluateAll((list) => list.map((dot) => dot.offsetWidth + 'x' + dot.offsetHeight));
   expect(dots).toEqual(['8x8', '8x8']);
 

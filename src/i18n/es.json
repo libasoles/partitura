@@ -5,6 +5,8 @@
   "saveSaved": "Guardado",
   "saveOffline": "Sin conexión: se guardará al reconectar",
   "saveHeld": {"title": "Guardado solo en este navegador", "too_large": "«{title}» es demasiado grande para guardarla en tu cuenta.", "too_many": "«{title}» no entra en tu cuenta: llegaste al máximo de 1000 partituras.", "invalid": "«{title}» no se pudo guardar en tu cuenta.", "untitled": "Sin título"},
+  "contactLink": "Contacto",
+  "contactNewTab": "se abre en una pestaña nueva",
   "toastLabel": "Notificación",
   "toastViewportLabel": "Notificaciones ({hotkey})",
   "toastClose": "Cerrar notificación",
