@@ -303,7 +303,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
       if (event.target.closest('.scores-drawer-tool, .scores-drawer-folder-input')) return;
       setCurrent(event.target.closest('.scores-drawer-folder')?.dataset.folder || null);
     }, true);
-    panel.append(head, hint, list);
+    panel.append(head, list, hint); // the hint stays at the foot, out of the scroll
     root.append(backdrop, panel, dropzone);
     // On the document: deleting a folder removes the focused button, and Escape must still close the drawer.
     document.addEventListener('keydown', (event) => {

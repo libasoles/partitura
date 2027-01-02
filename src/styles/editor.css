@@ -3003,7 +3003,7 @@ html.phone-viewer .midi-status { display: none; }
 /* Cabecera del drawer: botones e iconos mas grandes, y el tooltip va debajo (arriba se sale del viewport), alineado a la derecha del boton. */
 .scores-drawer-tool.tooltip::after { bottom: auto; top: calc(100% + 0.45rem); left: auto; right: 0; transform: none; }
 .scores-drawer-tool.tooltip::before { bottom: auto; top: calc(100% + 0.1rem); left: auto; right: calc(50% - 0.25rem); transform: rotate(45deg); }
-.scores-drawer-hint { margin: 0; padding: 0 1rem 0.6rem; color: var(--ink-soft); font-size: 0.8rem; }
+.scores-drawer-hint { flex: none; margin: 0; padding: 0.7rem 1rem; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 0.82rem; }
 .scores-drawer-tree, .scores-drawer-list { margin: 0; padding: 0; list-style: none; }
 .scores-drawer-tree { flex: 1; overflow-y: auto; padding: 0 0.5rem 1rem; }
 .scores-drawer-folder, .scores-drawer-root { margin-bottom: 0.3rem; border: 1px solid transparent; border-radius: 0.5rem; }

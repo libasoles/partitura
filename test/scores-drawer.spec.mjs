@@ -24,6 +24,11 @@ test('Pro: the menu lists 7 scores and a drawer holds them all, in folders moved
   const drawer = page.locator('.scores-drawer');
   await expect(drawer).toBeVisible();
   await expect(drawer.locator('.scores-drawer-score')).toHaveCount(9);
+  // The hint sits at the foot of the drawer, below the list.
+  await expect.poll(() => drawer.locator('.scores-drawer-hint').evaluate((node) => {
+    const box = node.getBoundingClientRect(), panel = node.parentElement.getBoundingClientRect();
+    return Math.round(panel.bottom - box.bottom) === 0 && box.top >= node.previousElementSibling.getBoundingClientRect().bottom;
+  })).toBe(true);
 
   // New folder: starts in rename mode.
   await drawer.getByRole('button', { name: 'Nueva carpeta' }).click();
