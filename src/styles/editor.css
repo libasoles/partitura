@@ -2950,7 +2950,7 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 }
 
 /* Esquina inferior derecha, una pila: de abajo arriba, el autoguardado (a la altura del boton Beta, global.css; reserva su
-   lugar aunque este vacio), un espacio amplio, MIDI, Errores si hay y el aviso de partituras retenidas. */
+   lugar aunque este vacio), un espacio amplio, Contacto, MIDI, Errores si hay y el aviso de partituras retenidas. */
 .corner-status {
   position: fixed;
   right: 1rem;
@@ -2989,8 +2989,10 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .midi-status.is-connected { cursor: default; }
 .midi-status.is-connected .corner-dot { background: #2fa35a; }
 .midi-status.tooltip::after { left: auto; right: 0; transform: none; }
-html.phone-viewer .midi-status { display: none; }
-@media print { .midi-status { display: none; } }
+.contact-link { text-decoration: none; }
+.contact-link:is(:hover, :focus-visible) { color: var(--ink); text-decoration: underline; }
+html.phone-viewer :is(.midi-status, .contact-link) { display: none; }
+@media print { .midi-status, .contact-link { display: none; } }
 @media print { .autosave-status { display: none; } }
 
 /* Scores the cloud refused (remote-storage.js): persistent, on top of the corner stack. Icon first, in a fixed slot. */
@@ -3086,7 +3088,7 @@ html.phone-viewer .midi-status { display: none; }
 .score-problems-drawer {
   position: fixed;
   right: 1rem;
-  bottom: 10.25rem;
+  bottom: 11.95rem;
   z-index: 7;
   width: min(20rem, calc(100vw - 2rem));
   max-height: 50vh;

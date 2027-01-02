@@ -5,6 +5,8 @@
   "saveSaved": "Saved",
   "saveOffline": "Offline: will save when you reconnect",
   "saveHeld": {"title": "Saved only in this browser", "too_large": "“{title}” is too large to save to your account.", "too_many": "“{title}” doesn't fit in your account: you reached the limit of 1000 scores.", "invalid": "“{title}” couldn't be saved to your account.", "untitled": "Untitled"},
+  "contactLink": "Contact",
+  "contactNewTab": "opens in a new tab",
   "toastLabel": "Notification",
   "toastViewportLabel": "Notifications ({hotkey})",
   "toastClose": "Dismiss notification",
