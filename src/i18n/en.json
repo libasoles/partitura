@@ -232,6 +232,7 @@
     "restructureNoJoin": "There is only one staff, so there is nothing to join",
     "restructureSplitHint": "Only the voices you choose will move to new staves.",
     "restructureNoSplit": "No staff has several voices to split",
+    "restructureSplitFull": "There are already four staves, the maximum: lower the number of voices or join two before splitting",
     "restructureFailed": "Not possible: the voices would not fit, would play the same note at once, or there is no room for another staff",
     "intervalsVoices": "Between voices",
     "intervalsBass": "Relative to the bass",
