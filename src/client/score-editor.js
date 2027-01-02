@@ -5184,7 +5184,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   problemsHead.append(problemsHeading, problemsClose);
   const problemsList = document.createElement('ul');
   problemsDrawer.append(problemsHead, problemsList);
-  // En la esquina va apilado entre el autoguardado y el MIDI, con su palabra; un sitio sin esa esquina conserva el punto solo.
+  // En la esquina va apilado sobre el MIDI, con su palabra; un sitio sin esa esquina conserva el punto solo.
   const corner = document.querySelector('.corner-status');
   if (corner) {
     problemsDot.classList.add('corner-button');

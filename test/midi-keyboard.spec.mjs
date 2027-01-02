@@ -47,8 +47,8 @@ test('the browser is only asked on a click; then the MIDI dot turns green and ke
   await expect(page.locator('#saveStatus')).toHaveText('Guardado');
   const [midi, saved] = [await badge.boundingBox(), await page.locator('#saveStatus').boundingBox()];
   const beta = await page.locator('#betaOpen').boundingBox();
-  expect(Math.abs(midi.y + midi.height / 2 - beta.y - beta.height / 2)).toBeLessThan(1); // level with Beta
-  expect(saved.y + saved.height).toBeLessThanOrEqual(midi.y);
+  expect(Math.abs(saved.y + saved.height / 2 - beta.y - beta.height / 2)).toBeLessThan(1); // level with Beta
+  expect(midi.y + midi.height).toBeLessThanOrEqual(saved.y);
 
   // Undo takes back the last chord and the next key goes to its place.
   await page.keyboard.press('Control+z');
