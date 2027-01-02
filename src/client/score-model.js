@@ -595,15 +595,24 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
   // (se veria como la misma voz), sino tomar un numero de leyenda libre. Sin uno, se rechaza la copia.
   function legendForCopies(score, created, original) {
     const staves = [...new Set(created.map(staffOf))];
-    const taken = new Set();
-    for (let staff = 0; staff < stavesOf(score); staff += 1) legendsOf(original, staff).forEach((n) => taken.add(n));
+    // `firm`: numeros de un pentagrama o guardados en el mapa; el resto de `taken` solo se dedujo (`legendOf`) y se cede si faltan.
+    const taken = new Set(), firm = new Set();
+    for (let staff = 0; staff < stavesOf(score); staff += 1) {
+      const own = legendMapOf(original, staff) || [staff + 1];
+      legendsOf(original, staff).forEach((n) => { taken.add(n); if (own.includes(n)) firm.add(n); });
+    }
     const ks = (staff) => [...new Set(created.filter((r) => staffOf(r) === staff).map((r) => measures(score, staff)[r.mi][r.i].v - 1))].sort((a, b) => a - b);
     const maps = new Map(staves.map((staff) => [staff, Array.from({ length: MAX_VOICE }, (_, k) => legendOf(original, staff, k))]));
     for (const staff of staves) for (const k of ks(staff)) {
       const next = Math.max(0, ...taken) + 1;
-      const free = next <= 4 ? next : [1, 2, 3, 4].find(n => !taken.has(n));
-      if (!free) return false;
+      let free = next <= 4 ? next : [1, 2, 3, 4].find(n => !taken.has(n));
+      if (!free) {
+        free = [1, 2, 3, 4].find(n => !firm.has(n));
+        if (!free) return false;
+        maps.forEach((map) => map.forEach((n, i) => { if (n === free) map[i] = map[0]; }));
+      }
       taken.add(free);
+      firm.add(free);
       maps.get(staff)[k] = free;
     }
     withMaps(score, (all) => maps.forEach((map, staff) => { all[staff] = map; }));
@@ -1091,7 +1100,9 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
   };
 
   // Numero de la leyenda (1-4) de la voz de notacion `k` del pentagrama `staff`. Unir y separar pentagramas lo fijan en
-  // `score.voiceMap[staff][k]`; sin eso, cada pentagrama es una voz (`staff + 1`) o, con uno solo, la voz `k` (en piano, igual).
+  // `score.voiceMap[staff][k]`; sin eso, la primera voz de cada pentagrama es `staff + 1` o, con uno solo, la voz `k` (en
+  // piano, igual). Con varios pentagramas, una voz agregada dentro de uno toma un numero que no use ningun pentagrama:
+  // si heredara el del suyo, las dos se verian como la misma voz y no se podrian separar.
   const legendMapOf = (score, staff) => {
     const map = score && Array.isArray(score.voiceMap) ? score.voiceMap[staff] : null;
     return validLegendMap(map) ? map : null;
@@ -1099,8 +1110,14 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
   const validLegendMap = (map) => Array.isArray(map) && map.length > 0 && map.length <= MAX_VOICE && map.every((n) => Number.isInteger(n) && n >= 1 && n <= 4);
   function legendOf(score, staff, k) {
     const map = legendMapOf(score, staff);
-    if (map) return map[k] ?? map[0];
-    return voicePerStaff(score) ? staff + 1 : k % 4 + 1;
+    const perStaff = voicePerStaff(score);
+    if (!map && !perStaff) return k % 4 + 1;
+    const own = map || [staff + 1];
+    if (k < own.length) return own[k];
+    const taken = new Set(own);
+    if (perStaff) for (let s = 0; s < stavesOf(score); s += 1) (legendMapOf(score, s) || [s + 1]).forEach((n) => taken.add(n));
+    const free = [1, 2, 3, 4].filter((n) => !taken.has(n));
+    return free.length ? free[(k - own.length + staff) % free.length] : own[0];
   }
 
   // Compas `mi` del pentagrama `staff` sin crearlo si no existe.
@@ -1253,6 +1270,8 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
       const moved = [...used].filter((k) => chosen.has(map[k])).sort((a, b) => a - b);
       const kept = [...used].filter((k) => !chosen.has(map[k])).sort((a, b) => a - b);
       if (!moved.length || !kept.length) return false;
+      // Los pentagramas de abajo bajan un lugar: fijar su numero, o tomarian el de la voz separada.
+      if (voicePerStaff(trial)) withMaps(trial, (maps) => { for (let s = 0; s < count; s += 1) maps[s] ||= [s + 1]; });
       openStaff(trial, staff + 1);
       for (let mi = 0; mi < total; mi += 1) {
         const measure = laneAt(trial, staff, mi);

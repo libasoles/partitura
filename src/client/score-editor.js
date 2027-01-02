@@ -6909,9 +6909,15 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   function fillSplitPopup(popup) {
     const staves = M.stavesOf(score);
     popup.appendChild(restructureHeading(t.restructureSplit));
-    const splittable = Array.from({ length: staves }, (_, staff) => staff).filter((staff) => M.legendsOf(score, staff).length > 1);
+    // Con cuatro pentagramas no quedan numeros de leyenda libres: contar las voces escritas, no sus numeros.
+    const several = (staff) => M.legendsOf(score, staff).length > 1 || M.measures(score, staff).some((measure) => measure?.length && M.voices(measure).filter((voice) => voice.groups.length).length > 1);
+    const splittable = Array.from({ length: staves }, (_, staff) => staff).filter(several);
     if (!splittable.length) {
       popup.appendChild(restructureNote(t.restructureNoSplit));
+      return;
+    }
+    if (staves >= M.MAX_PARTS) {
+      popup.appendChild(restructureNote(t.restructureSplitFull));
       return;
     }
     popup.appendChild(restructureNote(t.restructureSplitHint, 'score-restructure-hint'));
