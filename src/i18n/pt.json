@@ -91,6 +91,8 @@
     "titleLabel": "Título da partitura",
     "untitledScore": "Sem título {n}",
     "closeTab": "Fechar partitura",
+    "closeAllTabs": "Fechar todas",
+    "closeOtherTabs": "Fechar as outras",
     "scoresMore": "Ver mais…",
     "drawerTitle": "Partituras",
     "drawerTools": "Ferramentas de pastas",
@@ -864,7 +866,7 @@
       },
       "workspace": {
         "steps": [
-          "Com mais de uma partitura aberta, cada aba tem um <strong>X</strong> {{icon:x}}: fechar não apaga a partitura, só a tira das abas. A última também pode ser fechada; reabra com + ou pelo menu. Apagar de verdade continua sendo a lixeira.",
+          "Com mais de uma partitura aberta, cada aba tem um <strong>X</strong> {{icon:x}}: fechar não apaga a partitura, só a tira das abas. A última também pode ser fechada; reabra com + ou pelo menu. Apagar de verdade continua sendo a lixeira. Com o botão direito sobre o nome de uma aba você pode <em>Fechar todas</em> ou <em>Fechar as outras</em>.",
           "Abaixo da lixeira, <strong>Duplicar a partitura</strong> {{icon:copy}} abre numa aba nova uma cópia da ativa, com «(cópia)» no título: serve para testar variações sem perder a original.",
           "O menu <strong>☰</strong> lista suas partituras (até 7, sempre com a aberta); escolher uma a abre na sua aba. <em>Ver mais…</em> abre o painel com todas. A aba {{icon:library}} na borda esquerda também o abre.",
           "Nesse painel você pode criar pastas, renomeá-las ou excluí-las (as partituras voltam para «Sem pasta»), recolhê-las ou expandi-las todas, e arrastar partituras para uma pasta para organizá-las.",

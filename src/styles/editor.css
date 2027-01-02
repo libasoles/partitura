@@ -385,6 +385,8 @@
   touch-action: none;
   user-select: none;
 }
+/* `display` above would win over `hidden`: the download button showed in the header until the editor moved it. */
+.score-palette-item[hidden] { display: none; }
 
 .score-palette-item:hover,
 .score-tool:hover,
@@ -2854,6 +2856,36 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-doc-tab-close svg { width: 0.8rem; height: 0.8rem; }
 .score-doc-tab-close:hover,
 .score-doc-tab-close:focus-visible { background: var(--surface); color: var(--ink); }
+
+/* Pro: context menu of a tab (tab-menu.js), at the pointer. */
+.score-tab-menu {
+  position: fixed;
+  z-index: 50;
+  min-width: 11rem;
+  padding: 0.3rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  outline: none;
+  background: var(--paper);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+  font-family: var(--sans);
+}
+.score-tab-menu button {
+  display: block;
+  width: 100%;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+.score-tab-menu button:hover:not(:disabled),
+.score-tab-menu button:focus-visible { background: var(--surface); }
+.score-tab-menu button:disabled { opacity: 0.45; cursor: default; }
 
 /* Voices: number of parts and choir sound; blue instead of the brand pink. */
 .score-settings-card { --accent-brand: #318ce7; margin-top: 1.1rem; }
