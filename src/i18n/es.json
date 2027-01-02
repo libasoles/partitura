@@ -91,7 +91,7 @@
     "drawerTitle": "Partituras",
     "drawerTools": "Herramientas de carpetas",
     "drawerClose": "Cerrar",
-    "drawerHint": "Arrastrá las partituras a una carpeta para ordenarlas, o una carpeta al editor para abrir todas sus partituras.",
+    "drawerHint": "Arrastrá partituras o carpetas a una carpeta para ordenarlas, o una carpeta al editor para abrir todas sus partituras.",
     "folderDrop": "Soltá la carpeta para abrir todas sus partituras",
     "folderNew": "Nueva carpeta",
     "folderDefault": "Nueva carpeta",
@@ -863,8 +863,9 @@
           "Con más de una partitura abierta, cada pestaña tiene una <strong>X</strong> {{icon:x}}: cerrar no borra la partitura, solo la saca de las pestañas. También se puede cerrar la última; la reabrís con + o desde el menú. Borrar de verdad sigue siendo la papelera.",
           "Bajo la papelera, <strong>Duplicar la partitura</strong> {{icon:copy}} abre en una pestaña nueva una copia de la activa, con «(copia)» en el título: sirve para probar variantes sin perder la original.",
           "El menú <strong>☰</strong> lista tus partituras (hasta 7, siempre con la abierta); elegir una la abre en su pestaña. <em>Ver más…</em> abre el panel con todas. También se abre con la solapa {{icon:library}} del borde izquierdo.",
-          "En ese panel podés crear carpetas, renombrarlas o eliminarlas (las partituras vuelven a «Sin carpeta»), plegarlas o desplegarlas todas, y arrastrar partituras a una carpeta para ordenarlas.",
-          "Para abrir una carpeta entera, <strong>arrastrala</strong> desde el panel hasta el editor, esté plegada o desplegada: cada una de sus partituras se abre en su pestaña y se muestra la primera.",
+          "En ese panel podés crear carpetas, renombrarlas o eliminarlas (su contenido sube un nivel: a la carpeta que la contenía o a «Sin carpeta»), plegarlas o desplegarlas todas, y arrastrar partituras a una carpeta para ordenarlas.",
+          "Las carpetas pueden tener <strong>subcarpetas</strong>: hacé clic en una carpeta (queda marcada) y usá «Nueva carpeta» {{icon:folder-plus}} para crear otra adentro, o arrastrá una carpeta dentro de otra. Para sacarla, arrastrala a «Sin carpeta».",
+          "Para abrir una carpeta entera, <strong>arrastrala</strong> desde el panel hasta el editor, esté plegada o desplegada: cada una de sus partituras (también las de sus subcarpetas) se abre en su pestaña y se muestra la primera.",
           "Cada partitura tiene su propio enlace (<code>?score=…</code>): al recargar la página o abrir esa dirección en el mismo navegador, vuelve la misma partitura."
         ],
         "tip": "Todo sigue guardado en tu navegador: cerrar una pestaña no borra nada y las carpetas solo ordenan."

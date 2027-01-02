@@ -70,6 +70,19 @@ test('signed in: the list of scores, one of them to play, nothing written', asyn
   expect(errors).toEqual([]);
 });
 
+test('a subfolder is listed after the folder that holds it, with its path', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
+  await api(page, []);
+  await page.route('**/api/workspace', (route) => route.fulfill({ json: {
+    active: 0,
+    scores: [score('uno01', 'Primera', 'fold2'), score('dos02', 'Segunda', 'fold1'), score('tres03', 'Tercera')],
+    folders: [{ id: 'fold2', name: 'Bach', parent: 'fold1' }, { id: 'fold3', name: 'Solos' }, { id: 'fold1', name: 'Coro' }],
+  } }));
+  await page.goto('/es/');
+  await expect(page.locator('.mobile-library h3')).toHaveText(['Coro', 'Coro › Bach']);
+  await expect(page.locator('.mobile-library li')).toHaveText(['Segunda', 'Primera', 'Tercera']);
+});
+
 test('a tap on a measure moves the play bar: stopped, playing and paused', async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: 'pa', value: '1', url: baseURL }]);
   const writes = [];

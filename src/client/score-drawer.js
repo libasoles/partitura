@@ -1,13 +1,16 @@
 import { drawerButton, drawerHead } from './drawer-template.js';
+import { canNest, childFolders, removeFolder, withNested } from './folder-tree.js';
 
-// Pro: drawer listing every saved score, grouped in folders. Scores move between folders by drag and drop, and a folder
-// dragged out of the drawer, onto the editor, opens all its scores.
-// A score points at its folder with `folder` (an id from `folders`); no `folder` means the root. The editor owns the data.
+// Pro: drawer listing every saved score, grouped in folders that can hold other folders. Scores and folders move by drag
+// and drop, and a folder dragged out of the drawer, onto the editor, opens all its scores.
+// A score points at its folder with `folder` (an id from `folders`) and a folder at the one that holds it with `parent`;
+// without them they are at the root. The editor owns the data.
 export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, open, openAll, changed, toggled = () => {} }) {
   let root = null;
   let list = null;
   let opener = null;
   let renaming = null; // id of the folder whose name is being edited
+  let current = null; // id of the folder last clicked (or whose score was): a new folder goes inside it
   let dragged = -1; // index in docs of the score being dragged
   let draggedFolder = null; // the folder being dragged, collapsed or not
   let dropzone = null; // the sign over the editor while a folder is dragged
@@ -34,10 +37,22 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     render();
   }
 
-  // A drop target: the folder block or the root area. The dragged score lands there.
+  function nestFolder(one, parent) {
+    if (parent) one.parent = parent; else delete one.parent;
+    changed();
+    render();
+  }
+
+  const clearOver = () => root.querySelectorAll('.is-over').forEach((node) => node.classList.remove('is-over'));
+
+  // A drop target: the folder block or the root area. The dragged score or folder lands there. Blocks are nested, so the
+  // innermost one under the pointer answers alone.
   function dropTarget(node, folder) {
     node.addEventListener('dragover', (event) => {
-      if (dragged < 0) return;
+      if (dragged < 0 && !draggedFolder) return;
+      event.stopPropagation();
+      if (!node.classList.contains('is-over')) clearOver();
+      if (draggedFolder && !canNest(folders, draggedFolder.id, folder)) return;
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
       node.classList.add('is-over');
@@ -46,30 +61,38 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
       if (!node.contains(event.relatedTarget)) node.classList.remove('is-over');
     });
     node.addEventListener('drop', (event) => {
-      if (dragged < 0) return;
+      if (dragged < 0 && !draggedFolder) return;
       event.preventDefault();
       event.stopPropagation();
+      if (draggedFolder) {
+        const one = draggedFolder;
+        endFolderDrag();
+        if (canNest(folders, one.id, folder)) nestFolder(one, folder);
+        return;
+      }
       const index = dragged;
       dragged = -1;
       moveTo(index, folder);
     });
   }
 
-  const indexesIn = (folder) => docs().map((one, index) => (!one.demo && one.folder === folder.id ? index : -1)).filter((index) => index >= 0);
+  const indexesIn = (id) => docs().map((one, index) => (!one.demo && one.folder === id ? index : -1)).filter((index) => index >= 0);
+  // Also the scores of its subfolders; its own go first.
+  const allIndexesIn = (id) => withNested(folders, id).flatMap(indexesIn);
 
   // The backdrop covers the editor, so it takes the drop of a folder.
   function editorDropTarget(node) {
     node.addEventListener('dragover', (event) => {
-      if (!draggedFolder) return;
+      if (!draggedFolder || dropzone.hidden) return;
       event.preventDefault();
       event.dataTransfer.dropEffect = 'copy';
       dropzone.classList.add('is-over');
     });
     node.addEventListener('dragleave', () => dropzone.classList.remove('is-over'));
     node.addEventListener('drop', (event) => {
-      if (!draggedFolder) return;
+      if (!draggedFolder || dropzone.hidden) return;
       event.preventDefault();
-      const indexes = indexesIn(draggedFolder);
+      const indexes = allIndexesIn(draggedFolder.id);
       endFolderDrag();
       openAll(indexes);
       render();
@@ -79,7 +102,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
   function endFolderDrag() {
     draggedFolder = null;
     dropzone.hidden = true;
-    dropzone.classList.remove('is-over');
+    clearOver();
   }
 
   // Only the head is draggable: the scores below it have their own drag.
@@ -87,7 +110,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     head.draggable = true;
     head.addEventListener('dragstart', (event) => {
       draggedFolder = folder;
-      event.dataTransfer.effectAllowed = 'copy';
+      event.dataTransfer.effectAllowed = 'copyMove'; // onto the editor or into another folder
       event.dataTransfer.setData('text/plain', folder.name);
       // Its own drag image, only the icon and the name: the browser's snapshot of the row also takes what is around it.
       const ghost = el('div', 'scores-drawer-ghost');
@@ -102,7 +125,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
         ghost.remove();
         if (draggedFolder !== folder) return;
         head.classList.add('is-dragging');
-        dropzone.hidden = false;
+        dropzone.hidden = !allIndexesIn(folder.id).length; // nothing to open
       });
     });
     head.addEventListener('dragend', () => {
@@ -133,7 +156,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     item.addEventListener('dragend', () => {
       dragged = -1;
       item.classList.remove('is-dragging');
-      root.querySelectorAll('.is-over').forEach((node) => node.classList.remove('is-over'));
+      clearOver();
     });
     return item;
   }
@@ -143,15 +166,34 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     render();
   }
 
-  function folderBlock(folder, indexes) {
-    const block = el('li', 'scores-drawer-folder');
+  function setCurrent(id) {
+    current = id;
+    root.querySelectorAll('.scores-drawer-folder').forEach((node) => node.classList.toggle('is-current', node.dataset.folder === id));
+  }
+
+  function newFolder() {
+    const folder = { id: Math.random().toString(36).slice(2, 10).padEnd(8, '0'), name: t.folderDefault };
+    const parent = folders.find((one) => one.id === current);
+    if (parent) {
+      folder.parent = parent.id;
+      delete parent.collapsed; // or the new one would not show
+    }
+    folders.unshift(folder);
+    changed();
+    startRename(folder);
+  }
+
+  function folderBlock(folder) {
+    const indexes = indexesIn(folder.id);
+    const children = childFolders(folders, folder.id);
+    const block = el('li', 'scores-drawer-folder', { 'data-folder': folder.id });
+    block.classList.toggle('is-current', folder.id === current);
     block.classList.toggle('is-collapsed', Boolean(folder.collapsed));
     const head = el('div', 'scores-drawer-folder-head');
     const grip = el('span', 'scores-drawer-grip');
     grip.innerHTML = lucide('grip-vertical');
     head.append(grip);
-    // An empty folder has nothing to open; its grip keeps the place but does not show.
-    if (indexes.length && renaming !== folder.id) dragFolder(head, folder);
+    if (renaming !== folder.id) dragFolder(head, folder);
     const toggle = el('button', 'scores-drawer-folder-toggle', { type: 'button', 'aria-expanded': String(!folder.collapsed) });
     toggle.innerHTML = lucide(folder.collapsed ? 'folder' : 'folder-open');
     if (renaming === folder.id) {
@@ -177,12 +219,14 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
       const name = el('span', 'scores-drawer-name scores-drawer-folder-name');
       name.textContent = folder.name;
       const count = el('span', 'scores-drawer-count');
-      count.textContent = String(indexes.length);
+      count.textContent = String(allIndexesIn(folder.id).length);
       toggle.append(name, count);
       toggle.addEventListener('click', () => { folder.collapsed = !folder.collapsed; changed(); render(); });
       head.append(toggle, iconButton('pencil', t.folderRename, () => startRename(folder)), iconButton('trash', t.folderDelete, () => {
-        docs().forEach((one) => { if (one.folder === folder.id) delete one.folder; });
-        folders.splice(folders.indexOf(folder), 1);
+        // What it held goes up one level.
+        const parent = removeFolder(folders, folder);
+        docs().forEach((one) => { if (one.folder === folder.id) { if (parent) one.folder = parent; else delete one.folder; } });
+        if (current === folder.id) current = parent;
         changed();
         render();
       }));
@@ -190,10 +234,11 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     block.append(head);
     const body = el('ul', 'scores-drawer-list');
     if (!folder.collapsed) {
-      if (indexes.length) body.append(...indexes.map(scoreRow));
+      if (children.length || indexes.length) body.append(...children.map(folderBlock), ...indexes.map(scoreRow));
       else {
         const empty = el('li', 'scores-drawer-empty');
-        empty.textContent = t.folderEmpty;
+        empty.innerHTML = lucide('ghost');
+        empty.append(t.folderEmpty);
         body.append(empty);
       }
       block.append(body);
@@ -204,10 +249,12 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
 
   function render() {
     if (!root) return;
+    // Keyboard only: folding a folder redraws the list, and the focus stays on it.
+    const focused = list.querySelector('.scores-drawer-folder-toggle:focus-visible')?.closest('.scores-drawer-folder').dataset.folder;
     const all = docs().map((one, index) => (one.demo ? -1 : index)).filter((index) => index >= 0);
     const known = new Set(folders.map((folder) => folder.id));
     const loose = all.filter((index) => !known.has(docs()[index].folder));
-    const children = folders.map((folder) => folderBlock(folder, indexesIn(folder)));
+    const children = childFolders(folders, null).map(folderBlock);
     const rootZone = el('li', 'scores-drawer-root');
     if (folders.length) {
       const label = el('p', 'scores-drawer-heading');
@@ -219,6 +266,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     rootZone.append(rootList);
     dropTarget(rootZone, null);
     list.replaceChildren(...children, rootZone);
+    if (focused && !renaming) list.querySelector(`[data-folder="${focused}"] .scores-drawer-folder-toggle`)?.focus();
   }
 
   function build() {
@@ -235,12 +283,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     const { head, bar, close: closeButton } = drawerHead({
       lucide, title: t.drawerTitle, titleId: 'scoresDrawerTitle', closeLabel: t.drawerClose, onClose: () => close(true),
       tools: [
-        drawerButton(lucide, 'folder-plus', t.folderNew, () => {
-          const folder = { id: Math.random().toString(36).slice(2, 10).padEnd(8, '0'), name: t.folderDefault };
-          folders.unshift(folder);
-          changed();
-          startRename(folder);
-        }),
+        drawerButton(lucide, 'folder-plus', t.folderNew, newFolder),
         drawerButton(lucide, 'chevrons-down-up', t.folderCollapseAll, () => {
           const collapse = folders.some((folder) => !folder.collapsed);
           folders.forEach((folder) => { folder.collapsed = collapse; });
@@ -255,7 +298,12 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     const hint = el('p', 'scores-drawer-hint');
     hint.textContent = t.drawerHint;
     list = el('ul', 'scores-drawer-tree');
-    panel.append(head, hint, list);
+    // On capture: the click's own handler may redraw the list. Renaming or deleting a folder does not choose it.
+    list.addEventListener('click', (event) => {
+      if (event.target.closest('.scores-drawer-tool, .scores-drawer-folder-input')) return;
+      setCurrent(event.target.closest('.scores-drawer-folder')?.dataset.folder || null);
+    }, true);
+    panel.append(head, list, hint); // the hint stays at the foot, out of the scroll
     root.append(backdrop, panel, dropzone);
     // On the document: deleting a folder removes the focused button, and Escape must still close the drawer.
     document.addEventListener('keydown', (event) => {
@@ -267,6 +315,7 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
   function close(focus) {
     if (!root || root.hidden || root.classList.contains('is-closing')) return;
     renaming = null;
+    setCurrent(null);
     toggled(false);
     if (focus && opener) opener.focus();
     const done = () => { root.hidden = true; root.classList.remove('is-closing'); };

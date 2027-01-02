@@ -23,6 +23,8 @@ export interface Folder {
   id: string;
   name: string;
   collapsed?: true;
+  /** Id de la carpeta que la contiene; sin él, está en la raíz. */
+  parent?: string;
 }
 
 class HttpError extends Error {
@@ -85,10 +87,28 @@ export function cleanFolders(value: unknown): Folder[] {
     if (!isObject(one) || typeof one.id !== 'string' || !UID.test(one.id) || seen.has(one.id)) continue;
     if (typeof one.name !== 'string' || !one.name.trim()) continue;
     seen.add(one.id);
-    out.push(Object.assign({ id: one.id, name: one.name.trim().slice(0, 60) }, one.collapsed === true ? { collapsed: true as const } : {}));
+    out.push(Object.assign({ id: one.id, name: one.name.trim().slice(0, 60) }, one.collapsed === true ? { collapsed: true as const } : {}, typeof one.parent === 'string' ? { parent: one.parent } : {}));
     if (out.length >= MAX_FOLDERS) break;
   }
-  return out;
+  return cleanParents(out);
+}
+
+/** Igual que `cleanParents` (src/client/folder-tree.js): quita un `parent` que no existe o que cierra un ciclo. */
+function cleanParents(folders: Folder[]): Folder[] {
+  const byId = new Map(folders.map((folder) => [folder.id, folder]));
+  for (const folder of folders) {
+    const seen = new Set([folder.id]);
+    let up: Folder | undefined = folder;
+    while (up?.parent) {
+      if (seen.has(up.parent) || !byId.has(up.parent)) {
+        delete up.parent;
+        break;
+      }
+      seen.add(up.parent);
+      up = byId.get(up.parent);
+    }
+  }
+  return folders;
 }
 
 function cleanOrder(value: unknown): string[] {
