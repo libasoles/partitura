@@ -6,7 +6,7 @@ for (const modifier of ['Meta', 'Control']) {
     test(`${modifier}+A selects the score respecting legend voices (${instrument})`, async ({ page }) => {
       await asPro(page);
       await page.goto('/es/');
-      await page.waitForFunction(() => window.scoreEditor);
+      await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor(); // drawn: before that there is nothing to select
       const before = await page.evaluate((instrument) => {
         const M = window.ScoreModel, editor = window.scoreEditor, score = editor.score;
         M.setInstrument(score, instrument);
