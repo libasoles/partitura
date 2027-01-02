@@ -1,11 +1,15 @@
 import { drawerButton, drawerHead } from './drawer-template.js';
-import { canNest, childFolders, removeFolder, withNested } from './folder-tree.js';
+import { createTabMenu } from './tab-menu.js';
+import { canNest, childFolders, placeFolder, removeFolder, withNested } from './folder-tree.js';
 
 // Pro: drawer listing every saved score, grouped in folders that can hold other folders. Scores and folders move by drag
 // and drop, and a folder dragged out of the drawer, onto the editor, opens all its scores.
+// A folder dropped on the edge of another one goes next to it (a line marks the place); on its middle, inside it. A score
+// dropped on another one goes next to it.
 // A score points at its folder with `folder` (an id from `folders`) and a folder at the one that holds it with `parent`;
 // without them they are at the root. The editor owns the data.
-export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, open, openAll, changed, toggled = () => {} }) {
+export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, open, openAll, move, changed, toggled = () => {} }) {
+  const menu = createTabMenu(); // right click on a folder
   let root = null;
   let list = null;
   let opener = null;
@@ -29,50 +33,100 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     return button;
   };
 
-  function moveTo(index, folder) {
+  // Into a folder (or the root), next to another score if there is a `target`. The order is the one of the tabs.
+  function moveTo(index, { folder, target, after }) {
     const one = docs()[index];
     if (!one) return;
     if (folder) one.folder = folder; else delete one.folder;
+    if (target !== undefined) move(index, target + (after ? 1 : 0));
     changed();
     render();
   }
 
-  function nestFolder(one, parent) {
-    if (parent) one.parent = parent; else delete one.parent;
-    changed();
-    render();
+  const OVER = ['is-over', 'is-drop-before', 'is-drop-after'];
+  const clearOver = () => list.querySelectorAll(OVER.map((name) => `.${name}`).join()).forEach((node) => node.classList.remove(...OVER));
+
+  // Where the dragged score would land: { node, mark, folder } in a folder or the root, plus { target, after } next to
+  // another score, or null over itself.
+  function scoreSpot(event) {
+    const block = event.target.closest('.scores-drawer-folder');
+    const folder = block ? block.dataset.folder : null;
+    const row = event.target.closest('.scores-drawer-score');
+    if (!row) return { node: block || list.querySelector('.scores-drawer-root'), mark: 'is-over', folder };
+    const target = Number(row.dataset.index);
+    if (target === dragged) return null;
+    const box = row.getBoundingClientRect();
+    const after = event.clientY >= box.top + box.height / 2;
+    return { node: row, mark: after ? 'is-drop-after' : 'is-drop-before', folder, target, after };
   }
 
-  const clearOver = () => root.querySelectorAll('.is-over').forEach((node) => node.classList.remove('is-over'));
+  const EDGE = 10; // px at the foot of an unfolded folder that mean "after it"
+  const folderNodes = (parent) => [...parent.children].filter((node) => node.matches('.scores-drawer-folder'));
 
-  // A drop target: the folder block or the root area. The dragged score or folder lands there. Blocks are nested, so the
-  // innermost one under the pointer answers alone.
-  function dropTarget(node, folder) {
-    node.addEventListener('dragover', (event) => {
-      if (dragged < 0 && !draggedFolder) return;
-      event.stopPropagation();
-      if (!node.classList.contains('is-over')) clearOver();
-      if (draggedFolder && !canNest(folders, draggedFolder.id, folder)) return;
+  // Where the dragged folder would land: { node, mark, parent } inside a folder or the root, { node, mark, target, after }
+  // next to another folder, or null where it cannot go.
+  function folderSpot(event) {
+    const y = event.clientY;
+    const beside = (node, after) => {
+      const target = folders.find((one) => one.id === node.dataset.folder);
+      if (target === draggedFolder || !canNest(folders, draggedFolder.id, target.parent)) return null;
+      return { node, mark: after ? 'is-drop-after' : 'is-drop-before', target, after };
+    };
+    // The gaps between folders belong to the list that holds them.
+    if (event.target.matches('.scores-drawer-tree, .scores-drawer-list')) {
+      const nodes = folderNodes(event.target);
+      const above = nodes.filter((node) => node.getBoundingClientRect().bottom <= y).pop();
+      const last = nodes[nodes.length - 1];
+      if (nodes.length && (above !== last || y - last.getBoundingClientRect().bottom < EDGE)) return above ? beside(above, true) : beside(nodes[0], false);
+    }
+    const node = event.target.closest('.scores-drawer-folder');
+    if (!node) {
+      const nodes = folderNodes(list);
+      // Already at the top level: below the last folder.
+      if (!draggedFolder.parent) return beside(nodes[nodes.length - 1], true);
+      return { node: list.querySelector('.scores-drawer-root'), mark: 'is-over', parent: null };
+    }
+    const head = node.querySelector('.scores-drawer-folder-head').getBoundingClientRect();
+    const folded = node.classList.contains('is-collapsed');
+    if (y < head.top + head.height / 3) return beside(node, false);
+    if (folded ? y > head.bottom - head.height / 3 : y > node.getBoundingClientRect().bottom - EDGE) return beside(node, true);
+    return canNest(folders, draggedFolder.id, node.dataset.folder) ? { node, mark: 'is-over', parent: node.dataset.folder } : null;
+  }
+
+  // One handler for the whole list: it marks the place of the dragged score or folder, and drops it there.
+  function listDropTarget() {
+    const dragging = () => dragged >= 0 || Boolean(draggedFolder);
+    const spotOf = (event) => (draggedFolder ? folderSpot(event) : scoreSpot(event));
+    list.addEventListener('dragover', (event) => {
+      if (!dragging()) return;
+      const spot = spotOf(event);
+      if (!spot || !spot.node.classList.contains(spot.mark)) clearOver();
+      if (!spot) return;
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
-      node.classList.add('is-over');
+      spot.node.classList.add(spot.mark);
     });
-    node.addEventListener('dragleave', (event) => {
-      if (!node.contains(event.relatedTarget)) node.classList.remove('is-over');
+    list.addEventListener('dragleave', (event) => {
+      if (dragging() && !list.contains(event.relatedTarget)) clearOver();
     });
-    node.addEventListener('drop', (event) => {
-      if (dragged < 0 && !draggedFolder) return;
+    list.addEventListener('drop', (event) => {
+      if (!dragging()) return;
       event.preventDefault();
-      event.stopPropagation();
-      if (draggedFolder) {
-        const one = draggedFolder;
-        endFolderDrag();
-        if (canNest(folders, one.id, folder)) nestFolder(one, folder);
-        return;
-      }
+      const spot = spotOf(event);
+      const one = draggedFolder;
       const index = dragged;
       dragged = -1;
-      moveTo(index, folder);
+      endFolderDrag();
+      if (!spot) return;
+      if (!one) {
+        moveTo(index, spot);
+        return;
+      }
+      if (spot.target) placeFolder(folders, one, spot.target, spot.after);
+      else if (spot.parent) one.parent = spot.parent;
+      else delete one.parent;
+      changed();
+      render();
     });
   }
 
@@ -80,15 +134,17 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
   // Also the scores of its subfolders; its own go first.
   const allIndexesIn = (id) => withNested(folders, id).flatMap(indexesIn);
 
-  // The backdrop covers the editor, so it takes the drop of a folder.
+  // The backdrop covers the editor, so it takes the drop of a folder. The sign shows only out there: over the drawer the
+  // folder is being moved, not opened.
   function editorDropTarget(node) {
     node.addEventListener('dragover', (event) => {
-      if (!draggedFolder || dropzone.hidden) return;
+      if (!draggedFolder || !allIndexesIn(draggedFolder.id).length) return; // nothing to open
       event.preventDefault();
       event.dataTransfer.dropEffect = 'copy';
+      dropzone.hidden = false;
       dropzone.classList.add('is-over');
     });
-    node.addEventListener('dragleave', () => dropzone.classList.remove('is-over'));
+    node.addEventListener('dragleave', hideDropzone);
     node.addEventListener('drop', (event) => {
       if (!draggedFolder || dropzone.hidden) return;
       event.preventDefault();
@@ -99,9 +155,14 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     });
   }
 
+  function hideDropzone() {
+    dropzone.hidden = true;
+    dropzone.classList.remove('is-over');
+  }
+
   function endFolderDrag() {
     draggedFolder = null;
-    dropzone.hidden = true;
+    hideDropzone();
     clearOver();
   }
 
@@ -125,7 +186,6 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
         ghost.remove();
         if (draggedFolder !== folder) return;
         head.classList.add('is-dragging');
-        dropzone.hidden = !allIndexesIn(folder.id).length; // nothing to open
       });
     });
     head.addEventListener('dragend', () => {
@@ -243,7 +303,6 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
       }
       block.append(body);
     }
-    dropTarget(block, folder.id);
     return block;
   }
 
@@ -264,7 +323,6 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     const rootList = el('ul', 'scores-drawer-list');
     rootList.append(...loose.map(scoreRow));
     rootZone.append(rootList);
-    dropTarget(rootZone, null);
     list.replaceChildren(...children, rootZone);
     if (focused && !renaming) list.querySelector(`[data-folder="${focused}"] .scores-drawer-folder-toggle`)?.focus();
   }
@@ -298,11 +356,24 @@ export function createScoresDrawer({ t, lucide, docs, folders, active, labelOf, 
     const hint = el('p', 'scores-drawer-hint');
     hint.textContent = t.drawerHint;
     list = el('ul', 'scores-drawer-tree');
+    listDropTarget();
     // On capture: the click's own handler may redraw the list. Renaming or deleting a folder does not choose it.
     list.addEventListener('click', (event) => {
       if (event.target.closest('.scores-drawer-tool, .scores-drawer-folder-input')) return;
       setCurrent(event.target.closest('.scores-drawer-folder')?.dataset.folder || null);
     }, true);
+    list.addEventListener('contextmenu', (event) => {
+      const block = event.target.closest('.scores-drawer-folder');
+      if (!block || event.target.closest('.scores-drawer-score, .scores-drawer-folder-input')) return;
+      event.preventDefault();
+      setCurrent(block.dataset.folder); // shows which one the menu is about, and newFolder puts the new one there
+      menu.open({
+        x: event.clientX,
+        y: event.clientY,
+        label: folders.find((one) => one.id === current).name,
+        items: [{ id: 'newSubfolder', label: t.folderNewInside, run: newFolder }],
+      });
+    });
     panel.append(head, list, hint); // the hint stays at the foot, out of the scroll
     root.append(backdrop, panel, dropzone);
     // On the document: deleting a folder removes the focused button, and Escape must still close the drawer.

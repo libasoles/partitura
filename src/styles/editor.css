@@ -2856,10 +2856,10 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-doc-tab-close:hover,
 .score-doc-tab-close:focus-visible { background: var(--surface); color: var(--ink); }
 
-/* Pro: context menu of a tab (tab-menu.js), at the pointer. */
+/* Pro: context menu of a tab or of a folder (tab-menu.js), at the pointer and over the scores drawer. */
 .score-tab-menu {
   position: fixed;
-  z-index: 50;
+  z-index: 70;
   min-width: 11rem;
   padding: 0.3rem;
   border: 1px solid var(--rule);
@@ -3035,9 +3035,16 @@ html.phone-viewer .midi-status { display: none; }
 .scores-drawer-tool.tooltip::before { bottom: auto; top: calc(100% + 0.1rem); left: auto; right: calc(50% - 0.25rem); transform: rotate(45deg); }
 .scores-drawer-hint { flex: none; margin: 0; padding: 0.7rem 1rem; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 0.82rem; }
 .scores-drawer-tree, .scores-drawer-list { margin: 0; padding: 0; list-style: none; }
-.scores-drawer-tree { flex: 1; overflow-y: auto; padding: 0 0.5rem 1rem; }
+.scores-drawer-tree { flex: 1; overflow-y: auto; padding: 0.3rem 0.5rem 1rem; }
 .scores-drawer-folder, .scores-drawer-root { margin-bottom: 0.3rem; border: 1px solid transparent; border-radius: 0.5rem; }
 .scores-drawer-folder.is-over, .scores-drawer-root.is-over { border-color: var(--ink-soft); background: var(--surface); }
+/* Where a dragged folder or score will land, between two others. Out of the flow, so nothing moves under the pointer. */
+.scores-drawer-folder, .scores-drawer-score { position: relative; }
+.scores-drawer .is-drop-before::before, .scores-drawer .is-drop-after::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--blue-france); pointer-events: none; }
+.scores-drawer-folder.is-drop-before::before { top: calc(-0.15rem - 2.5px); }
+.scores-drawer-folder.is-drop-after::after { bottom: calc(-0.15rem - 2.5px); }
+.scores-drawer-score.is-drop-before::before { top: -1.5px; }
+.scores-drawer-score.is-drop-after::after { bottom: -1.5px; }
 .scores-drawer-folder-head { position: relative; display: flex; align-items: center; gap: 0.1rem; }
 .scores-drawer-folder-head .scores-drawer-tool { position: absolute; top: 50%; width: 1.7rem; height: 1.7rem; transform: translateY(-50%); opacity: 0; }
 .scores-drawer-folder-head .scores-drawer-tool:nth-last-child(2) { right: 2.1rem; }
