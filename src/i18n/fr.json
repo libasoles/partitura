@@ -5,6 +5,8 @@
   "saveSaved": "Enregistré",
   "saveOffline": "Hors ligne : enregistrement à la reconnexion",
   "saveHeld": {"title": "Enregistré uniquement dans ce navigateur", "too_large": "« {title} » est trop volumineuse pour être enregistrée dans votre compte.", "too_many": "« {title} » ne tient pas dans votre compte : vous avez atteint la limite de 1000 partitions.", "invalid": "« {title} » n’a pas pu être enregistrée dans votre compte.", "untitled": "Sans titre"},
+  "contactLink": "Contact",
+  "contactNewTab": "s’ouvre dans un nouvel onglet",
   "toastLabel": "Notification",
   "toastViewportLabel": "Notifications ({hotkey})",
   "toastClose": "Fermer la notification",
@@ -435,10 +437,9 @@
     "footerTerms": "Conditions d’utilisation",
     "betaLabel": "Bêta",
     "betaP1": "Un logiciel bêta est encore en phase d’expérimentation. Vous pouvez l’utiliser, mais certaines choses peuvent mal fonctionner.",
-    "betaP2": "Nous n’avons pas l’intention de faire payer ces fonctions.",
-    "betaPro": "Si vous créez un compte maintenant, vous aurez des outils Pro que nous ne vous retirerons pas à la fin de la bêta.",
-    "betaP3": "Nous avons conçu une interface minimaliste. Elle n’a pas tous les outils professionnels d’autres éditeurs, mais nous faisons tout pour qu’elle soit facile à utiliser.",
-    "betaP4": "Vous pouvez créer vos brouillons ici, puis les exporter vers un logiciel plus puissant pour continuer."
+    "betaP2": "Nous avons conçu une interface minimaliste. Elle n’a pas tous les outils professionnels d’autres éditeurs, mais nous faisons tout pour qu’elle soit facile à utiliser.",
+    "betaP3": "Vous pouvez créer vos brouillons ici, puis les exporter vers un logiciel plus puissant pour continuer.",
+    "betaPro": "Si vous créez un compte maintenant, vous aurez des outils Pro que nous ne vous retirerons pas à la fin de la bêta."
   },
   "tutorials": {
     "metaTitle": "Tutoriels · Partitura, éditeur de partitions en ligne gratuit",
