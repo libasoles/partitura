@@ -108,6 +108,7 @@ test('a demo opened without URL options produces a shareable link for a fresh br
   try {
     const recipient = await context.newPage();
     await recipient.goto(link);
+    await recipient.waitForFunction(() => window.scoreEditor);
     await expect(recipient.locator('#scoreTitle')).toHaveValue('Canto en la rama');
     expect(await recipient.evaluate(() => {
       const score = window.scoreEditor.score;

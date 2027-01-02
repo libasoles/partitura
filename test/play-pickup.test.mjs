@@ -65,8 +65,32 @@ test('el cálculo considera las notas de ambos pentagramas', () => {
   assert.equal(expandRepeats(score, piano, soundingNotes(score, piano, new Set([1])), slots)[0].start, 24);
 });
 
-test('los compases excedidos no se recortan', () => {
+test('los compases excedidos no se recortan ni se enciman con el siguiente', () => {
   const score = fixture([{ d: 'w', n: 30 }]);
-  assert.equal(M.playSlots(score)[0].end, 72);
-  assert.equal(timeline(score)[0].end, 96);
+  assert.equal(M.playSlots(score)[0].end, 96);
+  assert.deepEqual(timeline(score).map(({ start, end }) => [start, end]), [[0, 96], [96, 120]]);
+});
+
+test('una corchea de más en 6/8 suena entera antes del compás siguiente, también al repetir', () => {
+  const score = fixture([['e', 36], ['e', 35], ['e', 34], ['q', 33], ['e', 34], ['e', 35]].map(([d, n]) => ({ d, n })));
+  score.rows[0][1] = [{ d: 'e', n: 36 }, { d: 'e', n: 39 }];
+  const once = [[0, 12], [12, 24], [24, 36], [36, 60], [60, 72], [72, 84], [84, 96], [96, 108]];
+  assert.deepEqual(timeline(score).map(({ start, end }) => [start, end]), once);
+  score.barlines = { 1: { end: true } };
+  const slots = M.playSlots(score);
+  assert.deepEqual(slots.map(({ start, end }) => [start, end]), [[0, 84], [84, 156], [156, 240], [240, 312]]);
+  const twice = timeline(score).map(({ start, end }) => [start, end]).sort((a, b) => a[0] - b[0]);
+  assert.deepEqual(twice, [...once, ...once.map(([a, b]) => [a + 156, b + 156])]);
+});
+
+test('un compás excedido en un pentagrama corre el siguiente en los dos', () => {
+  const piano = createScoreModel({ grandStaff: true });
+  const score = fixture([{ d: 'w', n: 30 }]);
+  score.lower = { 0: [{ d: 'q', n: 24 }], 1: [{ d: 'q', n: 24 }] };
+  assert.deepEqual(soundingNotes(score, piano).filter((note) => note.channel === 1).map(({ start }) => start), [0, 96]);
+});
+
+test('una ligadura que sale de un compás excedido no vuelve a atacar', () => {
+  const score = fixture([{ d: 'w', n: 30, tie: true }]);
+  assert.deepEqual(timeline(score).map(({ start, end }) => [start, end]), [[0, 120]]);
 });

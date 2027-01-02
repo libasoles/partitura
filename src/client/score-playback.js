@@ -127,7 +127,6 @@ export function createPlayer(context, vendorUrl, onEnded) {
       const sounding = soundingNotes(score, M, only ? null : selectedVoices, voiceCount, only);
       const notes = (only ? sounding : expandRepeats(score, M, sounding, slots)).map((note) => ({ ...note, start: note.start * seconds, end: note.end * seconds }));
       const { samples, shape } = await loadSamples(score, M, notes);
-      // Un compás excedido (se permite) llega más allá de su capacidad: el reloj no debe cortar lo que sobra.
       const written = (slots?.at(-1)?.end ?? 0) * seconds;
       const duration = notes.reduce((end, note) => Math.max(end, note.end), written);
       const start = only && notes.length ? Math.min(...notes.map((note) => note.start)) : 0;

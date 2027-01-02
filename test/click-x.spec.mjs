@@ -4,6 +4,8 @@ import { test, expect } from '@playwright/test';
 // es proporcional al tiempo) y elige el `at` cuya nota queda en esa x. La tolerancia es media semicorchea de ancho.
 async function open(page) {
   await page.goto('/es/');
+  // El pentagrama del servidor ya se ve antes de que arranque el editor.
+  await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await expect(page.locator('#scoreStage g.measure').first()).toBeVisible();
   await page.evaluate(() => localStorage.clear());
 }

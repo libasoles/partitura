@@ -3,6 +3,8 @@ import { test, expect } from '@playwright/test';
 // En un compás poco denso cada figura se dibuja en x proporcional a su `at`: agregar otra nota no mueve las que ya estaban.
 async function open(page) {
   await page.goto('/es/');
+  // El pentagrama del servidor ya se ve antes de que arranque el editor.
+  await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await expect(page.locator('#scoreStage g.measure').first()).toBeVisible();
   await page.evaluate(() => localStorage.clear());
 }

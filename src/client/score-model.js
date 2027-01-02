@@ -1724,6 +1724,16 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
     return order;
   }
 
+  // Lo que dura cada compas al sonar: su capacidad o, si esta excedido, toda su musica (la del pentagrama mas largo).
+  // Asi cada figura suena lo que vale y el compas siguiente empieza despues, sin encimarse con lo que sobra.
+  function playLengths(score) {
+    const lengths = measures(score).map((_, mi) => capacity(score, mi));
+    for (let staff = 0; staff < stavesOf(score); staff += 1) {
+      measures(score, staff).forEach((measure, mi) => { lengths[mi] = Math.max(lengths[mi], measureLength(measure)); });
+    }
+    return lengths;
+  }
+
   // Compases tocados en orden, con su tiempo de inicio y fin en divisiones; termina en el ultimo compas escrito.
   function playSlots(score) {
     let last = -1;
@@ -1749,9 +1759,10 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
       starts.forEach((at) => { tailStart = Math.min(tailStart, at); });
     }
     const tail = last > 0 && Number.isFinite(tailStart) && tailStart > 0 && tailEnd <= capacity(score, last);
+    const lengths = playLengths(score);
     let start = 0;
     return playOrder(score, last + 1).map((mi) => {
-      const slot = { mi, start, end: start + (mi === 0 && pickup ? firstEnd - firstNote : capacity(score, mi)) };
+      const slot = { mi, start, end: start + (mi === 0 && pickup ? firstEnd - firstNote : lengths[mi]) };
       if (mi === 0 && pickup && firstNote) slot.offset = firstNote;
       else if (mi === last && tail) { slot.offset = tailStart; slot.end = start + tailEnd - tailStart; }
       start = slot.end;
@@ -4037,7 +4048,7 @@ export function createScoreModel({ defaultClef = 'treble', grandStaff = false, c
     voicesText, TUPLETS, tupletSize, DIVISIONS, MEASURE, METERS, CLEFS, GRID, PER_ROW, MIN_ROWS, MAX_VOICE, BOTTOM_LINE, LOWEST, HIGHEST, VALUES, ACCIDENTALS,
     captureTabReferences, restoreTabReferences, copySelection, pasteSelection, patternFrom, patternFromMeasure, applyPattern, cleanPattern, patternDegrees, duplicateVertical, duplicateVoice, fillGaps, voiceNumbers, duplicateSelection, pickupLength, length, dropBrokenTuplets, gridOf, hints, onsets, settle, placement, fillWithRests, insertAt, insertMany, placeRest, placeBefore, prependFigure, closeGaps, fitMeasures, insertNote, restPitch, settleVoices, mergeVoices, recalculateVoices, voices, measureLength, clampPitch, emptyRow, emptyScore, clone, measures, rowStarts, rowOf, moveRow, duplicateRow, removeRow, moveMeasure, addMeasure, insertMeasure, removeMeasure, removeMeasureAt, fits, problems, canDot, dotStart, dotPlan,
     CLEF_KEYS, LANE_KEYS, stavesOf, partsOf, guitarPartsOf, setGuitarParts, voicePerStaff, legendOf, legendsOf, selectedEvents, restructurable, canJoinStaves, joinStaves, splitStaff, registerOf, soundOf, setSound, CHOIR_SOUNDS, intervalModeOf, setIntervalMode, tonicOf, setTonic, setParts, setRegister, REGISTERS, NO_REGISTER, DEFAULT_REGISTERS, MIN_PARTS, MAX_PARTS, partsCapOf, ID_PREFIX, get choir() { return choir; }, enableChoir() { choir = true; }, everyMeasure, pruneLower, staffOf, refOf, sameRef, LOWER_CLEF,
-    TUNINGS, INSTRUMENTS, refineTempo, MIN_TEMPO, MAX_TEMPO, instrumentOf, setInstrument, setTool, setTempo, setTranspose, transposeOf, setTransposeChords, transposeChordsOf, transposeChordName, transposedForDisplay, MAX_TRANSPOSE, tuningOf, tuningLabels, meterOf, meterAt, setMeterAt, clefOf, clefAt, setClef, fifthsOf, bottomLine, keyAt, setKey, pruneKeys, keyAlter, capacity, setMeter, setNavigation, removeNavigation, navigationEndings, playOrder, playSlots, setBarline, removeBarline, setBarre, removeBarre, chordAt, setChord, removeChord, moveChord, MAX_CHORD_NAME, lyricAt, setLyric, moveLyric, setStems, mergeLyrics, tiedLyricSpots, removeLyric, nextLyricSpot, lyricSpots, distributeLyrics, lyricStaves, parseLyric, MAX_LYRIC, MAX_CHORD_VARIANTS, HAIRPINS, DYNAMICS, setDynamic, hairpinFits, findHairpin, setHairpin, removeHairpin, setHairpinDynamic, MAX_FRET, sanitize, sanitizeTabs, attacks, toMusicXml,
+    TUNINGS, INSTRUMENTS, refineTempo, MIN_TEMPO, MAX_TEMPO, instrumentOf, setInstrument, setTool, setTempo, setTranspose, transposeOf, setTransposeChords, transposeChordsOf, transposeChordName, transposedForDisplay, MAX_TRANSPOSE, tuningOf, tuningLabels, meterOf, meterAt, setMeterAt, clefOf, clefAt, setClef, fifthsOf, bottomLine, keyAt, setKey, pruneKeys, keyAlter, capacity, setMeter, setNavigation, removeNavigation, navigationEndings, playOrder, playLengths, playSlots, setBarline, removeBarline, setBarre, removeBarre, chordAt, setChord, removeChord, moveChord, MAX_CHORD_NAME, lyricAt, setLyric, moveLyric, setStems, mergeLyrics, tiedLyricSpots, removeLyric, nextLyricSpot, lyricSpots, distributeLyrics, lyricStaves, parseLyric, MAX_LYRIC, MAX_CHORD_VARIANTS, HAIRPINS, DYNAMICS, setDynamic, hairpinFits, findHairpin, setHairpin, removeHairpin, setHairpinDynamic, MAX_FRET, sanitize, sanitizeTabs, attacks, toMusicXml,
     links, selectionActions, applySelection, sequence,
   };
 }

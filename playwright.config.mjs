@@ -16,6 +16,8 @@ export default defineConfig({
   use: {
     baseURL: origin,
     viewport: { width: 1440, height: 1000 },
+    // Sin Analytics: es lo único externo de la página, `load` lo espera (una red lenta hacía vencer los tests) y contaría visitas.
+    launchOptions: { args: ['--host-resolver-rules=MAP *.googletagmanager.com ~NOTFOUND, MAP *.google-analytics.com ~NOTFOUND'] },
   },
   webServer: {
     command: process.env.PW_NO_BUILD ? preview : `npm run build && ${preview}`,

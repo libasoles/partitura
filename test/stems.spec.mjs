@@ -10,6 +10,8 @@ const stemUp = (page, id) => page.evaluate((id) => {
 
 test('Option/Alt + up/down arrows set the stem direction of the selected notes', async ({ page }) => {
   await page.goto('/es/');
+  // El pentagrama del servidor ya se ve antes de que arranque el editor.
+  await expect(page.locator('#scoreStage[aria-busy="true"]')).toHaveCount(0);
   await page.waitForFunction(() => window.scoreEditor);
   await page.evaluate(() => {
     const score = window.scoreEditor.score;
