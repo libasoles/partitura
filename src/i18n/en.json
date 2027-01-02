@@ -91,6 +91,8 @@
     "titleLabel": "Score title",
     "untitledScore": "Untitled {n}",
     "closeTab": "Close score",
+    "closeAllTabs": "Close all",
+    "closeOtherTabs": "Close others",
     "scoresMore": "See more…",
     "drawerTitle": "Scores",
     "drawerTools": "Folder tools",
@@ -864,7 +866,7 @@
       },
       "workspace": {
         "steps": [
-          "With more than one score open, each tab has an <strong>X</strong> {{icon:x}}: closing does not delete the score, it only removes it from the tabs. The last one can be closed too; reopen it with + or from the menu. Deleting for real is still the trash can.",
+          "With more than one score open, each tab has an <strong>X</strong> {{icon:x}}: closing does not delete the score, it only removes it from the tabs. The last one can be closed too; reopen it with + or from the menu. Deleting for real is still the trash can. Right-click a tab’s name to <em>Close all</em> or <em>Close others</em>.",
           "Under the trash can, <strong>Duplicate score</strong> {{icon:copy}} opens a copy of the active score in a new tab, with “(copy)” in the title: handy to try variations without losing the original.",
           "The <strong>☰</strong> menu lists your scores (up to 7, always including the open one); choosing one opens it in its tab. <em>See more…</em> opens the panel with all of them. The {{icon:library}} tab on the left edge opens it too.",
           "In that panel you can create folders, rename or delete them (what they hold moves up one level: to the folder around it or to “No folder”), fold or unfold them all, and drag scores into a folder to sort them.",

@@ -87,6 +87,8 @@
     "titleLabel": "Título de la partitura",
     "untitledScore": "Sin título {n}",
     "closeTab": "Cerrar partitura",
+    "closeAllTabs": "Cerrar todas",
+    "closeOtherTabs": "Cerrar las demás",
     "scoresMore": "Ver más…",
     "drawerTitle": "Partituras",
     "drawerTools": "Herramientas de carpetas",
@@ -860,7 +862,7 @@
       },
       "workspace": {
         "steps": [
-          "Con más de una partitura abierta, cada pestaña tiene una <strong>X</strong> {{icon:x}}: cerrar no borra la partitura, solo la saca de las pestañas. También se puede cerrar la última; la reabrís con + o desde el menú. Borrar de verdad sigue siendo la papelera.",
+          "Con más de una partitura abierta, cada pestaña tiene una <strong>X</strong> {{icon:x}}: cerrar no borra la partitura, solo la saca de las pestañas. También se puede cerrar la última; la reabrís con + o desde el menú. Borrar de verdad sigue siendo la papelera. Con clic derecho sobre el nombre de una pestaña podés <em>Cerrar todas</em> o <em>Cerrar las demás</em>.",
           "Bajo la papelera, <strong>Duplicar la partitura</strong> {{icon:copy}} abre en una pestaña nueva una copia de la activa, con «(copia)» en el título: sirve para probar variantes sin perder la original.",
           "El menú <strong>☰</strong> lista tus partituras (hasta 7, siempre con la abierta); elegir una la abre en su pestaña. <em>Ver más…</em> abre el panel con todas. También se abre con la solapa {{icon:library}} del borde izquierdo.",
           "En ese panel podés crear carpetas, renombrarlas o eliminarlas (su contenido sube un nivel: a la carpeta que la contenía o a «Sin carpeta»), plegarlas o desplegarlas todas, y arrastrar partituras a una carpeta para ordenarlas.",

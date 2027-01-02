@@ -18,6 +18,7 @@ import { cleanParents } from './folder-tree.js';
 import { createMidiKeyboard, harmonize, heldSize, writeHeld } from './midi-keyboard.js';
 import { drawerButton, drawerHandle, drawerHead } from './drawer-template.js';
 import { createTabLayout } from './score-tab-layout.js';
+import { createTabMenu } from './tab-menu.js';
 import { DEMOS, demoLink } from './demos.js';
 import { FIGURE_GLYPHS } from './figure-glyphs.js';
 
@@ -583,6 +584,59 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       save();
       renderTabs();
     }
+  }
+
+  // Closes every tab, or every one but `keep`. As with `closeTab`, scores stay stored and demo copies are dropped.
+  function closeTabs(keep = -1) {
+    if (!proTabs) return;
+    docs[active] = score;
+    histories[active] = history;
+    // With nothing left open, the active score is a hidden one, and it cannot be a demo.
+    let stay = keep >= 0 ? keep : score.demo ? docs.findIndex((one) => !one.demo) : active;
+    if (stay < 0) {
+      docs.push(Object.assign(M.emptyScore(), { title: defaultTitle }));
+      histories.push([]);
+      stay = docs.length - 1;
+    }
+    switchTo(stay);
+    for (let i = docs.length - 1; i >= 0; i -= 1) {
+      if (docs[i] === score) continue;
+      if (docs[i].demo) {
+        docs.splice(i, 1);
+        histories.splice(i, 1);
+      } else docs[i].closed = true;
+    }
+    active = docs.indexOf(score);
+    if (keep < 0) {
+      score.closed = true;
+      clearBarSelection();
+      selected = null;
+      group = [];
+      resetPlayback();
+    }
+    save();
+    renderTabs();
+  }
+
+  // Right click on a tab, only with a session. The debugger discards what it closes, so it has no mass closing.
+  if (proTabs && !discardOnClose) {
+    const tabMenu = createTabMenu();
+    tabsBar.addEventListener('contextmenu', (event) => {
+      const tab = event.target.closest('.score-doc-tab');
+      if (!tab) return;
+      event.preventDefault();
+      finishTabDrag(false); // Ctrl+click on a Mac starts as a press of the main button
+      const index = Number(tab.dataset.index);
+      tabMenu.open({
+        x: event.clientX,
+        y: event.clientY,
+        label: tabLabel(docs[index], index),
+        items: [
+          { id: 'closeAll', label: t.closeAllTabs, run: () => closeTabs() },
+          { id: 'closeOthers', label: t.closeOtherTabs, disabled: openCount() < 2, run: () => closeTabs(index) },
+        ],
+      });
+    });
   }
 
   function openFromMenu(index) {
