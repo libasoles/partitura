@@ -234,6 +234,7 @@
     "restructureNoJoin": "Há só uma pauta, não há nada para unir",
     "restructureSplitHint": "Somente as vozes que você escolher passarão para pautas novas.",
     "restructureNoSplit": "Nenhuma pauta tem várias vozes para separar",
+    "restructureSplitFull": "Já há quatro pautas, o máximo: diminua a quantidade de vozes ou una duas para poder separar",
     "restructureFailed": "Não foi possível: as vozes não cabem, tocariam a mesma nota ao mesmo tempo ou não há lugar para outra pauta",
     "intervalsVoices": "Entre as vozes",
     "intervalsBass": "Em relação ao baixo",

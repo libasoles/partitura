@@ -134,3 +134,45 @@ test('splitting keeps the shared rests on both staves', () => {
   assert.ok(M.measures(score, 0)[0].some((ev) => ev.rest && ev.at === 0));
   assert.ok(M.measures(score, 1)[0].some((ev) => ev.rest && ev.at === 0));
 });
+
+// Melodía en 6/8 con una tercera debajo, escrita (o pegada) en el primer pentagrama de una partitura con varios.
+const thirds = () => {
+  const ev = (d, n, at, v, dot) => ({ d, n, at, v, ...(dot ? { dot: true } : {}) });
+  return [
+    [[35, 33, 0, 'e', true], [34, 32, 18, 's'], [33, 31, 24, 'e'], [34, 32, 36, 'e', true], [33, 31, 54, 's'], [32, 30, 60, 'e']],
+    [[35, 33, 0, 'e', true], [34, 32, 18, 's'], [32, 30, 24, 'e'], [33, 31, 36, 'e'], [31, 28, 48, 'q']],
+  ].map((bar) => bar.flatMap(([top, low, at, d, dot]) => [ev(d, top, at, 1, dot), ev(d, low, at, 2, dot)]));
+};
+function withThirds(instrument, parts) {
+  const score = M.emptyScore();
+  M.setInstrument(score, instrument);
+  (instrument === 'voices' ? M.setParts : M.setGuitarParts)(score, parts);
+  score.meter = '6/8';
+  score.rows[0].splice(0, 2, ...thirds());
+  if (parts > 1) score.lower = { 0: [{ d: 'h', dot: true, n: 29 }] };
+  return M.sanitize(score);
+}
+
+for (const [instrument, parts] of [['guitar', 1], ['guitar', 2], ['guitar', 3], ['voices', 1], ['voices', 2], ['voices', 3]]) {
+  test(`${instrument}, ${parts} staves: a third written under the melody is a voice of its own and splits off`, () => {
+    const score = withThirds(instrument, parts);
+    const legends = M.legendsOf(score, 0);
+    assert.equal(legends.length, 2);
+    assert.equal(legends[0], 1);
+    const others = Array.from({ length: parts - 1 }, (_, k) => M.legendOf(score, k + 1, 0));
+    assert.ok(!others.includes(legends[1]), 'the new voice takes a number no staff uses');
+    assert.ok(M.splitStaff(score, 0, [legends[1]]));
+    assert.equal(M.stavesOf(score), parts + 1);
+    assert.deepEqual([0, 1].map((staff) => pitches(score, staff)), [[35, 34, 33, 34, 33, 32], [33, 32, 31, 32, 31, 30]]);
+    // Every staff keeps its own number: the ones below are not taken for the voice that was split off.
+    assert.deepEqual(Array.from({ length: parts + 1 }, (_, staff) => M.legendOf(score, staff, 0)), [1, legends[1], ...others]);
+  });
+}
+
+test('a voice written inside a staff does not use up the number a duplicated voice needs', () => {
+  const score = withThirds('voices', 3);
+  score.lower2 = { 0: [{ d: 'h', dot: true, n: 24 }] };
+  const copies = M.duplicateVoice(score, [2], 2, [0, 1].flatMap((mi) => score.rows[0][mi].flatMap((ev, i) => (ev.v === 2 ? [{ mi, i }] : []))));
+  assert.ok(copies);
+  assert.deepEqual([0, 1, 2].map((k) => M.legendOf(score, 0, k)), [1, 1, 4]);
+});
