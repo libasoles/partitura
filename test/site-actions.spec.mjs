@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-for (const locale of ['es', 'en', 'pt']) {
+for (const locale of ['es', 'en', 'pt', 'fr']) {
   test(`${locale}: the site menu binds shared import and all three exports`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));

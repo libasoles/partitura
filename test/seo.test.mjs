@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const htmlLang = { es: 'es', en: 'en', pt: 'pt-BR' };
-const pages = { es: 'dist/es/index.html', en: 'dist/en/index.html', pt: 'dist/pt/index.html' };
+const htmlLang = { es: 'es', en: 'en', pt: 'pt-BR', fr: 'fr' };
+const pages = { es: 'dist/es/index.html', en: 'dist/en/index.html', pt: 'dist/pt/index.html', fr: 'dist/fr/index.html' };
 
 for (const [locale, file] of Object.entries(pages)) {
   test(`${locale}: content is rendered in the HTML`, () => {
@@ -12,7 +12,7 @@ for (const [locale, file] of Object.entries(pages)) {
     assert.match(html, new RegExp(`<html lang="${htmlLang[locale]}"`));
     assert.equal(html.match(/<h1[ >]/g)?.length, 1);
     assert.match(html, /<link rel="canonical" href="[^"]+"/);
-    for (const l of ['es', 'en', 'pt', 'x-default']) assert.match(html, new RegExp(`hreflang="${l}"`));
+    for (const l of ['es', 'en', 'pt', 'fr', 'x-default']) assert.match(html, new RegExp(`hreflang="${l}"`));
     assert.match(html, /application\/ld\+json/);
     assert.match(html, /id="scoreStage"[^>]*><svg/, 'the empty staff is drawn on the server');
     assert.match(html, /class="staff"/);
@@ -22,13 +22,13 @@ for (const [locale, file] of Object.entries(pages)) {
 test('root: x-default entry picks the language from the browser, without a manual selector', () => {
   const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
   assert.match(html, /<link rel="canonical" href="https:\/\/[^"]+\/"/);
-  for (const l of ['es', 'en', 'pt', 'x-default']) assert.match(html, new RegExp(`hreflang="${l}"`));
+  for (const l of ['es', 'en', 'pt', 'fr', 'x-default']) assert.match(html, new RegExp(`hreflang="${l}"`));
   assert.match(html, /navigator\.languages/);
   assert.match(html, /location\.replace/);
-  for (const l of ['es', 'en', 'pt']) assert.match(html, new RegExp(`<a href="/${l}/"`), `crawlable link to /${l}/`);
+  for (const l of ['es', 'en', 'pt', 'fr']) assert.match(html, new RegExp(`<a href="/${l}/"`), `crawlable link to /${l}/`);
 });
 
-for (const file of ['dist/es/index.html', 'dist/en/index.html', 'dist/pt/index.html']) {
+for (const file of ['dist/es/index.html', 'dist/en/index.html', 'dist/pt/index.html', 'dist/fr/index.html']) {
   test(`${file}: no manual language selector, no redirect, x-default points to the root`, () => {
     const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /lang-switch|location\.replace/);
@@ -78,7 +78,7 @@ for (const [locale, file] of Object.entries(pages)) {
   });
 }
 
-const tutorialDirs = { es: 'tutoriales', en: 'tutorials', pt: 'tutoriais' };
+const tutorialDirs = { es: 'tutoriales', en: 'tutorials', pt: 'tutoriais', fr: 'tutoriels' };
 const graphOf = (html) => {
   const m = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
   return JSON.parse(m[1])['@graph'];
@@ -121,7 +121,7 @@ for (const [locale, dir] of Object.entries(tutorialDirs)) {
   });
 }
 
-const proDirs = { es: 'pro', en: 'pro', pt: 'pro' };
+const proDirs = { es: 'pro', en: 'pro', pt: 'pro', fr: 'pro' };
 for (const [locale, dir] of Object.entries(proDirs)) {
   test(`${locale}: the Pro page lists the plans, tracks the funnel and is linked from the menu`, () => {
     const html = readFileSync(new URL(`../dist/${locale}/${dir}/index.html`, import.meta.url), 'utf8');
@@ -138,7 +138,7 @@ for (const [locale, dir] of Object.entries(proDirs)) {
 }
 
 test('shared scores: out of search results and of the sitemap, and the link never reaches Analytics', () => {
-  for (const l of ['es', 'en', 'pt']) {
+  for (const l of ['es', 'en', 'pt', 'fr']) {
     const html = readFileSync(new URL(`../dist/${l}/s/index.html`, import.meta.url), 'utf8');
     assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
     assert.match(html, /<meta name="referrer" content="strict-origin"/);

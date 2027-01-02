@@ -1,7 +1,7 @@
 // Envío del enlace de acceso (magic link). El proveedor está detrás de `MailSender`, así el resto del Worker no sabe
 // si el correo sale por Cloudflare Email Service (binding `EMAIL`) o, en desarrollo, queda guardado para las pruebas.
 
-export type Lang = 'es' | 'en' | 'pt';
+export type Lang = 'es' | 'en' | 'pt' | 'fr';
 
 export interface MagicLinkMail {
   to: string;
@@ -18,7 +18,7 @@ export interface SendEmailBinding {
   send(message: { to: string; from: string | { email: string; name: string }; subject: string; html?: string; text?: string }): Promise<unknown>;
 }
 
-const LANGS: Lang[] = ['es', 'en', 'pt'];
+const LANGS: Lang[] = ['es', 'en', 'pt', 'fr'];
 
 /**
  * El idioma del correo: el que manda el cliente (`metadata.lang`), si no el de la página a la que vuelve el enlace
@@ -28,7 +28,7 @@ export function pickLang(explicit: unknown, callbackURL: unknown, acceptLanguage
   if (typeof explicit === 'string' && LANGS.includes(explicit as Lang)) return explicit as Lang;
   if (typeof callbackURL === 'string') {
     const path = callbackURL.replace(/^https?:\/\/[^/]+/, '');
-    const match = /^\/(es|en|pt)(\/|$)/.exec(path);
+    const match = /^\/(es|en|pt|fr)(\/|$)/.exec(path);
     if (match) return match[1] as Lang;
   }
   for (const part of (acceptLanguage || '').split(',')) {
@@ -56,6 +56,12 @@ const TEXTS: Record<Lang, { subject: string; intro: string; button: string; igno
     intro: 'Clique no botão para entrar na sua conta do Partitura. O link expira em 15 minutos e funciona uma única vez.',
     button: 'Entrar no Partitura',
     ignore: 'Se você não pediu, ignore este e-mail: ninguém consegue entrar sem o link.',
+  },
+  fr: {
+    subject: 'Votre lien de connexion à Partitura',
+    intro: 'Cliquez sur le bouton pour vous connecter à votre compte Partitura. Le lien expire dans 15 minutes et ne fonctionne qu’une seule fois.',
+    button: 'Se connecter à Partitura',
+    ignore: 'Si vous n’avez rien demandé, ignorez cet e-mail : personne ne peut se connecter sans le lien.',
   },
 };
 

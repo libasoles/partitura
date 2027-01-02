@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-for (const locale of ['es', 'en', 'pt']) {
+for (const locale of ['es', 'en', 'pt', 'fr']) {
   test(`${locale}: banner=hide hides the welcome banner without persisting the preference`, async ({ page, context }) => {
     // The head script must work before editor modules run, also on the mobile gate.
     await page.setViewportSize({ width: 800, height: 900 });

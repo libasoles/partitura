@@ -817,7 +817,7 @@ const ico = (name, size = 12) =>
 const f2 = (n) => +n.toFixed(3);
 
 /** The spoken name of the space bar, as the tutorial text says it. */
-const SPACE = { Reproducir: 'Espacio', Play: 'Space', Reproduzir: 'Espaço' };
+const SPACE = { Reproducir: 'Espacio', Play: 'Space', Reproduzir: 'Espaço', Lecture: 'Espace' };
 
 /** A short ledger line under/over a head at staff position p. */
 const ledger = (d, x, p) => d.base(`<path class="d-line" d="M${f2(x - 4)} ${f2(d.y(p))}H${f2(x + 14)}"/>`);

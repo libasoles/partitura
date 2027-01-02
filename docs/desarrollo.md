@@ -6,7 +6,7 @@ Información para quien trabaja en el código (personas y agentes). El README p�
 
 [Astro](https://astro.build) (salida estática) · [Verovio](https://www.verovio.org) (engraving, WebAssembly) · jsPDF (PDF) · React + Radix UI (toasts y diálogos).
 
-Disponible en español, inglés y portugués, y renderizado en el servidor para que todo el contenido sea indexable. El detalle de la arquitectura está en `AGENTS.md`.
+Disponible en español, inglés, portugués y francés, y renderizado en el servidor para que todo el contenido sea indexable. El detalle de la arquitectura está en `AGENTS.md`.
 
 ## Empezar
 

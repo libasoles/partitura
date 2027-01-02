@@ -113,6 +113,10 @@ test('sin proveedor de correo, pedir el enlace responde 503; con un envío que f
   assert.equal(sent[0].to, 'd@example.com');
   assert.match(sent[0].subject, /Seu link/);
   assert.match(sent[0].text, /magic-link\/verify\?token=/);
+
+  const french = await working.req('/api/auth/sign-in/magic-link', { method: 'POST', body: { email: 'g@example.com', callbackURL: '/fr/' } });
+  assert.equal(french.status, 200);
+  assert.match(sent[1].subject, /Votre lien/);
 });
 
 test('con BREVO_API_KEY el enlace sale por la API de Brevo (antes que Email Service); un error de Brevo da 503', { skip }, async () => {

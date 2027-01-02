@@ -6,7 +6,7 @@ import { DOMParser } from 'linkedom';
 import { createScoreModel } from '../src/client/score-model.js';
 
 for (const demo of DEMOS) {
-  for (const locale of ['es', 'en', 'pt']) {
+  for (const locale of ['es', 'en', 'pt', 'fr']) {
     test(`${locale}: ${demo.id} has its own share metadata in the static HTML`, () => {
       const path = demoPath(locale, demo);
       const html = readFileSync(new URL(`../dist${path}index.html`, import.meta.url), 'utf8');
@@ -24,7 +24,7 @@ for (const demo of DEMOS) {
       assert.ok(html.includes(`<meta name="author" content="${demo.author}"`));
       assert.ok(html.includes(`<link rel="canonical" href="https://partitura.com.ar${path}"`));
       assert.ok(html.includes(`<meta property="og:url" content="https://partitura.com.ar${path}"`));
-      for (const language of ['es', 'en', 'pt']) assert.ok(html.includes(`hreflang="${language}" href="https://partitura.com.ar${demoPath(language, demo)}"`));
+      for (const language of ['es', 'en', 'pt', 'fr']) assert.ok(html.includes(`hreflang="${language}" href="https://partitura.com.ar${demoPath(language, demo)}"`));
       assert.ok(html.includes(`data-demo-id="${demo.id}"`));
       assert.ok(html.includes('class="banner-closed"'));
       assert.match(html, /<meta name="robots" content="index, follow/);

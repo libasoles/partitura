@@ -40,7 +40,7 @@
 
 ### Cómo se renderiza
 
-- **Astro, salida estática**: cada página (`/es/`, `/en/`, `/pt/` y sus tutoriales) se renderiza a HTML completo en el build. Título,
+- **Astro, salida estática**: cada página (`/es/`, `/en/`, `/pt/`, `/fr/` y sus tutoriales) se renderiza a HTML completo en el build. Título,
   meta, canonical, hreflang, Open Graph, JSON-LD (WebSite, WebApplication, FAQPage), H1, funciones, pasos, atajos y
   preguntas frecuentes están en el HTML que lee un crawler, sin ejecutar JavaScript.
 - **El pentagrama vacío también se dibuja en el servidor** (`src/lib/staff.js`, mismo Verovio y mismo `ScoreModel`
@@ -51,12 +51,12 @@
 
 ### Idioma: automático, sin selector
 
-- **La URL es la fuente de verdad**: cada idioma vive en su propio prefijo (`/es/`, `/en/`, `/pt/`), con `canonical`
+- **La URL es la fuente de verdad**: cada idioma vive en su propio prefijo (`/es/`, `/en/`, `/pt/`, `/fr/`), con `canonical`
   propio y `hreflang` recíproco (también en el sitemap). Esas páginas nunca se redirigen, así que lo que indexa
   Google es lo que ve el usuario, y los enlaces compartidos conservan su idioma.
 - **`/` es el `x-default`**: no tiene el editor. Elige el idioma según `navigator.languages` (primer idioma
   soportado, `en` si ninguno) con `location.replace`, y no redirige a bots. Sin JavaScript (o para un crawler)
-  es una página con enlaces a los tres idiomas.
+  es una página con enlaces a todos los idiomas.
 - Google muestra en los resultados la URL del idioma que corresponde a cada búsqueda (por `hreflang`), por eso el
   visitante orgánico casi nunca pasa por `/`.
 - Pendiente: con el Worker (ver «Hosting») ya se puede sumar en el borde un 302 de `/` según `Accept-Language` con
@@ -75,13 +75,13 @@
 
 - **Cuentas**: `account_signup`, `account_migrate` (`count`) y `account_login` (ver «Cuentas y guardado en la nube (cliente)»).
 
-- **Embudo Pro** (`src/components/ProPage.astro`, `/es/pro/`, `/en/pro/`, `/pt/pro/`): el enlace del menú se oculta en español por ahora (solo se descubre por buscadores). Eventos GA4 `pro_menu_click` (enlace del menú en en/pt, en `Base.astro`) → `pro_page_view` → `pro_plan_click` (`plan`: monthly | yearly, `value` en ARS) → `pro_waitlist_shown`. Precio: ARS (2000 / 16000) en el HTML; el script lo cambia a USD (1 / 9) si la zona horaria del navegador no es de Argentina, y `pro_plan_click` envía `currency` y `value` de la moneda mostrada. Cada función de la lista lleva una demo animada (`featureDemos` en `ProPage.astro`, en el orden de `pro.features`; funciones al final de `src/lib/demos.js`: `multiVoice`, `splitVoices`, `joinStaves`, `duplicateButtons`, `transpose`, `intervals`, `closeTab`, `duplicateScore`, y `lyricType` para la letra). Al agregar o reordenar funciones, mantener ambos arreglos alineados. El botón de plan no cobra: muestra el aviso de que la función aún no está disponible. Precios y textos en `src/i18n/*.json` (`pro`).
+- **Embudo Pro** (`src/components/ProPage.astro`, `/es/pro/`, `/en/pro/`, `/pt/pro/`, `/fr/pro/`): el enlace del menú se oculta en español por ahora (solo se descubre por buscadores). Eventos GA4 `pro_menu_click` (enlace del menú en en/pt/fr, en `Base.astro`) → `pro_page_view` → `pro_plan_click` (`plan`: monthly | yearly, `value` en ARS) → `pro_waitlist_shown`. Precio: ARS (2000 / 16000) en el HTML; el script lo cambia a USD (1 / 9) si la zona horaria del navegador no es de Argentina, y `pro_plan_click` envía `currency` y `value` de la moneda mostrada. Cada función de la lista lleva una demo animada (`featureDemos` en `ProPage.astro`, en el orden de `pro.features`; funciones al final de `src/lib/demos.js`: `multiVoice`, `splitVoices`, `joinStaves`, `duplicateButtons`, `transpose`, `intervals`, `closeTab`, `duplicateScore`, y `lyricType` para la letra). Al agregar o reordenar funciones, mantener ambos arreglos alineados. El botón de plan no cobra: muestra el aviso de que la función aún no está disponible. Precios y textos en `src/i18n/*.json` (`pro`).
 
 ### Estructura
 
-- `src/pages/` — el editor (`/`, `/en/`, `/pt/`, con `EditorPage.astro`) y los tutoriales (`/tutoriales/`, `/en/tutorials/`, `/pt/tutoriais/`, con `TutorialsPage.astro`; un tema por página, definidos en `src/lib/tutorials.ts`).
+- `src/pages/` — el editor (`/es/`, `/en/`, `/pt/`, `/fr/`, con `EditorPage.astro`) y los tutoriales (`/es/tutoriales/`, `/en/tutorials/`, `/pt/tutoriais/`, `/fr/tutoriels/`, con `TutorialsPage.astro`; un tema por página, definidos en `src/lib/tutorials.ts`).
 - `src/layouts/Base.astro` — `<head>` SEO, header y footer.
-- `src/i18n/` — textos es / en / pt.
+- `src/i18n/` — textos es / en / pt / fr. Un idioma nuevo: su JSON, `index.ts`, `src/pages/<idioma>/`, la descripción de demos (`EditorPage.astro`), el correo (`worker/email.ts`), las teclas de `tutorial-keys.js` y `SPACE` (`demos.js`), `npm run og` y las listas de idiomas de los tests.
 - `src/client/` — el editor (`score-editor.js`, `score-model.js`, `score-fingering.js`).
 - `src/styles/` — `global.css` (layout de la página) y `editor.css` (el editor).
 - `src/vendor/ascii-tabs.js` — Vite lo empaqueta y minifica en un chunk que solo se pide al mostrar tablaturas.
@@ -162,6 +162,10 @@ Con voces elegidas en la leyenda y la herramienta Voces activa, play reproduce s
 - Con notas elegidas, <kbd>Option</kbd>/<kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> fija sus plicas hacia arriba o abajo (`M.setStems`; campo `stem: 'up' | 'down'` por nota, solo notas, lo conserva `sanitize`; se deshace). No cambia la altura (las flechas solas siguen moviéndola). Al exportar, `<stem>` de la nota manda sobre la convención por voz y sobre `score.stems`; en un acorde vale la dirección elegida en cualquiera de sus notas. No hay atajo para volver a la dirección automática.
 - **Plicas compartidas** (`shareStems` en `score-model.js`, opción `sharedStems` de `toMusicXml`): con tres o más voces, las que llevan la plica hacia el mismo lado y tienen el mismo ritmo se graban como un acorde, con una sola plica y barra (antes se superponían y se cruzaban). Se decide por tramos: grupo barrado, grupo irregular o figura suelta; no se comparte si difieren el ritmo, la barra o la dirección, si hay silencios o ligaduras de expresión, ni si repiten la línea. Es solo dibujo (pantalla, sondas y PDF): el modelo, el audio, la leyenda y el MusicXML exportado conservan cada voz. Una barra compartida va en negro y Suprimir la quita en ambas voces (`beamLines`). Tests: `test/shared-stems.test.mjs` y `test/shared-stems.spec.mjs`.
 - Tests de la dirección: `test/stems.test.mjs` y `test/stems.spec.mjs`.
+
+### Atajos y distribución del teclado
+
+- Las figuras y los silencios se eligen por lo que dice la tecla, no por su lugar (`matchesKey` en `score-editor.js`), para que AZERTY y QWERTZ coincidan con las letras de la paleta; la tecla física queda para alfabetos no latinos. Los números valen también por la tecla física sin Mayús: en AZERTY la fila de arriba escribe «&é"'(-» (ahí «(» es el 5: liga si hay dos notas que se pueden ligar; si no, elige la blanca). Test: `test/azerty.spec.mjs`.
 
 ### Teclado MIDI
 
@@ -270,13 +274,13 @@ Tercer instrumento (`score.instrument === 'voices'`): 2 a 4 pentagramas en clave
 `public/_headers` lo declara y Workers static assets lo aplica. En Cloudflare los `.br`/`.gz` no se suben (`public/.assetsignore`): el borde comprime solo. `npm run serve` levanta `dist/` así, para medir con Lighthouse (`node scripts/lighthouse.mjs http://localhost:4323`).
 Sin service worker: nada funciona sin conexión. El manifest existe solo para teléfonos con sesión (ver «Teléfonos»).
 - La fuente del menú (Special Elite) se pide tras el `load` con `document.fonts.load` (script del menú en `Base.astro`): el menú arranca oculto y sin eso se descargaría al abrirlo, con un parpadeo en Courier.
-- `public/og-{es,en,pt}.png` (`npm run og`), `apple-touch-icon.png`  — generados con el editor real (ejercicio cargado) y `favicon.svg`.
+- `public/og-{es,en,pt,fr}.png` (`npm run og`), `apple-touch-icon.png`  — generados con el editor real (ejercicio cargado) y `favicon.svg`.
 
 ### Cuentas y guardado en la nube (backend)
 
 La API del Worker; el cliente que la usa está en «Cuentas y guardado en la nube (cliente)».
 
-- **Código** (`worker/`): `index.ts` es el router (`/api/auth/*` → Better Auth; `/api/dev/last-magic-link`; el resto de `/api/*` exige sesión); `auth.ts` crea Better Auth por pedido (`baseURL` = origen del pedido, así funciona en `partitura.com.ar`, `www` y `localhost`); `email.ts`, el envío del enlace (textos es/en/pt); `scores.ts`, las rutas de partituras.
+- **Código** (`worker/`): `index.ts` es el router (`/api/auth/*` → Better Auth; `/api/dev/last-magic-link`; el resto de `/api/*` exige sesión); `auth.ts` crea Better Auth por pedido (`baseURL` = origen del pedido, así funciona en `partitura.com.ar`, `www` y `localhost`); `email.ts`, el envío del enlace (textos es/en/pt/fr); `scores.ts`, las rutas de partituras.
 - **Better Auth 1.7** sobre D1 (`database: env.DB`, nativo; `nodejs_compat`). Sesión de 30 días en la cookie `better-auth.session_token` (`__Secure-` en https): HttpOnly, Secure en https, SameSite=Lax. Endpoints para el cliente: `POST /api/auth/sign-in/magic-link` `{ email, callbackURL, errorCallbackURL?, newUserCallbackURL?, metadata?: { lang } }` (el enlace lleva a `GET /api/auth/magic-link/verify`, que redirige a `callbackURL` con la sesión creada; vence en 15 min y sirve una vez); `POST /api/auth/sign-in/social` `{ provider: 'google', callbackURL, errorCallbackURL? }` → `{ url, redirect }` (ir a `url`; callback `<origen>/api/auth/callback/google`); `POST /api/auth/sign-out` `{}`. `callbackURL` relativo (p. ej. `/en/`).
 - **Cookie `pa`** (no HttpOnly, `Path=/`, SameSite=Lax, Secure en https, misma duración que la sesión): `withPresenceCookie` la pone o la borra cada vez que una respuesta crea, renueva o borra la cookie de sesión (enlace, Google, sign-out), y un 401 de la API la borra. Sirve para que el cliente sepa que hay sesión sin llamar a la API.
 - **Google solo con secrets**: con `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` (secrets del Worker, no declarados en `cloudflare.config.ts` para que el deploy no los exija) se activa el proveedor; sin ellos, `sign-in/social` con Google responde 503 `google_unavailable`. En Google Cloud registrar como redirect `https://partitura.com.ar/api/auth/callback/google` (y el de `localhost` para desarrollo, si hace falta).
@@ -323,7 +327,7 @@ La API del Worker; el cliente que la usa está en «Cuentas y guardado en la nub
 - **Cola offline** (IndexedDB aparte `partitura-sync`, store `kv`): `outbox:<userId>` se escribe antes de enviar, con una operación por `uid` (la nueva reemplaza a la encolada). Reintentos con backoff 1, 2, 4, 8 y 16 s (+ hasta 0,5 s de jitter); agotados, queda en cola y se reintenta con `online`, al volver a estar visible la pestaña y en la próxima carga. Al arrancar se aplica la cola sobre `GET /api/workspace` (lo pendiente es más nuevo) y se reenvía. `cache:<userId>` guarda el último workspace de este navegador: sin red (`/api/me` o `/api/workspace` fallan) el editor abre esa copia (el id del usuario queda en `localStorage` `partitura.account`), nunca lo local anónimo. En `pagehide` la cola ya está persistida y además se intenta con `fetch(…, { keepalive: true })` lo que entre en 64 KB. Con la nube vacía `stored` es `null` y el editor crea su partitura en blanco (el handoff la reemplaza como en una primera visita).
 - **Estado**: `#saveStatus` suma `data-offline` (`saveOffline`: «Sin conexión: se guardará al reconectar») a «Guardando…» / «Guardado» (`showStatus`, exportada de `storage.js`).
 - **UI** (`account-ui.js`; `auth.js` con `fetch` directo, sin la librería cliente de Better Auth): sin sesión, «Iniciar sesión» (Lucide `log-in`) abre un `<dialog>`: «Continuar con Google» y el enlace por email («Revisá tu correo»), con el aviso de que al crear la cuenta las partituras del navegador pasan a la cuenta. `callbackURL` es la misma página con `auth=1` y `errorCallbackURL` con `auth=error`; `main.js` los lee y los saca de la URL al cargar (un enlace vencido abre el diálogo con el aviso). Errores del servidor con textos propios (`account.errors`: `rate_limited`, `email_unavailable`/`email_send_failed` y `google_unavailable` —«todavía no está disponible»—, `auth_unavailable`, red). Con sesión, el avatar (foto o inicial) abre un menú con el email, «Cuenta» (Lucide `user`, lleva a la página de cuenta) y «Cerrar sesión» (Lucide `log-out`). Cerrar sesión: `flush` (hasta 5 s); si quedó algo en la cola, `ScoreConfirm`; luego `sign-out`, se borran `pa`, la cola y la copia de ese usuario, y se recarga (vuelve a lo local). Otras pestañas: al volver a estar visibles, si cambió `pa` desde que cargaron, se recargan. Textos en `src/i18n/*.json` (`account`).
-- **Página de cuenta** (`/es/cuenta/`, `/en/account/`, `/pt/conta/`; `AccountPage.astro`, `account-page.js`, `accountPath`): datos del usuario, estadísticas (`GET /api/stats`) y, al pie, «Eliminar cuenta» (`DELETE /api/account`, confirmado en un `<dialog>` nativo: no carga React ni `editor.css`). Eliminar la cuenta vive solo ahí, nunca en un menú. Personal: `noindex` (prop de `Base.astro`) y fuera del sitemap. Sin sesión muestra un aviso con el enlace al editor y no llama a la API. Sirve igual en el teléfono. Textos en `accountPage`. Test: `test/account-page.spec.mjs` (API simulada).
+- **Página de cuenta** (`/es/cuenta/`, `/en/account/`, `/pt/conta/`, `/fr/compte/`; `AccountPage.astro`, `account-page.js`, `accountPath`): datos del usuario, estadísticas (`GET /api/stats`) y, al pie, «Eliminar cuenta» (`DELETE /api/account`, confirmado en un `<dialog>` nativo: no carga React ni `editor.css`). Eliminar la cuenta vive solo ahí, nunca en un menú. Personal: `noindex` (prop de `Base.astro`) y fuera del sitemap. Sin sesión muestra un aviso con el enlace al editor y no llama a la API. Sirve igual en el teléfono. Textos en `accountPage`. Test: `test/account-page.spec.mjs` (API simulada).
 - **Analítica**: `account_signup` (la migración salió bien por primera vez), `account_migrate` (`count`) y `account_login` (llegada de un login con la cuenta ya migrada).
 - Pendiente: una entrada de funciones Pro (`pro.features`, `featureDemos`, tutorial) para las cuentas.
 - Tests: `test/remote-storage.test.mjs` (diff, colapso, backoff con timers falsos, 5 reintentos y queda en cola, reenvío al arrancar, retenidas con 413/403/400, aviso, reintento que las libera, borrado con comparación) y `test/account.spec.mjs` (registro con 3 partituras, migración fallida y reintento, partitura demasiado grande retenida con aviso, logout y nuevo login sin importar, offline y reconexión, anónimo sin llamadas a `/api`). El spec necesita el Worker (`cf dev` con `DEV_MAGIC_LINKS=1`; ver `docs/desarrollo.md`); bajo `astro preview` se saltea solo.
@@ -371,7 +375,7 @@ La API del Worker; el cliente que la usa está en «Cuentas y guardado en la nub
 - Toda tecla o combinación de teclado mencionada en un tutorial debe resaltarse con `<kbd>`, también en las introducciones, los tips y los textos heredados. Las demos deben mostrar una acción por gesto y acompañar la explicación de ese gesto.
 
 - Al mencionar una herramienta, acompañar el texto con el icono que usa el editor (por ejemplo, el engranaje de Ajustes), alineado con la línea de texto.
-- **Funciones Pro**: la categoría `pro` de `src/lib/tutorials.ts` (`transpose`, `staves`, `intervals`, `workspace`) documenta cada función Pro con sus demos. Al agregar o cambiar una función, actualizar su tutorial, `scoreFeatures` (y `TutorialFeatures.astro`, cuyos iconos y demos van por índice, solo en español) y `pro.features` en los tres idiomas.
+- **Funciones Pro**: la categoría `pro` de `src/lib/tutorials.ts` (`transpose`, `staves`, `intervals`, `workspace`) documenta cada función Pro con sus demos. Al agregar o cambiar una función, actualizar su tutorial, `scoreFeatures` (y `TutorialFeatures.astro`, cuyos iconos y demos van por índice, solo en español) y `pro.features` en todos los idiomas.
 - «Qué podés hacer» destaca los diferenciales: crear partituras con + en el menú superior, ajustes, voces y menús contextuales. El guardado automático se explica en «Primeros pasos».
 
 ## Pendiente

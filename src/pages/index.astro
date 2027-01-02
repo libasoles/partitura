@@ -5,7 +5,7 @@ import { locales, pathFor, rootPath, strings, urlFor } from '../i18n';
 
 // The x-default entry. It holds no editor: it sends each visitor to the language of their browser, and for anything
 // that does not run JavaScript (crawlers, no-JS visitors) it is a plain page linking every language.
-// Pages that already have a language in the URL (/es/, /en/, /pt/, search results, shared links) are never redirected.
+// Pages that already have a language in the URL (/es/, /en/, /pt/, /fr/, search results, shared links) are never redirected.
 const site = Astro.site!;
 const home = new URL(rootPath, site).toString();
 const en = strings('en');

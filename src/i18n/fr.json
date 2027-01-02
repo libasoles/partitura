@@ -1,0 +1,1283 @@
+{
+  "htmlLang": "fr",
+  "partDownloadsHeading": "Téléchargements",
+  "saveSaving": "Enregistrement…",
+  "saveSaved": "Enregistré",
+  "saveOffline": "Hors ligne : enregistrement à la reconnexion",
+  "saveHeld": {"title": "Enregistré uniquement dans ce navigateur", "too_large": "« {title} » est trop volumineuse pour être enregistrée dans votre compte.", "too_many": "« {title} » ne tient pas dans votre compte : vous avez atteint la limite de 1000 partitions.", "invalid": "« {title} » n’a pas pu être enregistrée dans votre compte.", "untitled": "Sans titre"},
+  "toastLabel": "Notification",
+  "toastViewportLabel": "Notifications ({hotkey})",
+  "toastClose": "Fermer la notification",
+  "toastRefingerTip": "Si le doigté d’une note vous semble incorrect, vous pouvez la changer de corde sans modifier le son : sélectionnez la note dans la tablature et appuyez sur",
+  "toastRefingerUp": "flèche haut",
+  "toastRefingerDown": "flèche bas",
+  "scorePageTitle": "Éditeur de partitions en ligne gratuit, sans inscription · Écrire une partition",
+  "scoreMetaDescription": "Éditeur de partitions en ligne gratuit et sans inscription : écrivez notes, silences, mesures, clé et armure sur la portée, directement dans le navigateur, sans rien installer, et téléchargez votre partition en PDF ou MusicXML.",
+  "scoreH1": "Partition",
+  "scoreSeoH1": "Éditeur de partitions en ligne gratuit, sans inscription",
+  "scoreAboutLead": "Écrivez votre partition directement sur la portée : choisissez une figure, cliquez à l’endroit voulu, et c’est fait. C’est gratuit, cela fonctionne dans le navigateur et ne demande ni compte ni installation.",
+  "scoreShortcutsH2": "Raccourcis clavier et gestes",
+  "scoreShortcutsIntro": "Appuyez sur la touche d’une figure pour la choisir, puis cliquez sur la portée pour la placer. Appuyez sur A pour désélectionner l’outil actif. Quand des figures sont sélectionnées, Maj+D les duplique juste après la dernière, en continuant dans les mesures suivantes. Cmd+↑ ou Cmd+↓ duplique la sélection une tierce diatonique au-dessus ou au-dessous, dans une voix indépendante et au même moment. La copie reste sélectionnée ; utilisez ↑ et ↓ pour ajuster sa hauteur. Voici les touches :",
+  "scoreShortcutsLinks": "Avec deux notes sélectionnées, appuyez sur <kbd>(</kbd> ou <kbd>)</kbd> pour ajouter ou supprimer la liaison, si les notes peuvent être liées. C’est la même action que le bouton contextuel de liaison. Le raccourci reconnaît le caractère : utilisez la combinaison qui écrit la parenthèse sur votre clavier, quel que soit le système d’exploitation.",
+  "scoreShortcutsNotes": "Notes",
+  "scoreShortcutsRests": "Silences",
+  "scoreShortcutsMarks": "Point et altérations",
+  "scoreDotTitle": "Point",
+  "scoreDotBody": "Double-cliquez sur une note pour la pointer ; recommencez pour un double point, puis une fois de plus pour le retirer.",
+  "scoreBarTitle": "Supprimer une barre de mesure",
+  "scoreBarBody": "Cliquez sur une barre simple, double ou de reprise pour la mettre en évidence en jaune, puis appuyez sur <kbd>Suppr</kbd> pour la supprimer.",
+  "scoreTabEditTitle": "Modifier la tablature",
+  "scoreTabEditBody": "Cliquez sur un chiffre de la tablature et tapez la nouvelle case ; votre doigté est conservé et la portée ne change pas.",
+  "scoreTabMoveTitle": "Déplacer un chiffre de la tablature",
+  "scoreTabMoveBody": "Faites glisser un chiffre vers une autre corde ou un autre temps et déposez-le où vous voulez.",
+  "scoreTabMoveKey": "Glisser",
+  "scoreFeaturesH2": "Ce que vous pouvez faire avec l’éditeur",
+  "scoreFeatures": [
+    "<strong>Notes et silences :</strong> de la ronde à la triple croche, avec points et altérations (dièses, bémols et bécarres).",
+    "<strong>Mesures :</strong> choisissez le chiffrage (4/4, 3/4, 6/8…) ; l’éditeur vous signale les mesures qui dépassent leur durée.",
+    "<strong>Clé et armure :</strong> clés de sol, de fa et d’ut, et toutes les armures de do♭ à do♯.",
+    "<strong>Barres spéciales :</strong> doubles barres, barres de reprise et barrés pour la guitare.",
+    "<strong>Réglages :</strong> piano avec système à deux portées ou guitare avec tablature, tempo dans la partition et le MIDI, et couleurs pour distinguer les voix.",
+    "<strong>Téléchargement :</strong> exportez la partition en PDF pour l’imprimer, ou en MusicXML pour l’ouvrir dans MuseScore, Finale, Sibelius ou Dorico.",
+    "<strong>Enregistrement automatique :</strong> votre partition est conservée dans votre navigateur, vous pouvez la reprendre un autre jour.",
+    "<strong>Lecture :</strong> écoutez la partition au piano, à la guitare ou au chœur, avec ses reprises et ses renvois, à partir de l’endroit où vous cliquez.",
+    "<strong>Paroles :</strong> écrivez ou collez des syllabes sous les notes ; elles figurent dans le PDF et le MusicXML.",
+    "<strong>Transposition (Pro) :</strong> faites sonner la partition plus aigu ou plus grave, de −12 à +12 demi-tons, sans la réécrire.",
+    "<strong>Plusieurs voix (Pro) :</strong> jusqu’à 4 portées ; dupliquez une voix une tierce, quarte, quinte ou sixte au-dessous, et réunissez ou séparez les portées.",
+    "<strong>Intervalles et accords (Pro) :</strong> affichez la distance entre les voix et le nom de chaque accord.",
+    "<strong>Onglets et dossiers (Pro) :</strong> fermez des onglets sans rien supprimer, classez vos partitions dans des dossiers, ouvrez un dossier entier en le faisant glisser sur l’éditeur et dupliquez vos partitions pour essayer des variantes."
+  ],
+  "scoreHowH2": "Comment écrire une partition en ligne",
+  "scoreHow": [
+    "Saisissez le titre et le compositeur au-dessus de la partition.",
+    "Choisissez une figure ou un silence dans la barre d’outils.",
+    "Cliquez sur la portée pour placer chaque note ; elles se regroupent toutes seules en mesures.",
+    "Ajustez la clé, l’armure et les barres de mesure si nécessaire.",
+    "Téléchargez la partition en PDF ou en MusicXML."
+  ],
+  "scoreFaqH2": "Questions fréquentes",
+  "scoreFaq": [
+    [
+      "Est-ce vraiment gratuit d’écrire des partitions ici ?",
+      "Oui. L’éditeur est gratuit, sans limite d’utilisation et sans compte."
+    ],
+    [
+      "Faut-il s’inscrire ou installer un programme ?",
+      "Non. L’éditeur fonctionne dans tout navigateur moderne, sur ordinateur ou tablette. Votre partition est enregistrée dans votre propre navigateur."
+    ],
+    [
+      "Dans quels formats puis-je télécharger la partition ?",
+      "En PDF, pour imprimer ou partager, et en MusicXML, le format standard que MuseScore, Finale, Sibelius et Dorico savent ouvrir."
+    ],
+    [
+      "Est-ce adapté à la guitare ?",
+      "Oui. Dans les Réglages, choisissez Guitare : vous obtenez la clé de sol de guitare (une octave plus bas), la tablature, les barres de reprise et les barrés. Avec le piano, chaque système comporte deux portées."
+    ]
+  ],
+  "scoreTitleLabel": "Titre de la partition",
+  "scoreAuthorLabel": "Auteur de la partition",
+  "scoreAuthorPlaceholder": "Auteur",
+  "scoreToolbar": "Notes, silences et altérations",
+  "scoreBarlines": "Barres de mesure",
+  "scoreLabel": "Partition",
+  "scoreAddRow": "Ajouter un système",
+  "scoreRemoveRow": "Supprimer le dernier système",
+  "scoreTabs": "Partitions ouvertes",
+  "scoreNewTab": "Nouvelle partition",
+  "scoreClear": "Effacer la partition",
+  "scoreDuplicate": "Dupliquer la partition",
+  "scoreDownload": "Télécharger la partition",
+  "scoreUiStrings": {
+    "titleLabel": "Titre de la partition",
+    "untitledScore": "Sans titre {n}",
+    "closeTab": "Fermer la partition",
+    "closeAllTabs": "Tout fermer",
+    "closeOtherTabs": "Fermer les autres",
+    "scoresMore": "Voir plus…",
+    "drawerTitle": "Partitions",
+    "drawerTools": "Outils de dossiers",
+    "drawerClose": "Fermer",
+    "drawerHint": "Faites glisser des partitions ou des dossiers dans un dossier pour les classer, ou un dossier sur l’éditeur pour ouvrir toutes ses partitions.",
+    "folderDrop": "Déposez le dossier pour ouvrir toutes ses partitions",
+    "folderNew": "Nouveau dossier",
+    "folderNewInside": "Nouveau sous-dossier",
+    "folderDefault": "Nouveau dossier",
+    "folderRename": "Renommer le dossier",
+    "folderDelete": "Supprimer le dossier (les partitions sont conservées)",
+    "folderCollapseAll": "Replier ou déplier les dossiers",
+    "folderEmpty": "Glissez des partitions ici",
+    "folderNone": "Sans dossier",
+    "duplicateSuffix": "(copie)",
+    "clearTitle": "Effacer la partition ?",
+    "clearDescription": "Toutes les notes, les barres, le titre et l’auteur seront supprimés.",
+    "clearDescriptionTab": "Cette partition sera entièrement supprimée.",
+    "clearConfirm": "Effacer",
+    "clearCancel": "Annuler",
+    "selectBarline": "Sélectionner la barre de mesure",
+    "deleteBarline": "Supprimer la barre de mesure",
+    "deleteMeasure": "Supprimer la mesure",
+    "addMeasure": "Ajouter une mesure",
+    "noRoomForMeasure": "Plus de place",
+    "insertMeasureBefore": "Insérer une mesure avant",
+    "insertMeasureAfter": "Insérer une mesure après",
+    "navdc": "Da capo : retour au début",
+    "navds": "Dal segno : retour au signe",
+    "navsegno": "Segno : point de retour",
+    "navfirst": "Première fin",
+    "navsecond": "Seconde fin",
+    "barDouble": "Double barre",
+    "barRepeatStart": "Début de reprise",
+    "barRepeatEnd": "Fin de reprise",
+    "barre": "Barré",
+    "barreFret": "Case du barré",
+    "barreFretRange": "La case du barré doit être comprise entre 1 et 24",
+    "barreStart": "Début du barré",
+    "barreEnd": "Fin du barré",
+    "chord": "Accord",
+    "chordTool": "Accord : placez l’outil Am sur une note",
+    "chordZone": "Écrire un accord",
+    "chordName": "Nom de l’accord",
+    "lyric": "Paroles",
+    "lyricTool": "Paroles : placez l’outil sur une note et tapez la syllabe",
+    "lyricName": "Syllabe sous la note",
+    "lyricNeedsNote": "Les paroles se placent sur une note",
+    "lyricTied": "Note liée : la syllabe se place sur la note où commence la liaison",
+    "lyricLeft": "Pas assez de notes : {n} syllabes n’ont pas été placées",
+    "lyricMergeLong": "Les syllabes fusionnées sont trop longues pour une seule note",
+    "lyricPianoTop": "Au piano, les paroles se placent uniquement sur la portée supérieure",
+    "chordRemove": "Supprimer l’accord",
+    "chordPrev": "Variante précédente",
+    "chordNext": "Variante suivante",
+    "chordVariant": "Variante {n} sur {total}",
+    "chordDiagram": "Doigté de l’accord {name}",
+    "chordSearch": "Chercher un accord",
+    "chordUnknown": "Pas de doigté pour cet accord",
+    "hairpinCresc": "Crescendo",
+    "hairpinDim": "Diminuendo",
+    "hairpinStart": "Début du soufflet",
+    "hairpinEnd": "Fin du soufflet",
+    "hairpinTaken": "Il y a déjà un soufflet à cet endroit",
+    "dynamic": "Nuance",
+    "dynamicStart": "Nuance de départ",
+    "dynamicEnd": "Nuance d’arrivée",
+    "dynamicNone": "Sans nuance",
+    "settings": "Réglages de la partition",
+    "settingsClose": "Fermer les réglages",
+    "settingsInstrument": "Instrument",
+    "instrumentPiano": "Piano",
+    "instrumentGuitar": "Guitare",
+    "instrumentVoices": "Voix",
+    "settingsParts": "Nombre de voix",
+    "partsValue": "{n}",
+    "settingsSound": "Sons",
+    "soundAh": "Ah",
+    "soundOh": "Oh",
+    "soundMm": "Ou",
+    "soundChorale": "Chorale",
+    "registerTitle": "Registre",
+    "registerButton": "Registre de la voix {n} : {name}. Modifier",
+    "registers": {
+      "soprano": "Soprano",
+      "mezzo": "Mezzo-soprano",
+      "alto": "Alto",
+      "tenor": "Ténor",
+      "baritone": "Baryton",
+      "bass": "Basse",
+      "none": "Aucun"
+    },
+    "voiceStaff": "Voix {n}",
+    "settingsTempo": "Tempo",
+    "tempoNone": "Sans indication",
+    "tempoUnit": "noires par minute",
+    "tempoButton": "Tempo : noire = {n}. Modifier le tempo",
+    "settingsTranspose": "Transposition",
+    "transposeUnit": "demi-tons",
+    "transposeMelody": "Mélodie",
+    "transposeChords": "Accords",
+    "settingsTools": "Outils",
+    "toolsRepeats": "Reprises",
+    "toolsDynamics": "Nuances",
+    "voiceDuplicate": "Dupliquer la voix une tierce au-dessous",
+    "voiceDuplicateTooltip": "Crée une voix une tierce au-dessous de celle que vous choisissez, dans toute la partition",
+    "voiceDuplicateFourth": "Dupliquer la voix une quarte au-dessous",
+    "voiceDuplicateFourthTooltip": "Crée une voix une quarte au-dessous de celle que vous choisissez, dans toute la partition",
+    "voiceDuplicateFifth": "Dupliquer la voix une quinte au-dessous",
+    "voiceDuplicateFifthTooltip": "Crée une voix une quinte au-dessous de celle que vous choisissez, dans toute la partition",
+    "voiceFix": "Recalculer les voix",
+    "voiceFixTooltip": "Recalcule les voix de toute la partition en conservant les attaques et les durées. Peut être annulé.",
+    "voiceDuplicateSixth": "Dupliquer la voix une sixte au-dessous",
+    "voiceDuplicateSixthTooltip": "Crée une voix une sixte au-dessous de celle que vous choisissez, dans toute la partition",
+    "voiceDuplicatePick": "Voix à dupliquer",
+    "voiceDuplicateConfirm": "Dupliquer",
+    "voiceDuplicateUnavailable": "Impossible de dupliquer la voix : une note sortirait de la tessiture ou n’aurait pas de place.",
+    "toolsVoices": "Voix",
+    "toolsPlayback": "Lecture",
+    "toolsIntervals": "Intervalles",
+    "toolsLyrics": "Paroles",
+    "toolsStaffEdit": "Édition des systèmes",
+    "staffEditMove": "Glissez pour réordonner le système",
+    "staffEditDuplicate": "Dupliquer le système",
+    "staffEditRemove": "Supprimer le système",
+    "staffEditRemoveLast": "Le seul système ne peut pas être supprimé",
+    "staffEditRemoveTitle": "Supprimer le système ?",
+    "staffEditRemoveDescription": "Ses mesures et tout leur contenu seront supprimés.",
+    "staffEditRemoveConfirm": "Supprimer",
+    "toolsIntervalsTooltip": "Intervalles entre les voix",
+    "restructureJoin": "Réunir des portées",
+    "restructureSplit": "Séparer des voix",
+    "restructureJoinAction": "Réunir",
+    "restructureSplitAction": "Séparer",
+    "restructureStaff": "Portée {n}",
+    "restructureVoice": "Voix {n}",
+    "restructureNoJoin": "Il n’y a qu’une seule portée : rien à réunir",
+    "restructureSplitHint": "Seules les voix choisies passeront sur une nouvelle portée.",
+    "restructureNoSplit": "Aucune portée ne contient plusieurs voix à séparer",
+    "restructureFailed": "Impossible : les voix ne tiendraient pas, joueraient la même note en même temps, ou il n’y a plus de place pour une autre portée",
+    "intervalsVoices": "Entre les voix",
+    "intervalsBass": "Par rapport à la basse",
+    "intervalsTonic": "Par rapport à la tonique",
+    "tonicLabel": "Tonique",
+    "tonicDetected": "Détectée",
+    "tonicMajor": "majeur",
+    "tonicMinor": "mineur",
+    "tonicNotes": "Do,Ré,Mi,Fa,Sol,La,Si",
+    "tonicHint": "Corrigez la tonique si celle qui a été détectée n’est pas la bonne.",
+    "intervalsNeedVoices": "Les intervalles mesurent la distance entre les notes de deux voix ou plus qui sonnent ensemble. Cette partition n’a pas encore de notes simultanées.",
+    "toolsChordNamesTooltip": "Nom de l’accord",
+    "chordNamesNeedVoices": "Pour nommer les accords, il faut trois voix ou plus qui sonnent ensemble. Cette partition n’a pas encore de tels passages.",
+    "chordNamesOthers": "Peut aussi être :",
+    "noteInfo": "Informations sur les notes",
+    "noteInfoNotes": "Notes",
+    "noteInfoChord": "Accord",
+    "noteInfoChordOthers": "Peut aussi être",
+    "noteInfoPiano": "Au piano",
+    "noteInfoPianoLabel": "Clavier avec les notes mises en évidence",
+    "noteInfoGuitar": "À la guitare",
+    "noteInfoGuitarLabel": "Doigté des notes",
+    "noteInfoOffGuitar": "Ces notes ne tiennent pas dans une seule position de guitare",
+    "noteInfoNoChord": "Ces notes ne forment pas un accord connu",
+    "noteInfoInterval": "Intervalle",
+    "noteInfoIntervals": "Intervalles",
+    "noteInfoIntervalFormat": "{number} {quality}",
+    "noteInfoIntervalNumbers": ["unisson", "seconde", "tierce", "quarte", "quinte", "sixte", "septième", "octave"],
+    "noteInfoIntervalCompound": "{n}e",
+    "noteInfoQualities": {"perfect": "juste", "major": "majeure", "minor": "mineure", "augmented": "augmentée", "diminished": "diminuée"},
+    "noteInfoAugmentedUnison": "unisson augmenté",
+    "noteInfoSemitone": "1 demi-ton",
+    "noteInfoSemitones": "{n} demi-tons",
+    "noteInfoContext": "Selon le contexte : {before} → {this} → {after}",
+    "noteInfoSolfege": "Noms des notes en solfège (do, ré, mi)",
+    "play": "Lecture",
+    "pause": "Pause",
+    "playbackLoading": "Chargement des sons…",
+    "playbackError": "Impossible de lire la partition. Veuillez réessayer.",
+    "libraryPatterns": "Bibliothèque de motifs",
+    "libraryHint": "Maj+S enregistre la sélection ou la mesure choisie.",
+    "midiConnect": "Connecter un clavier MIDI",
+    "midiUnsupported": "Ce navigateur ne prend pas en charge les claviers MIDI. Essayez Chrome, Edge ou Firefox.",
+    "midiNone": "Aucun clavier MIDI connecté",
+    "midiConnected": "Clavier MIDI connecté : {name}",
+    "midiDenied": "Le navigateur n’a pas autorisé l’utilisation du clavier MIDI.",
+    "midiOutOfRange": "Cette note est en dehors de la tessiture de l’éditeur.",
+    "midiNoVoice": "Il n’y a pas de voix libre pour cette note.",
+    "patternsTitle": "Motifs",
+    "patternsInfo": "Comment fonctionnent les motifs",
+    "patternsInfoText": "Enregistrez les notes sélectionnées avec <kbd>Maj</kbd> + <kbd>S</kbd>.",
+    "patternsTutorial": "Voir le tutoriel",
+    "patternsEmpty": "Aucun motif enregistré",
+    "patternsImport": "Importer depuis…",
+    "patternsDragHint": "Faites glisser un motif sur une mesure",
+    "patternNothing": "Sélectionnez des notes ou une mesure pour enregistrer un motif (Maj+S).",
+    "patternOneStaff": "Un motif s’enregistre à partir d’une seule portée.",
+    "patternRelative": "Faites glisser le motif mélodique",
+    "patternRelativeFlat": "Faites glisser le motif rythmique",
+    "patternRhythm": "Rythme seul",
+    "patternRemove": "Supprimer le motif",
+    "patternPickMeasure": "Sélectionnez une mesure où appliquer le motif, ou faites-le glisser sur la partition.",
+    "tabToggle": "Tablature sous chaque système",
+    "tabLabel": "Tablature du système",
+    "clefAndKey": "Clé et armure",
+    "upperStaff": "Portée supérieure",
+    "lowerStaff": "Portée inférieure",
+    "clef": "Clé",
+    "keySignature": "Armure",
+    "keyNone": "Aucune",
+    "apply": "Appliquer",
+    "clefs": {
+      "guitar": "Sol (guitare, octave inférieure)",
+      "treble": "Sol",
+      "bass": "Fa",
+      "alto": "Ut 3e ligne",
+      "tenor": "Ut 4e ligne"
+    },
+    "keys": [
+      "Do♭ majeur / La♭ mineur · 7 ♭",
+      "Sol♭ majeur / Mi♭ mineur · 6 ♭",
+      "Ré♭ majeur / Si♭ mineur · 5 ♭",
+      "La♭ majeur / Fa mineur · 4 ♭",
+      "Mi♭ majeur / Do mineur · 3 ♭",
+      "Si♭ majeur / Sol mineur · 2 ♭",
+      "Fa majeur / Ré mineur · 1 ♭",
+      "Do majeur / La mineur",
+      "Sol majeur / Mi mineur · 1 ♯",
+      "Ré majeur / Si mineur · 2 ♯",
+      "La majeur / Fa♯ mineur · 3 ♯",
+      "Mi majeur / Do♯ mineur · 4 ♯",
+      "Si majeur / Sol♯ mineur · 5 ♯",
+      "Fa♯ majeur / Ré♯ mineur · 6 ♯",
+      "Do♯ majeur / La♯ mineur · 7 ♯"
+    ],
+    "meter": "Chiffrage de mesure",
+    "meterFull": "Les notes existantes ne tiennent pas dans ce chiffrage. Supprimez-en ou déplacez-en quelques-unes avant de le modifier.",
+    "scoreLabel": "Partition",
+    "problemsLabel": "Erreurs",
+    "problemsTitle": "Mesures avec des problèmes",
+    "problemsOne": "{n} mesure a des problèmes",
+    "problemsMany": "{n} mesures ont des problèmes",
+    "problemsMeasure": "Mesure {n}",
+    "problemsItem": "Dépasse sa durée ({extra})",
+    "problemsItemShort": "Dépasse sa durée",
+    "problemsClose": "Fermer",
+    "fullVoice": "La voix {n} est pleine.",
+    "duplicate": "Cette note sonne déjà à ce moment.",
+    "verticalDuplicateUnavailable": "La sélection ne peut pas être dupliquée à cette hauteur ou dans une autre voix.",
+    "noDot": "Cette figure ne peut pas être pointée.",
+    "whole": "Ronde",
+    "half": "Blanche",
+    "quarter": "Noire",
+    "eighth": "Croche",
+    "sixteenth": "Double croche",
+    "thirtySecond": "Triple croche",
+    "restWhole": "Pause",
+    "restHalf": "Demi-pause",
+    "restQuarter": "Soupir",
+    "restEighth": "Demi-soupir",
+    "restSixteenth": "Quart de soupir",
+    "restThirtySecond": "Huitième de soupir",
+    "shortcuts": {
+      "dot": "p",
+      "dead": "x",
+      "sharp": "s",
+      "flat": "b",
+      "natural": "c"
+    },
+    "dot": "Point",
+    "dead": "Note étouffée",
+    "sharp": "Dièse",
+    "flat": "Bémol",
+    "natural": "Bécarre",
+    "selectionActions": "Actions sur les notes sélectionnées",
+    "triplet": "Triolet",
+    "untriplet": "Supprimer le triolet",
+    "tuplet2": "Duolet",
+    "untuplet2": "Supprimer le duolet",
+    "tuplet4": "Quartolet",
+    "untuplet4": "Supprimer le quartolet",
+    "tuplet5": "Quintolet",
+    "untuplet5": "Supprimer le quintolet",
+    "tuplet6": "Sextolet",
+    "untuplet6": "Supprimer le sextolet",
+    "tuplet7": "Septolet",
+    "untuplet7": "Supprimer le septolet",
+    "tuplet8": "Octolet",
+    "untuplet8": "Supprimer l’octolet",
+    "tuplet9": "Nonolet",
+    "untuplet9": "Supprimer le nonolet",
+    "link": "Liaison",
+    "unlink": "Supprimer la liaison",
+    "beam": "Ligaturer",
+    "unbeam": "Séparer",
+    "joinChord": "Former un accord",
+    "mergeLyrics": "Fusionner les syllabes",
+    "savePattern": "Enregistrer comme motif (Maj+S)",
+    "loop": "Boucle",
+    "assignVoice": "Attribuer les notes à la voix {n}",
+    "voicesUnavailable": "Impossible d’attribuer les notes à cette voix sans modifier le rythme.",
+    "pdfError": "Impossible de générer le PDF.",
+    "keepVoiceTiming": "Ce déplacement décalerait une autre voix.",
+    "loadError": "Impossible de charger le moteur de notation.",
+    "importFailed": "Le fichier n’a pas pu être lu. Essayez un fichier MusicXML (.musicxml, .xml) ou MIDI (.mid).",
+    "handoffCut": "Les {n} premières mesures de la partition ont été importées.",
+    "dropAccepted": "Déposez pour ouvrir dans une nouvelle partition",
+    "dropRejected": "Format de fichier non pris en charge",
+    "importDone": "Partition chargée.",
+    "tuning": "Accordage",
+    "standardTuning": "Standard"
+  },
+  "ui": {
+    "ogImageAlt": "Partitura, éditeur de partitions en ligne : une portée avec un exercice écrit en clé de sol et sa tablature",
+    "siteName": "Partitura",
+    "bannerClose": "Fermer",
+    "siteTagline": "Éditeur de partitions en ligne gratuit",
+    "home": "Accueil",
+    "navEditor": "Éditeur",
+    "navShortcuts": "Raccourcis",
+    "navFeatures": "Fonctions",
+    "navFaq": "FAQ",
+    "skip": "Aller à l’éditeur",
+    "eyebrow": "Gratuit · sans inscription",
+    "privacyNote": "Votre partition est enregistrée uniquement dans votre navigateur. Rien n’est envoyé à un serveur.",
+    "footerLanguages": "Langues",
+    "languageName": "Français",
+    "noscript": "L’éditeur a besoin de JavaScript pour dessiner et modifier la partition. Le reste de la page fonctionne sans.",
+    "navTutorials": "Tutoriels",
+    "navPro": "Pro",
+    "editorLink": "Ouvrir l’éditeur",
+    "scoresIndexLink": "Index des partitions",
+    "menu": "Menu",
+    "menuLoad": "Charger un fichier…",
+    "menuScores": "Partitions",
+    "menuExport": "Exporter",
+    "menuExportXml": "MusicXML",
+    "menuExportMidi": "MIDI",
+    "menuExportPdf": "PDF",
+    "downloadPdf": "Télécharger le PDF",
+    "footerTerms": "Conditions d’utilisation",
+    "betaLabel": "Bêta",
+    "betaP1": "Un logiciel bêta est encore en phase d’expérimentation. Vous pouvez l’utiliser, mais certaines choses peuvent mal fonctionner.",
+    "betaP2": "Nous n’avons pas l’intention de faire payer ces fonctions.",
+    "betaPro": "Si vous créez un compte maintenant, vous aurez des outils Pro que nous ne vous retirerons pas à la fin de la bêta.",
+    "betaP3": "Nous avons conçu une interface minimaliste. Elle n’a pas tous les outils professionnels d’autres éditeurs, mais nous faisons tout pour qu’elle soit facile à utiliser.",
+    "betaP4": "Vous pouvez créer vos brouillons ici, puis les exporter vers un logiciel plus puissant pour continuer."
+  },
+  "tutorials": {
+    "metaTitle": "Tutoriels · Partitura, éditeur de partitions en ligne gratuit",
+    "metaDescription": "Apprenez à utiliser l’éditeur de partitions en ligne gratuit et sans inscription, pas à pas et avec des animations : notes et silences, édition, mesures, reprises, nuances, tablature de guitare et fichiers.",
+    "h1": "Tutoriels",
+    "intro": "Partitura est un éditeur de partitions qui fonctionne directement dans votre navigateur. Voici ce qu’il est utile de savoir avant de commencer.",
+    "welcome": {
+      "cards": [
+        {
+          "icon": "online",
+          "title": "En ligne, rien à installer",
+          "text": "Contrairement à MuseScore, Sibelius, Dorico et d’autres programmes, il n’y a rien à télécharger ni à installer : tout fonctionne dans le navigateur, sur n’importe quel ordinateur."
+        },
+        {
+          "icon": "account",
+          "title": "Sans inscription",
+          "text": "Pas de compte à créer ni de connexion : ouvrez la page et commencez à écrire, contrairement à Noteflight ou Flat.io. Vos données sont enregistrées dans votre navigateur. Jusqu’au jour où vous vous inscrivez."
+        },
+        {
+          "icon": "scores",
+          "title": "Autant de partitions que vous voulez",
+          "text": "Vous pouvez garder plusieurs partitions ouvertes à la fois, chacune dans son onglet."
+        },
+        {
+          "icon": "local",
+          "title": "Enregistrées dans votre navigateur",
+          "text": "Tout est enregistré sur votre appareil pendant que vous écrivez. Rien n’est envoyé à un serveur. Pour conserver ou partager une partition, exportez-la depuis le menu."
+        },
+        {
+          "icon": "free",
+          "title": "Gratuit et sans publicité",
+          "text": "Le site est gratuit et sans publicité : aucune annonce pour vous distraire."
+        },
+        {
+          "icon": "help",
+          "title": "Pensé pour être intuitif",
+          "text": "Nous faisons tout pour que l’interface se comprenne sans explications. Vous trouverez malgré tout, dans le menu de gauche, des tutoriels sur chaque fonction et un guide de tous les raccourcis clavier."
+        }
+      ],
+      "start": "Si c’est votre première visite, commencez par « Premiers pas » dans le menu de gauche."
+    },
+    "back": "Tous les tutoriels",
+    "next": "Suivant",
+    "items": {
+      "start": [
+        "Premiers pas",
+        "Comment écrire votre première partition en ligne."
+      ],
+      "features": [
+        "Ce que vous pouvez faire",
+        "Notes, mesures, clé, armure, barres et téléchargements."
+      ],
+      "shortcuts": [
+        "Raccourcis clavier",
+        "La touche de chaque note, silence et altération."
+      ],
+      "dots": [
+        "Notes pointées",
+        "Ajoutez, doublez ou retirez le point en double-cliquant sur la note."
+      ],
+      "delete-barline": [
+        "Supprimer une barre de mesure",
+        "Sélectionnez une barre et supprimez-la."
+      ],
+      "edit-tab": [
+        "Modifier la tablature",
+        "Changez la case d’une note sans toucher à la portée."
+      ],
+      "move-tab": [
+        "Déplacer un chiffre et changer de corde",
+        "Faites glisser un chiffre ou utilisez Maj+↑/↓ pour jouer le même son sur une autre corde."
+      ],
+      "faq": [
+        "Questions fréquentes",
+        "Gratuité, formats de téléchargement et guitare."
+      ],
+      "notes-rests": [
+        "Notes et silences",
+        "Choisissez une figure, cliquez sur la portée et continuez d’écrire."
+      ],
+      "accidentals": [
+        "Dièses, bémols et bécarres",
+        "Altérez une note avec une touche et un clic."
+      ],
+      "select-move": [
+        "Sélectionner, déplacer et supprimer",
+        "Prenez une ou plusieurs figures et déplacez-les sans réécrire."
+      ],
+      "copy": [
+        "Dupliquer, copier et coller",
+        "Répétez un motif en quelques touches."
+      ],
+      "tuplets": [
+        "Triolets et groupes irréguliers",
+        "Transformez des figures consécutives en triolet, quintolet et plus encore."
+      ],
+      "ties": [
+        "Liaisons et ligatures",
+        "Reliez deux notes par une liaison ou groupez des croches par une ligature."
+      ],
+      "signatures": [
+        "Chiffrage, clé et armure",
+        "Changez le chiffrage, la clé ou l’armure à tout endroit de la partition."
+      ],
+      "measures": [
+        "Ajouter, insérer et déplacer des mesures",
+        "Construisez la structure de la partition mesure par mesure."
+      ],
+      "repeats": [
+        "Reprises et renvois",
+        "Barres de reprise, da capo, segno et fins alternatives."
+      ],
+      "dynamics": [
+        "Soufflets et nuances",
+        "Crescendo, diminuendo et indications d’intensité."
+      ],
+      "tab-toggle": [
+        "Afficher la tablature",
+        "Une tablature sous chaque système, avec le doigté déjà calculé."
+      ],
+      "barre": [
+        "Barrés",
+        "Indiquez un barré et sa case au-dessus des notes concernées."
+      ],
+      "settings": [
+        "Réglages",
+        "Piano ou guitare, tempo et groupes d’outils à afficher."
+      ],
+      "files": [
+        "Charger et exporter",
+        "Ouvrez un fichier MusicXML ou MIDI et téléchargez votre partition en PDF, MusicXML ou MIDI."
+      ],
+      "scores": [
+        "Plusieurs partitions et enregistrement",
+        "Travaillez sur plusieurs partitions à la fois ; tout s’enregistre tout seul dans votre navigateur."
+      ],
+      "voices": [
+        "Écrire une deuxième voix",
+        "Dupliquez une mélodie au-dessus ou au-dessous et modifiez chaque ligne séparément."
+      ],
+      "playback": [
+        "Écouter votre partition",
+        "Écoutez-la au piano ou à la guitare, à partir d’une mesure ou voix par voix."
+      ],
+      "patterns": [
+        "Bibliothèque de motifs",
+        "Enregistrez un motif et réutilisez ses intervalles ou seulement son rythme."
+      ],
+      "chords": [
+        "Accords de guitare",
+        "Écrivez les noms au-dessus de la portée et explorez doigtés et variantes."
+      ],
+      "lyrics": [
+        "Paroles",
+        "Écrivez des syllabes sous les notes, collez un texte entier, déplacez-les et fusionnez-les."
+      ],
+      "transpose": [
+        "Transposition",
+        "Faites sonner la partition plus aigu ou plus grave sans la réécrire."
+      ],
+      "staves": [
+        "Plusieurs voix et portées",
+        "Choisissez le nombre de voix, dupliquez-les une tierce, quarte, quinte ou sixte au-dessous, et réunissez ou séparez les portées."
+      ],
+      "intervals": [
+        "Intervalles et noms d’accords",
+        "Affichez la distance entre les voix et le nom de chaque accord."
+      ],
+      "workspace": [
+        "Onglets, dossiers et copies",
+        "Fermez des onglets sans rien supprimer, classez vos partitions dans des dossiers et dupliquez une partition."
+      ]
+    },
+    "stepsHeading": "Pas à pas",
+    "tipLabel": "Astuce",
+    "navLabel": "Tutoriels",
+    "prev": "Précédent",
+    "categories": {
+      "basics": "Premiers pas",
+      "editing": "Modifier les notes",
+      "structure": "Mesures et signes",
+      "guitar": "Guitare et tablature",
+      "files": "Fichiers et enregistrement",
+      "pro": "Fonctions Pro"
+    },
+    "bodies": {
+      "notes-rests": {
+        "steps": [
+          "Choisissez une figure dans la palette ou appuyez sur sa touche : de <kbd>1</kbd> (triple croche) à <kbd>6</kbd> (ronde) pour les notes ; <kbd>Q</kbd>, <kbd>W</kbd>, <kbd>E</kbd>, <kbd>R</kbd>, <kbd>T</kbd> et <kbd>Y</kbd> pour les silences, du plus court au plus long.",
+          "Cliquez sur la portée : la hauteur du clic donne la note et sa position horizontale, le moment. Vous pouvez aussi faire glisser la figure de la palette jusqu’à sa place.",
+          "Pour ajouter une note au début, placez-la à gauche de la première figure de la mesure, en laissant un espace entre les deux : les figures de la voix la plus proche se décalent pour lui faire de la place. Si vous la placez sur la même colonne, elle commence au même moment dans une autre voix.",
+          "Pour insérer une note ou un silence entre deux figures, placez-le dans l’espace entre deux colonnes : il s’insère avant la colonne de droite, dans la voix la plus proche de la hauteur choisie. Les figures suivantes se décalent si elles tiennent dans la mesure.",
+          "L’outil reste actif après chaque figure : vous pouvez écrire toute une phrase sans le choisir à nouveau. Les croches et les figures plus courtes se ligaturent toutes seules.",
+          "Appuyez sur <kbd>A</kbd> ou <kbd>Échap</kbd> pour lâcher l’outil et recommencer à sélectionner des figures.",
+          "Pour remplir une mesure vide de silences, sélectionnez-la d’un clic et appuyez sur <kbd>Tab</kbd>. Les plus grandes valeurs qui complètent sa durée sont utilisées ; au piano, seule la portée choisie est remplie.",
+          "Avec un clavier MIDI connecté, cliquez sur <strong>MIDI</strong>, en bas à droite, et acceptez l’autorisation du navigateur (seulement la première fois) : le point devient vert. Les notes que vous jouez s’écrivent dans la mesure active (la première, si vous n’en avez pas choisi d’autre) et la figure dépend du temps pendant lequel vous tenez la touche, selon le tempo de la partition : à 120, une demi-seconde donne une noire. Les touches enfoncées ensemble forment un accord.",
+          "Pour harmoniser avec le clavier MIDI, sélectionnez une note et jouez-en une autre : elle s’écrit dans une deuxième voix, au même moment et avec la même durée, et la sélection passe à la note suivante de la mélodie qui n’en a pas encore. Vous pouvez ainsi parcourir toute la ligne sans la souris. En cas d’erreur, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> revient à la note précédente."
+        ],
+        "tip": "Si une figure ne tient pas dans ce qui reste de la mesure, l’éditeur la place quand même et affiche <strong>Erreurs</strong> avec un point rouge en bas à droite ; ouvrez-le pour voir quelles mesures dépassent et corrigez-les quand vous voulez."
+      },
+      "accidentals": {
+        "steps": [
+          "Appuyez sur <kbd>S</kbd> pour un dièse, <kbd>B</kbd> pour un bémol ou <kbd>C</kbd> pour un bécarre. Ils sont aussi dans la palette.",
+          "Cliquez sur la note à altérer : le signe apparaît à sa gauche.",
+          "Vous pouvez aussi sélectionner d’abord une note, puis appuyer sur <kbd>S</kbd>, <kbd>B</kbd> ou <kbd>C</kbd> : l’altération s’applique directement à la sélection, sans autre clic.",
+          "Le point fonctionne de la même façon : appuyez sur <kbd>P</kbd> et cliquez sur la note, ou double-cliquez simplement sur la note sans outil en main : point, double point, aucun."
+        ]
+      },
+      "select-move": {
+        "steps": [
+          "Cliquez sur une figure pour la sélectionner. <kbd>Maj</kbd>, <kbd>Ctrl</kbd> ou <kbd>Cmd</kbd> en ajoute d’autres. En faisant glisser depuis un endroit vide de la portée, vous les entourez d’un rectangle. Appuyez sur <kbd>Cmd</kbd> + <kbd>A</kbd> sous macOS ou <kbd>Ctrl</kbd> + <kbd>A</kbd> sous Linux et Windows pour sélectionner toutes les notes et tous les silences de la partition. Si des voix sont choisies dans la barre latérale et que l’outil Voix est activé, seules ces voix sont sélectionnées.",
+          "<kbd>↑</kbd> et <kbd>↓</kbd> montent ou descendent la sélection d’un degré ; <kbd>←</kbd> et <kbd>→</kbd> passent à la figure voisine. Vous pouvez aussi faire glisser les figures ailleurs.",
+          "Avec des notes sélectionnées, <kbd>Option</kbd> + <kbd>↑</kbd> dirige leurs hampes vers le haut et <kbd>Option</kbd> + <kbd>↓</kbd> vers le bas (<kbd>Alt</kbd> sous Linux et Windows). La hauteur ne change pas ; dans un accord, cela vaut pour toute la hampe.",
+          "Utilisez <kbd>Maj</kbd> + <kbd>←</kbd>/<kbd>→</kbd> pour étendre la sélection aux figures voisines. <kbd>Cmd</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> crée une copie dans une autre voix, une tierce diatonique au-dessus ou au-dessous, au même moment ; les copies restent sélectionnées.",
+          "<kbd>Suppr</kbd> ou <kbd>Retour arrière</kbd> les efface. <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> annule la dernière modification et <kbd>Échap</kbd> vide la sélection."
+        ]
+      },
+      "copy": {
+        "steps": [
+          "Sélectionnez une ou plusieurs figures et appuyez sur <kbd>Maj</kbd> + <kbd>D</kbd> : elles sont copiées juste après la dernière sélectionnée, en continuant dans les mesures suivantes.",
+          "Pour les placer ailleurs, copiez avec <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>C</kbd>, cliquez sur la mesure de destination et collez avec <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>V</kbd>. Cela fonctionne aussi entre partitions ouvertes.",
+          "Pour écrire une deuxième voix, utilisez <kbd>Cmd</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> : la copie se place une tierce diatonique au-dessus ou au-dessous, aux mêmes moments et avec les mêmes durées. Relâchez Cmd et ajustez sa hauteur avec les flèches. Cela fonctionne sur les deux portées du piano.",
+          "Copier, coller et dupliquer conservent les liaisons quand leurs deux extrémités sont comprises. Pour réutiliser un motif à une autre hauteur ou ne garder que son rythme, enregistrez-le dans la bibliothèque de motifs avec <kbd>Maj</kbd> + <kbd>S</kbd>."
+        ],
+        "tip": "Maintenez <kbd>Maj</kbd> en collant pour ne coller que les figures, sans changement de clé, d’armure ni de chiffrage."
+      },
+      "tuplets": {
+        "steps": [
+          "Sélectionnez de 2 à 9 figures consécutives de même valeur, par exemple trois croches.",
+          "Un menu apparaît au-dessus de la sélection avec le groupe qui correspond à leur nombre : triolet, duolet, quartolet, quintolet, sextolet, septolet, octolet ou nonolet.",
+          "Choisissez le groupe : les figures se resserrent pour tenir dans le même temps et le chiffre s’affiche au-dessus.",
+          "Pour l’annuler, sélectionnez le groupe et choisissez <em>Supprimer le triolet</em> (ou le groupe correspondant) dans le même menu."
+        ]
+      },
+      "ties": {
+        "steps": [
+          "Sélectionnez deux notes consécutives avec <kbd>Maj</kbd>+clic. Dans le menu qui apparaît, choisissez <em>Liaison</em> : si elles ont la même hauteur, c’est une liaison de prolongation ; sinon, une liaison d’expression.",
+          "Vous pouvez lier des notes consécutives d’une même voix dans une mesure, ou la dernière colonne d’une mesure à la première de la suivante. Les deux extrémités doivent être sur la même portée.",
+          "Pour la supprimer, sélectionnez les mêmes notes et choisissez <em>Supprimer la liaison</em>. Vous pouvez aussi appuyer sur <kbd>(</kbd> ou <kbd>)</kbd> pour ajouter ou supprimer la liaison entre les notes sélectionnées, si elles peuvent être liées.",
+          "Vous pouvez également cliquer directement sur un arc pour le sélectionner, puis appuyer sur <kbd>Suppr</kbd> ou <kbd>Retour arrière</kbd> pour supprimer la liaison sans effacer les notes.",
+          "Les ligatures fonctionnent de la même façon : sélectionnez des figures consécutives et choisissez <em>Ligaturer</em> pour les relier ou <em>Séparer</em> pour couper la ligature. Si vous ne faites rien, l’éditeur les groupe selon le chiffrage."
+        ]
+      },
+      "signatures": {
+        "steps": [
+          "Cliquez sur le chiffrage, sur la clé ou à l’emplacement de l’armure, au début d’un système.",
+          "Choisissez la valeur dans le menu : chiffrage (4/4, 3/4, 6/8…), clé (sol, sol de guitare, fa, ut 3e ou ut 4e) ou armure (de do♭ à do♯). Pour la clé et l’armure, confirmez avec <em>Appliquer</em>.",
+          "Le changement vaut à partir de cette mesure et jusqu’au changement suivant : vous pouvez donc changer de chiffrage ou d’armure en cours de morceau."
+        ],
+        "tip": "Si les figures déjà écrites ne tiennent pas dans le nouveau chiffrage, l’éditeur vous demande d’en supprimer ou d’en déplacer avant de le changer."
+      },
+      "measures": {
+        "steps": [
+          "Cliquez sur une partie vide d’une mesure pour la sélectionner : deux boutons <strong>+</strong> apparaissent sur ses bords pour insérer une mesure avant ou après.",
+          "À la fin de chaque système, les boutons <strong>+</strong> et <strong>−</strong> ajoutent ou retirent une mesure. Pour ajouter un système, utilisez le bouton sous la partition.",
+          "Maintenez <kbd>Maj</kbd> et faites glisser une mesure pour la déplacer.",
+          "Faites glisser une barre de mesure sur le côté pour élargir ou rétrécir une mesure.",
+          "Pour supprimer une mesure, cliquez sur une partie vide pour la sélectionner et appuyez sur <kbd>Suppr</kbd> : les mesures suivantes avancent pour combler le vide.",
+          "Chaque système, sauf le premier, affiche en gris, près de la barre initiale, le numéro de sa première mesure."
+        ]
+      },
+      "repeats": {
+        "steps": [
+          "Dans la palette, choisissez <em>Début de reprise</em>, <em>Fin de reprise</em> ou <em>Double barre</em> et cliquez sur la mesure voulue.",
+          "Pour les renvois, choisissez <em>Da capo</em>, <em>Dal segno</em>, <em>Segno</em>, <em>Première fin</em> ou <em>Seconde fin</em> et cliquez sur la mesure : le signe se place au-dessus de la portée.",
+          "Pour supprimer une barre ou un signe, cliquez dessus pour le sélectionner et appuyez sur <kbd>Suppr</kbd>."
+        ]
+      },
+      "dynamics": {
+        "steps": [
+          "Dans la palette, choisissez <em>Crescendo</em> ou <em>Diminuendo</em> et cliquez sur la note où il commence : le soufflet va jusqu’à la fin de la mesure.",
+          "Cliquez dessus pour le sélectionner : deux poignées apparaissent sous ses extrémités pour l’allonger ou le raccourcir.",
+          "Chaque extrémité a un emplacement pour une nuance, qui montre celle qui est suggérée (<em>p</em> → <em>f</em> pour un crescendo). Cliquez dessus pour en choisir une autre, de <em>ppp</em> à <em>fff</em>, ou aucune."
+        ]
+      },
+      "tab-toggle": {
+        "steps": [
+          "Appuyez sur le bouton <strong>TAB</strong> de la palette : une tablature à six cordes apparaît sous chaque système.",
+          "La première tablature indique le nom des cordes, de la plus aiguë à la plus grave (E B G D A E en accordage standard, c’est-à-dire mi si sol ré la mi). Cliquez sur ces noms pour choisir Standard, Drop D, Double Drop D, DADGAD, Open D ou Open G. Le menu liste les cordes de la plus grave à la plus aiguë.",
+          "Changer d’accordage recalcule toutes les cases et remplace les doigtés manuels, sans toucher aux notes de la portée. L’accordage est enregistré avec cette partition, et vous pouvez annuler le changement avec <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd>.",
+          "L’éditeur choisit tout seul le doigté le plus confortable : il garde la main dans une même position, évite les sauts et n’utilise pas une même corde pour des notes différentes.",
+          "La portée ne change pas quand vous modifiez la tablature. Appuyez de nouveau sur le bouton pour la masquer."
+        ],
+        "tip": "Les deux guides suivants expliquent comment modifier un chiffre ou le déplacer sur une autre corde."
+      },
+      "barre": {
+        "steps": [
+          "Dans la palette, choisissez <em>Barré</em> et cliquez sur la note où il commence (ou n’importe où dans la mesure pour la couvrir depuis le début).",
+          "Un <em>C</em> apparaît avec un champ pour la case : tapez un nombre de 1 à 24 et appuyez sur <kbd>Entrée</kbd>.",
+          "Faites glisser les poignées de ses extrémités, ou utilisez <kbd>←</kbd> et <kbd>→</kbd> dessus, pour changer son étendue. Effacez le nombre pour supprimer le barré."
+        ]
+      },
+      "settings": {
+        "steps": [
+          "Ouvrez les <strong>Réglages</strong> avec l’engrenage {{icon:settings}}, le premier outil de la barre de droite. Sauf la bibliothèque de motifs, ils s’appliquent à la partition affichée, sont enregistrés avec elle et peuvent être annulés avec <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd>.",
+          "<strong>Instrument :</strong> avec <em>Piano</em> {{icon:piano}}, chaque système comporte deux portées, clé de sol en haut et clé de fa en bas, réunies par une accolade ; TAB et barré sont masqués. Avec <em>Guitare</em> {{icon:guitar}}, il y a une seule portée en clé de sol de guitare, et le bouton TAB et le barré apparaissent. Passer de l’un à l’autre n’efface rien : ce qui est masqué reste enregistré.",
+          "<strong>Tempo :</strong> le curseur va de 20 à 300 noires par minute. Il s’écrit comme indication métronomique au-dessus de la première mesure et définit la vitesse du MIDI exporté. <em>Sans indication</em> le retire.",
+          "<strong>Transposition</strong> (Pro) : deux curseurs de −12 à +12 demi-tons, un pour la mélodie et un pour les noms d’accords, sans réécrire la partition. Voir le guide <em>Transposition</em>.",
+          "<strong>Outils :</strong> activez ou désactivez <em>Reprises</em>, <em>Nuances</em> et <em>Voix</em> pour afficher ou masquer leurs commandes dans les barres de l’éditeur. Masquer un groupe n’efface pas ce que vous avez écrit. Avec <em>Voix</em> activé, chaque voix prend une couleur (1 à 4) et une légende apparaît à gauche de l’accolade, où vous choisissez les voix à colorer ; aucune note n’est jamais masquée.",
+          "<strong>Système de piano :</strong> chaque portée a ses propres notes, silences, voix et clé (le menu de clé indique laquelle il modifie). Les mesures, l’armure, le chiffrage, les barres, les reprises et le tempo sont communs aux deux. Les nuances et les soufflets s’écrivent entre les deux.",
+          "<strong>Lecture :</strong> {{icon:play}}{{icon:pause}} activez-la pour afficher lecture/pause à gauche de la portée. Elle utilise l’instrument et le tempo de cette partition. Avec Voix activé, les numéros choisis dans la légende filtrent aussi ce que vous entendez ; si aucun n’est choisi, toutes les voix sonnent.",
+          "<strong>Bibliothèque de motifs :</strong> ouvre un panneau à part pour enregistrer et réutiliser des motifs avec <kbd>Maj</kbd> + <kbd>S</kbd>. La préférence appartient au navigateur ; les motifs sont enregistrés dans chaque partition.",
+          "Les barres de gauche et de droite et la bibliothèque de motifs restent à portée de main quand vous faites défiler la page ; sur les écrans peu hauts, la barre de droite se réduit pour tenir."
+        ],
+        "tip": "À l’export, le piano devient en MusicXML une seule partie à deux portées et, en MIDI, chaque portée joue sur son propre canal."
+      },
+      "files": {
+        "steps": [
+          "Ouvrez le menu <strong>☰</strong> en haut à droite.",
+          "<em>Charger un fichier…</em> ouvre un fichier MusicXML (<code>.musicxml</code>, <code>.xml</code>) ou MIDI (<code>.mid</code>) et en fait une nouvelle partition.",
+          "Vous pouvez aussi <strong>faire glisser</strong> un ou plusieurs fichiers de votre dossier sur la page : un cadre en pointillé apparaît, vert pour MusicXML et MIDI, orange pour les autres types. Chaque fichier accepté ouvre un nouvel onglet, avec son titre et son auteur.",
+          "<em>Exporter</em>, ou l’icône {{icon:download}} de la barre de droite, télécharge la partition : <strong>PDF</strong> pour imprimer, <strong>MusicXML</strong> pour MuseScore, Finale, Sibelius ou Dorico, et <strong>MIDI</strong> pour l’écouter dans n’importe quel programme.",
+          "Les PDF de plusieurs pages sont numérotés automatiquement ; un PDF d’une seule page n’a pas de numéro."
+        ]
+      },
+      "scores": {
+        "steps": [
+          "Les partitions ouvertes sont les onglets du haut. Le bouton <strong>+</strong> en crée une nouvelle, vide, et un clic sur un onglet vous ramène à celle que vous aviez laissée.",
+          "Tout s’enregistre tout seul dans votre navigateur pendant que vous écrivez : revenez un autre jour et tout sera là. Rien n’est envoyé à un serveur.",
+          "Le bouton corbeille efface la partition affichée, après vous avoir demandé confirmation.",
+          "Avec Pro, vous pouvez aussi fermer des onglets sans rien supprimer, dupliquer une partition et les classer dans des dossiers : voir <em>Onglets, dossiers et copies</em>."
+        ],
+        "tip": "Effacer les données du navigateur fait perdre les partitions : exportez en MusicXML celles que vous voulez conserver."
+      },
+      "voices": {
+        "steps": [
+          "Sélectionnez une note ou une phrase sur la portée. Étendez la sélection avec <kbd>Maj</kbd>+clic ou <kbd>Maj</kbd> + <kbd>←</kbd>/<kbd>→</kbd>.",
+          "Appuyez sur <kbd>Cmd</kbd> + <kbd>↑</kbd> pour la dupliquer une tierce diatonique au-dessus, ou sur <kbd>Cmd</kbd> + <kbd>↓</kbd> pour la dupliquer au-dessous. Les copies commencent aux mêmes moments et conservent les durées, les points, les groupes irréguliers et les liaisons dont les deux extrémités sont sélectionnées.",
+          "Les copies restent sélectionnées. Relâchez <kbd>Cmd</kbd> et utilisez <kbd>↑</kbd>/<kbd>↓</kbd> pour n’ajuster que leur hauteur. Par exemple, dupliquez vers le bas pour écrire une tierce diatonique sous la mélodie ; les flèches sans Cmd permettent d’ajuster l’intervalle degré par degré. Vous pouvez aussi sélectionner et modifier une à une les notes de la nouvelle ligne.",
+          "<strong>Exemple de duplication :</strong> en do majeur, écrivez do–ré–mi en noires, sélectionnez les trois et appuyez sur <kbd>Cmd</kbd> + <kbd>↑</kbd>. Cela ajoute mi–fa–sol dans une autre voix, aux mêmes moments que do–ré–mi. Avec <kbd>Cmd</kbd> + <kbd>↓</kbd> sur la phrase d’origine, vous obtenez la–si–do au-dessous. Les tierces suivent l’armure ; elles ne couvrent pas toujours le même nombre de demi-tons.",
+          "Chaque voix sélectionnée reçoit une copie indépendante sur la même portée. Cela fonctionne sur les deux portées du piano ; la copie ne change pas de portée. <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> annule la duplication.",
+          "Activez <em>Voix</em> dans les réglages pour afficher la légende des couleurs à gauche. Choisissez les numéros des voix à colorer ; les autres figures restent visibles. Si <em>Lecture</em> est aussi activé, vous pouvez n’écouter que les voix choisies.",
+          "<kbd>Maj</kbd>+clic sur un numéro de la légende sélectionne toutes les notes et tous les silences de cette voix dans toute la partition. Appuyez sur <kbd>Suppr</kbd> pour les effacer ; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> annule la suppression.",
+          "<strong>Corriger la voix de notes existantes :</strong> le calcul automatique des voix peut se tromper, par exemple quand deux lignes se croisent ou partagent un rythme. Si une note de la mélodie se retrouve dans la voix d’accompagnement, vous pouvez la réattribuer sans la dupliquer ni changer sa hauteur, son attaque ou sa durée.",
+          "Activez <em>Voix</em> dans les réglages, puis le numéro de la voix de destination dans la légende. Sélectionnez les notes à corriger, même une seule, et choisissez <em>Attribuer les notes à la voix N</em> dans le menu à côté de la sélection, avec le numéro correspondant. Par exemple, si un mi de la mélodie se retrouve dans la voix 2, activez la voix 1, sélectionnez ce mi et choisissez <em>Attribuer les notes à la voix 1</em>. Seules les notes sélectionnées sont réattribuées ; les autres gardent leur voix.",
+          "L’option d’attribution n’apparaît que pour les voix actives dans la légende, quand au moins une figure sélectionnée appartient à une autre voix et que le changement peut conserver le rythme. Si elle manque, vérifiez ces conditions et assurez-vous que la voix de destination n’a pas de figures superposées incompatibles. <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> annule la réattribution."
+        ],
+        "tip": "La duplication est refusée si une note existe déjà à cette hauteur et à ce moment, si l’on dépasse la tessiture ou la limite de 16 voix, ou si les attaques ne peuvent pas être conservées. Dans la tablature, <kbd>Maj</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> change de corde sans dupliquer : sélectionnez les notes sur la portée pour créer des voix."
+      },
+      "playback": {
+        "steps": [
+          "Ouvrez l’engrenage {{icon:settings}} des <em>Réglages</em> et activez <em>Lecture</em> sous <em>Outils</em>. Un bouton de lecture apparaît à gauche de la portée, au-dessus de la légende des voix.",
+          "Choisissez <em>Piano</em> {{icon:piano}} ou <em>Guitare</em> {{icon:guitar}} et réglez le tempo. Les notes écrites sonnent au piano ou à la guitare à cordes nylon ; au piano, les deux portées sont jouées. La première fois, <em>Chargement des sons…</em> peut s’afficher.",
+          "Appuyez sur {{icon:play}} <em>Lecture</em> ou sur la <kbd>barre d’espace</kbd>. Une barre verticale suit la musique et passe au système suivant. La lecture commence au dernier endroit où vous avez cliqué, sur une figure ou dans un espace vide, même après désélection. Sans clic préalable, elle commence au début. Un clic dans un espace vide repositionne la ligne et la garde visible pour marquer cet endroit. Pendant la lecture, cliquez pour y aller immédiatement.",
+          "Appuyez sur {{icon:pause}} <em>Pause</em> ou sur la <kbd>barre d’espace</kbd> pour garder votre position, puis relancez la lecture pour continuer. Si vous cliquez ailleurs pendant la pause, la lecture reprend à cet endroit.",
+          "Pour écouter une seule ligne, activez <em>Voix</em> et choisissez ses numéros dans la légende : le filtre s’applique aux deux portées. Si aucune voix n’est choisie, vous les entendez toutes. Changer la sélection pendant la lecture ne la coupe pas : elle continue à la même position avec les nouvelles voix.",
+          "Mettre en pause, changer de partition ou fermer la page arrête la lecture. Modifier la musique, les voix, le tempo ou le timbre garde la position et la lecture continue ; masquer l’onglet ne la coupe pas non plus.",
+          "<strong>Reprises et renvois :</strong> la lecture suit l’ordre écrit : barres de reprise, 1re et 2e fins (la première est omise au second passage) et <em>D.C.</em>/<em>D.S.</em>, qui ne renvoient qu’une fois. La barre verticale revient à la mesure reprise. Le MIDI exporté ne répète pas.",
+          "<strong>Écouter en écrivant :</strong> sélectionner une note la fait sonner, même si la lecture est désactivée ; la faire glisser ou la déplacer avec <kbd>↑</kbd>/<kbd>↓</kbd> la fait sonner à chaque changement de hauteur. Avec des figures sélectionnées, <kbd>Espace</kbd> les joue ; sans sélection, il alterne lecture et pause. <kbd>Entrée</kbd> ramène la position au début."
+        ],
+        "tip": "Le filtre des voix n’agit que sur la lecture dans l’éditeur : le MIDI exporté contient toutes les voix. Le tempo choisi est aussi utilisé dans le MIDI."
+      },
+      "patterns": {
+        "steps": [
+          "Activez <em>Bibliothèque de motifs</em> dans les <em>Réglages</em>. Le panneau <em>Motifs</em> glisse depuis la gauche. Fermez-le avec le X et rouvrez-le avec le bouton {{icon:drum}} du bord gauche. C’est votre préférence : elle reste activée quand vous changez de partition.",
+          "Sélectionnez des figures d’une seule portée et appuyez sur <kbd>Maj</kbd> + <kbd>S</kbd>. Sans figures sélectionnées, cliquez sur une mesure et utilisez le même raccourci pour l’enregistrer. Enregistrer de nouveau le même motif ne crée pas de doublon.",
+          "Chaque motif est affiché avec ses figures. Faites-le glisser sur la portée : la première note prend la hauteur de destination et les autres gardent leur distance en degrés. Des figures fantômes montrent le résultat à l’avance.",
+          "Pour n’appliquer que le rythme, activez l’interrupteur {{icon:toggle-left}} à droite du motif : les notes perdent leur hauteur et s’écrivent toutes à la même. Désactivez-le pour retrouver la mélodie. Les silences, les durées, les points, les groupes irréguliers et les liaisons internes sont conservés.",
+          "Vous pouvez aussi sélectionner une mesure et cliquer sur le motif : il s’écrit dès le début de la mesure, sur la ligne du milieu. S’il dépasse la mesure, il s’écrit quand même et la mesure est signalée dans la liste des problèmes.",
+          "Utilisez le {{icon:x}} en haut à droite d’un motif pour le supprimer de la bibliothèque. Elle conserve jusqu’à 60 motifs par partition. Quand la bibliothèque d’une partition est vide, <em>Importer depuis…</em> copie les motifs d’une autre."
+        ],
+        "tip": "Les motifs conservent les relations entre les notes, pas la tonalité, les altérations ni les voix d’origine. Ils ne sont pas inclus quand vous exportez la partition."
+      },
+      "chords": {
+        "steps": [
+          "Choisissez <em>Guitare</em> dans les réglages et activez l’outil <strong>Am</strong> de la palette. Placez-le sur la note où commence l’accord : un champ apparaît pour le nom.",
+          "Tapez un nom, comme <em>Am</em>, et appuyez sur <kbd>Entrée</kbd> ou quittez le champ pour l’enregistrer. <kbd>Échap</kbd> ou un champ vide annule. L’outil se désactive une fois l’accord écrit.",
+          "Cliquez sur un nom existant pour ouvrir son panneau : modifiez-le, supprimez-le ou regardez son diagramme de doigté. Les commandes de variante montrent d’autres positions du même accord et enregistrent votre choix.",
+          "Si aucun doigté n’existe pour un nom, celui-ci reste écrit et le panneau vous l’indique. Utilisez le champ de recherche pour trouver un accord dans le dictionnaire.",
+          "Faites glisser un nom vers un autre temps ou une autre mesure : la zone soulignée indique la destination. Un seul accord est possible à chaque moment ; il ne peut pas se placer sur un autre.",
+          "Pour supprimer plusieurs noms à la fois, tracez un rectangle de sélection autour d’eux et appuyez sur <kbd>Suppr</kbd> ou <kbd>Retour arrière</kbd>. Annulez avec <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd>."
+        ],
+        "tip": "Les noms d’accords apparaissent au-dessus de la portée et dans le PDF. Le diagramme est une référence : écrire un nom d’accord n’ajoute pas ses notes à la portée et ne les fait pas sonner à la lecture."
+      },
+      "lyrics": {
+        "steps": [
+          "Avec l’outil <strong>Paroles</strong> {{icon:lyric}}, dans la barre de droite, placez le curseur sur la note où commence la syllabe : un champ s’ouvre sous la portée. Si vous ne voyez pas l’outil, activez <em>Paroles</em> dans les réglages {{icon:settings}}. Avec la guitare et le piano, les paroles vont sous la portée du haut ; avec Voix, sous chaque portée.",
+          "Tapez la syllabe et appuyez sur <kbd>Espace</kbd> ou <kbd>Tab</kbd> : elle est enregistrée et le champ passe à la note suivante de la même portée, même dans une autre mesure. <kbd>Maj</kbd> + <kbd>Tab</kbd> revient en arrière, <kbd>Entrée</kbd> enregistre et ferme, <kbd>Échap</kbd> annule et un champ vide supprime la syllabe. Les silences sont ignorés.",
+          "Aucun tiret n’est dessiné entre une note et la suivante : chaque syllabe apparaît seule sous sa note. Quand deux syllabes se chantent sur un seul son, tapez-les avec un tiret ou avec <kbd>Maj</kbd> + <kbd>Espace</kbd> (une espace dans la même syllabe, sans passer à la note suivante) : le tiret devient une espace et une petite liaison est dessinée entre les deux ; ainsi, <em>en-a</em> ou <em>en a</em> s’affichent <em>en‿a</em> sous une seule note.",
+          "Pour ajouter un texte entier, collez-le avec <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>V</kbd> dans le champ. Il est découpé en syllabes (selon les règles de l’espagnol) et réparti à raison d’une par note à partir de celle qui a le champ, à travers les mesures. Les retours à la ligne sont ignorés : vous pouvez coller un paragraphe ou plusieurs lignes, et les espaces en trop sont supprimées. Ce qui était déjà écrit sur ces notes est remplacé ; s’il manque des notes, l’éditeur indique combien de syllabes n’ont pas été placées.",
+          "Une note <strong>liée</strong> à la précédente ne porte pas de syllabe : le son est tenu, il n’est pas réattaqué. L’outil n’y ouvre pas le champ, <kbd>Espace</kbd> et le collage la sautent et aucune syllabe n’y tombe jamais. Ainsi, dans <em>Can</em>⌒<em>to</em>, la syllabe <em>to</em> va sur la prochaine note attaquée. Une liaison d’expression, entre des hauteurs différentes, ne compte pas : ces notes sont attaquées et portent une syllabe.",
+          "Si vous liez une note qui avait déjà une syllabe, celle-ci est conservée mais n’est plus dessinée ni exportée ; supprimez la liaison et elle réapparaît. Pour modifier une syllabe écrite, cliquez dessus ; pour la supprimer, videz le champ ou sélectionnez-la et appuyez sur <kbd>Suppr</kbd> ou <kbd>Retour arrière</kbd>.",
+          "Comme pour les accords, vous pouvez <strong>faire glisser</strong> une syllabe vers une autre note : la zone soulignée indique la destination. Cela corrige un décalage sans rien retaper. Elle ne se déplace que sur la même portée et vers une note libre ; un silence, une note liée ou une note qui a déjà une syllabe est refusé.",
+          "Pour fusionner des syllabes, sélectionnez leurs notes : tracez un rectangle de sélection ou ajoutez-les une à une avec <kbd>Maj</kbd> + clic sur la syllabe (ou <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + clic). Elles doivent être sur la même portée et au moins deux doivent avoir une syllabe. Le menu à côté de la sélection propose <em>Fusionner les syllabes</em> {{icon:merge}}.",
+          "Après la fusion, la première garde sa place et prend le texte de toutes, séparé par des espaces : <em>Can</em> et <em>to</em> deviennent <em>Can to</em> sous la première note. Les syllabes suivantes reculent d’une place pour combler celle qui s’est libérée, à travers les mesures, et la sélection est vidée.",
+          "Avec trois syllabes ou plus, le décalage suit : il se libère autant de places que de syllabes fusionnées moins une, et toutes les suivantes avancent d’autant. Les vides qui existaient déjà entre les syllabes sont conservés, et les notes liées sont toujours sautées. Si le texte fusionné dépasse la longueur maximale d’une syllabe, l’éditeur le signale et ne change rien.",
+          "Tout peut être annulé avec <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd>. Les paroles sont enregistrées avec la partition et figurent dans le PDF et le MusicXML ; elles sont aussi lues à l’ouverture d’un MusicXML. Elles ne sont pas exportées en MIDI et ne suivent pas les notes copiées dans le presse-papiers."
+        ],
+        "tip": "Les paroles sont une fonction Pro : l’outil apparaît quand vous vous connectez et peut être masqué avec la case <em>Paroles</em> des réglages sans rien supprimer. Les syllabes restent alors dessinées et exportées, mais ne peuvent plus être modifiées."
+      },
+      "move-tab": {
+        "steps": [
+          "Faites glisser un chiffre de la tablature vers une autre corde ou un autre temps et déposez-le où vous voulez.",
+          "Pour jouer le même son sur une autre corde, cliquez sur le chiffre de la note à changer.",
+          "Appuyez sur <kbd>Maj</kbd> + <kbd>↓</kbd> (ou <kbd>↑</kbd>) : l’éditeur cherche le doigté suivant de cette note sur les autres cordes et ajuste la case pour que le son soit le même. Appuyez de nouveau pour passer à la corde suivante, tant que la case ne dépasse pas le maximum."
+        ],
+        "tip": "Seul le doigté change : la note de la portée et le son restent les mêmes."
+      },
+      "transpose": {
+        "steps": [
+          "Ouvrez les <strong>Réglages</strong> avec l’engrenage {{icon:settings}} et cherchez <strong>Transposition</strong>, sous le tempo : il y a deux curseurs, <em>Mélodie</em> et <em>Accords</em>. C’est une fonction Pro.",
+          "Déplacez-les de −12 à +12 demi-tons : chaque cran monte ou descend d’un demi-ton et 12 correspond à une octave. À 0, rien n’est transposé.",
+          "<em>Mélodie</em> change ce que vous entendez, à la lecture {{icon:play}} et dans le MIDI exporté, ainsi que les notes et l’armure affichées à l’écran. <em>Accords</em> ne change que les noms d’accords affichés. Le MusicXML et le PDF restent tels que vous les avez écrits.",
+          "C’est pratique pour chanter une chanson dans une autre tonalité ou répéter avec un instrument transpositeur sans réécrire les notes. Le réglage est enregistré avec la partition et s’annule avec <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd>."
+        ],
+        "tip": "Si vous voulez que la partition exportée soit écrite dans une autre tonalité, changez l’armure et déplacez les notes."
+      },
+      "staves": {
+        "steps": [
+          "Dans les Réglages {{icon:settings}}, avec <em>Guitare</em> ou <em>Voix</em> (chœur), le curseur <strong>Nombre de voix</strong> va de 1 à 4 : chaque voix a sa propre portée. Réduire le nombre ne fait que masquer des portées ; l’augmenter fait réapparaître ce que vous aviez écrit. Avec la guitare, il y a une seule tablature, sous la dernière portée, qui calcule le doigté de toutes les voix ensemble.",
+          "<strong>Dupliquer la voix :</strong> avec <em>Voix</em> activé, les boutons <em>↓3</em>, <em>↓4</em>, <em>↓5</em> et <em>↓6</em> de la barre de gauche copient une voix une tierce, quarte, quinte ou sixte diatonique au-dessous, dans toutes les mesures. Avec des figures sélectionnées, ils ne copient que celles-ci ; avec des voix choisies dans la légende, seulement ces voix ; sans sélection et avec plusieurs voix, un panneau vous laisse choisir. Si une note ne tient pas, rien ne change, et tout s’annule en une fois. Dans la barre de gauche, <em>Recalculer les voix</em> {{icon:fix-voices}} déduit de nouveau les voix sans changer les attaques ni les durées ; cela peut être annulé.",
+          "<strong>Séparer des voix</strong> {{icon:split}} : fait passer les voix cochées d’une portée à une nouvelle portée au-dessous. Choisissez-les dans le panneau et appuyez sur <em>Séparer</em> ; la portée d’origine garde toujours au moins une voix.",
+          "<strong>Réunir des portées</strong> {{icon:merge}} : rassemble deux portées ou plus en une seule, chaque voix gardant son numéro, et les portées du dessous remontent. Elles sont toutes cochées au départ.",
+          "Chaque voix garde sa couleur et sa place dans la légende : vous pourrez donc les séparer de nouveau. Ces deux actions sont du tout ou rien : si deux voix avaient la même note au même moment, ou si le résultat dépassait 4 portées ou 16 voix, rien n’est fait et vous en êtes averti. <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> les annule."
+        ],
+        "tip": "Réunir et séparer sont des fonctions Pro proposées avec Guitare et Voix ; les silences sont copiés sur l’autre portée pour qu’aucune ne garde de vides."
+      },
+      "intervals": {
+        "steps": [
+          "Dans les Réglages {{icon:settings}}, activez <em>Intervalles</em> : au-dessus de chaque colonne de notes simultanées apparaît leur intervalle en chiffres romains. Si <em>Voix</em> est aussi activé, ils se calculent entre les voix choisies dans la légende ; avec moins de deux, il n’y a pas d’indication.",
+          "Au-dessous, trois options définissent le calcul : <em>Par rapport à la basse</em> (par défaut : chaque note avec la plus grave de l’accord), <em>Entre les voix</em> et <em>Par rapport à la tonique</em>, qui montre chaque note comme un degré de I à VII. Avec la tonique, un sélecteur apparaît : la première option est celle qui est détectée et les autres sont les 30 tonalités ; en choisir une la fixe, et cela s’annule avec <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd>.",
+          "Le bouton <strong>G⁷</strong> de la barre de gauche, avec Voix et Intervalles activés, écrit au-dessus de chaque colonne de trois notes différentes ou plus le nom de l’accord, renversements compris (par exemple <em>C/E</em>). Si d’autres lectures sont possibles, vous les voyez en survolant le nom (« Peut aussi être : »).",
+          "Le nom est choisi d’après le contexte : la tonalité de toute la partition est estimée (ou la tonique que vous avez fixée est utilisée) et l’accord qui s’accorde le mieux avec ses voisins est préféré. Au piano, le calcul se fait par portée ; avec Voix, sur toutes les portées."
+        ],
+        "tip": "Les intervalles et les noms d’accords sont une aide à l’étude : ils s’affichent à l’écran et dépendent des voix choisies, mais ne changent pas la musique écrite."
+      },
+      "workspace": {
+        "steps": [
+          "Quand plusieurs partitions sont ouvertes, chaque onglet a un <strong>X</strong> {{icon:x}} : fermer ne supprime pas la partition, cela la retire seulement des onglets. La dernière peut aussi être fermée ; rouvrez-la avec + ou depuis le menu. Pour supprimer vraiment, il y a toujours la corbeille. Faites un clic droit sur le nom d’un onglet pour <em>Tout fermer</em> ou <em>Fermer les autres</em>.",
+          "Sous la corbeille, <strong>Dupliquer la partition</strong> {{icon:copy}} ouvre une copie de la partition active dans un nouvel onglet, avec « (copie) » dans le titre : pratique pour essayer des variantes sans perdre l’original.",
+          "Le menu <strong>☰</strong> liste vos partitions (7 au maximum, toujours avec celle qui est ouverte) ; en choisir une l’ouvre dans son onglet. <em>Voir plus…</em> ouvre le panneau qui les contient toutes. La languette {{icon:library}} du bord gauche l’ouvre aussi.",
+          "Dans ce panneau, vous pouvez créer des dossiers, les renommer ou les supprimer (leur contenu remonte d’un niveau : dans le dossier parent ou dans « Sans dossier »), les replier ou les déplier tous, et faire glisser des partitions dans un dossier pour les classer. Déposez une partition entre deux autres et elle reste à cette place (dans les onglets aussi).",
+          "Les dossiers peuvent contenir des <strong>sous-dossiers</strong> : cliquez sur un dossier (il reste marqué) et utilisez « Nouveau dossier » {{icon:folder-plus}} pour en créer un dedans, faites un clic droit et choisissez « Nouveau sous-dossier », ou faites glisser un dossier dans un autre. Pour l’en sortir, faites-le glisser vers « Sans dossier ». Pour changer l’ordre, déposez-le sur le bord d’un autre dossier : une ligne indique où il ira.",
+          "Pour ouvrir un dossier entier, <strong>faites-le glisser</strong> du panneau sur l’éditeur, replié ou déplié : chacune de ses partitions (celles de ses sous-dossiers aussi) s’ouvre dans son onglet et la première s’affiche.",
+          "Chaque partition a son propre lien (<code>?score=…</code>) : recharger la page ou ouvrir cette adresse dans le même navigateur affiche la même partition."
+        ],
+        "tip": "Fermer un onglet ne supprime rien et les dossiers ne servent qu’à classer : vos partitions sont toujours là."
+      }
+    },
+    "seo": {
+      "start": [
+        "Comment écrire votre première partition en ligne",
+        "Écrivez gratuitement votre première partition en ligne : choisissez une note, cliquez sur la portée et continuez. Guide pas à pas de l’éditeur Partitura, avec animation."
+      ],
+      "features": [
+        "Fonctions de Partitura : ce que permet l’éditeur de partitions en ligne",
+        "Notes, silences, mesures, clé, armure, barres, tablature de guitare et téléchargement en PDF, MusicXML et MIDI : tout ce qu’offre l’éditeur de partitions en ligne gratuit."
+      ],
+      "shortcuts": [
+        "Raccourcis clavier pour écrire des partitions",
+        "Toutes les touches des notes, silences, altérations et points dans l’éditeur de partitions Partitura. Écrivez la musique plus vite au clavier."
+      ],
+      "dots": [
+        "Notes pointées : ajouter un point à une note",
+        "Comment ajouter ou retirer un point sur une note dans l’éditeur de partitions en ligne, en double-cliquant dessus, et comment le point change sa durée."
+      ],
+      "delete-barline": [
+        "Comment supprimer une barre de mesure dans une partition",
+        "Sélectionnez une barre de mesure et supprimez-la dans l’éditeur de partitions en ligne, pas à pas et avec un exemple."
+      ],
+      "edit-tab": [
+        "Comment modifier une tablature de guitare en ligne",
+        "Changez la case d’une note dans la tablature de guitare sans toucher à la portée, dans l’éditeur de partitions gratuit Partitura."
+      ],
+      "move-tab": [
+        "Déplacer un chiffre de tablature et changer une note de corde",
+        "Faites glisser une case vers une autre corde ou un autre temps et utilisez Maj+↑/↓ pour jouer le même son sur une autre corde, dans l’éditeur de partitions en ligne."
+      ],
+      "faq": [
+        "Questions fréquentes sur Partitura : gratuité, formats et guitare",
+        "Réponses sur l’éditeur de partitions en ligne : est-il gratuit, quels formats peut-on télécharger (PDF, MusicXML, MIDI) et comment fonctionne la tablature de guitare."
+      ],
+      "notes-rests": [
+        "Comment écrire des notes et des silences dans une partition",
+        "Choisissez une figure ou un silence, cliquez sur la portée et continuez d’écrire. Apprenez à saisir notes et silences dans l’éditeur de partitions en ligne."
+      ],
+      "accidentals": [
+        "Dièses, bémols et bécarres : altérer les notes d’une partition",
+        "Comment ajouter un dièse, un bémol ou un bécarre à une note avec une touche et un clic dans l’éditeur de partitions en ligne."
+      ],
+      "select-move": [
+        "Sélectionner, déplacer et supprimer des notes dans une partition",
+        "Prenez une ou plusieurs notes et déplacez-les ou supprimez-les sans réécrire, dans l’éditeur de partitions en ligne gratuit."
+      ],
+      "copy": [
+        "Dupliquer, copier et coller de la musique dans une partition",
+        "Répétez un motif ou une mesure entière en quelques touches : comment dupliquer, copier et coller dans l’éditeur de partitions en ligne."
+      ],
+      "tuplets": [
+        "Comment écrire des triolets et des groupes irréguliers",
+        "Transformez des notes consécutives en triolet, quintolet ou autre groupe irrégulier dans l’éditeur de partitions en ligne, pas à pas."
+      ],
+      "ties": [
+        "Liaisons et ligatures : relier les notes d’une partition",
+        "Reliez deux notes par une liaison ou groupez des croches par une ligature dans l’éditeur de partitions en ligne gratuit."
+      ],
+      "signatures": [
+        "Changer le chiffrage de mesure, la clé et l’armure",
+        "Comment définir ou changer le chiffrage de mesure, la clé et l’armure à tout endroit d’une partition avec l’éditeur en ligne."
+      ],
+      "measures": [
+        "Ajouter, insérer et déplacer des mesures dans une partition",
+        "Construisez la structure de votre partition mesure par mesure : ajoutez, insérez, déplacez et supprimez des mesures dans l’éditeur en ligne."
+      ],
+      "repeats": [
+        "Reprises, da capo, segno et fins alternatives dans une partition",
+        "Comment ajouter des barres de reprise, da capo, segno et première et seconde fins dans l’éditeur de partitions en ligne gratuit."
+      ],
+      "dynamics": [
+        "Soufflets et nuances : crescendo et diminuendo",
+        "Ajoutez des soufflets de crescendo et de diminuendo et des nuances comme p, mf et f à votre partition dans l’éditeur en ligne."
+      ],
+      "tab-toggle": [
+        "Afficher automatiquement la tablature de guitare sous la portée",
+        "Activez une tablature sous chaque système, avec le doigté déjà calculé, dans l’éditeur de partitions en ligne gratuit."
+      ],
+      "barre": [
+        "Comment indiquer un barré dans une partition de guitare",
+        "Indiquez un barré et sa case au-dessus des notes concernées dans l’éditeur de partitions et de tablatures en ligne."
+      ],
+      "settings": [
+        "Réglages de la partition : instrument, tempo et outils",
+        "Choisissez piano (deux portées) ou guitare, fixez un tempo et affichez ou masquez reprises, nuances et voix dans l’éditeur de partitions en ligne gratuit."
+      ],
+      "files": [
+        "Ouvrir MusicXML et MIDI, exporter en PDF, MusicXML ou MIDI",
+        "Chargez un fichier MusicXML ou MIDI et téléchargez votre partition en PDF, MusicXML ou MIDI depuis l’éditeur de partitions en ligne gratuit."
+      ],
+      "scores": [
+        "Travailler sur plusieurs partitions avec enregistrement automatique",
+        "Gardez plusieurs partitions ouvertes à la fois ; tout s’enregistre automatiquement dans votre navigateur, sans compte."
+      ],
+      "voices": [
+        "Comment écrire une deuxième voix dans une partition",
+        "Créez une deuxième voix avec Cmd et la flèche haut ou bas, en gardant le rythme. Ajustez les notes et écoutez chaque voix dans Partitura."
+      ],
+      "playback": [
+        "Comment écouter une partition de piano ou de guitare en ligne",
+        "Écoutez votre partition dans Partitura : activez la lecture, réglez le tempo, mettez en pause, partez d’une mesure et n’écoutez que les voix choisies."
+      ],
+      "patterns": [
+        "Comment enregistrer et réutiliser des motifs musicaux dans Partitura",
+        "Enregistrez des notes ou une mesure avec Maj+S et appliquez le motif à une autre hauteur, avec ses intervalles ou seulement son rythme. Guide de la bibliothèque de motifs."
+      ],
+      "chords": [
+        "Comment écrire des accords de guitare et voir leurs doigtés",
+        "Ajoutez des accords avec l’outil Am, modifiez noms et variantes, déplacez-les d’un temps à l’autre et supprimez-en plusieurs à la fois dans l’éditeur de partitions Partitura."
+      ],
+      "lyrics": [
+        "Comment écrire les paroles d’une chanson sous les notes",
+        "Écrivez une syllabe sous chaque note, collez un texte entier pour le répartir, déplacez et fusionnez les syllabes et respectez les liaisons dans l’éditeur Partitura."
+      ],
+      "transpose": [
+        "Transposer une partition sans la réécrire",
+        "Montez ou descendez jusqu’à 12 demi-tons ce qui est joué et exporté en MIDI, sans réécrire la partition, dans l’éditeur Partitura."
+      ],
+      "staves": [
+        "Plusieurs voix : dupliquer à la tierce, quarte, quinte ou sixte, réunir et séparer les portées",
+        "Choisissez de 1 à 4 voix, dupliquez une voix une tierce, quarte, quinte ou sixte au-dessous, séparez des voix sur une nouvelle portée ou réunissez plusieurs portées dans l’éditeur Partitura."
+      ],
+      "intervals": [
+        "Intervalles entre les voix et noms d’accords sur la partition",
+        "Affichez les intervalles par rapport à la basse, entre les voix ou par rapport à la tonique, et nommez chaque accord dans l’éditeur de partitions Partitura."
+      ],
+      "workspace": [
+        "Fermer des onglets, classer et dupliquer des partitions",
+        "Fermez des onglets sans supprimer la partition, classez tout dans des dossiers et dupliquez une partition pour essayer des variantes dans l’éditeur Partitura."
+      ]
+    },
+    "related": "Tutoriels liés",
+    "tryItLink": "Ouvrir l’éditeur de partitions Partitura",
+    "startTip": "Votre partition s’enregistre automatiquement dans ce navigateur pendant que vous écrivez. Vous pouvez revenir un autre jour et continuer ; pour en garder une copie hors du navigateur, exportez-la depuis le menu.",
+    "shortcutSections": [
+      "Appuyez sur la touche d’une figure pour la choisir, puis cliquez sur la portée pour la placer.",
+      "Appuyez sur <kbd>A</kbd> pour désélectionner l’outil actif.",
+      "Pour remplir une mesure vide de silences, sélectionnez-la d’un clic et appuyez sur <kbd>Tab</kbd>. Au piano, seule la portée choisie est remplie.",
+      "Si la mesure contient déjà des figures, <kbd>Maj</kbd> + <kbd>Tab</kbd> complète avec des silences ce qui manque à chaque voix.",
+      "Avec des figures sélectionnées, <kbd>Maj</kbd> + <kbd>D</kbd> les duplique juste après la dernière, en continuant dans les mesures suivantes.",
+      "<kbd>Cmd</kbd> + <kbd>↑</kbd> ou <kbd>Cmd</kbd> + <kbd>↓</kbd> duplique la sélection une tierce diatonique au-dessus ou au-dessous, dans une voix indépendante et au même moment. <kbd>Cmd</kbd> + <kbd>←</kbd> ou <kbd>Cmd</kbd> + <kbd>→</kbd> duplique la sélection juste avant ou juste après, en conservant le rythme.",
+      "La copie reste sélectionnée ; utilisez <kbd>↑</kbd> et <kbd>↓</kbd> pour ajuster sa hauteur.",
+      "Avec deux notes sélectionnées, appuyez sur <kbd>(</kbd> ou <kbd>)</kbd> pour ajouter ou supprimer la liaison, si les notes peuvent être liées. C’est la même action que le bouton contextuel de liaison. Le raccourci reconnaît le caractère : utilisez la combinaison qui écrit la parenthèse sur votre clavier, quel que soit le système d’exploitation.",
+      "<kbd>←</kbd> et <kbd>→</kbd> passent à la figure voisine ; <kbd>Maj</kbd> + <kbd>←</kbd> ou <kbd>Maj</kbd> + <kbd>→</kbd> étendent la sélection. <kbd>↑</kbd> et <kbd>↓</kbd> montent ou descendent la sélection d’un degré.",
+      "Avec des notes sélectionnées, <kbd>Option</kbd> + <kbd>↑</kbd> dirige leurs hampes vers le haut et <kbd>Option</kbd> + <kbd>↓</kbd> vers le bas (<kbd>Alt</kbd> sous Linux et Windows). La hauteur ne change pas ; dans un accord, cela vaut pour toute la hampe.",
+      "<kbd>Suppr</kbd> ou <kbd>Retour arrière</kbd> effacent les figures sélectionnées, ou la mesure ou la barre choisie. <kbd>Échap</kbd> vide la sélection.",
+      "<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd> annule la dernière modification.",
+      "<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>C</kbd> copie les figures sélectionnées ; cliquez sur la mesure de destination et collez avec <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>V</kbd>. Maintenez <kbd>Maj</kbd> en collant pour ne pas copier le chiffrage, la clé ni l’armure.",
+      "Avec la bibliothèque de motifs activée dans les réglages, <kbd>Maj</kbd> + <kbd>S</kbd> enregistre comme motif les figures choisies ou, à défaut, la mesure choisie.",
+      "Avec la lecture activée dans les réglages, la <kbd>barre d’espace</kbd> alterne lecture et pause."
+    ]
+  },
+  "tutorialsPath": "tutoriels",
+  "proPath": "pro",
+  "pro": {
+    "metaTitle": "Formule Pro · Partitura",
+    "metaDescription": "La formule Pro de Partitura : vos partitions sur tous vos appareils, archivage, paroles de chansons et liens publics. 2000 ARS par mois ou 16000 ARS par an ; hors d’Argentine, 1 $ US ou 9 $ US.",
+    "h1": "Partitura Pro",
+    "lead": "Tout ce que vous utilisez aujourd’hui reste gratuit. Pro ajoute ce qu’il faut pour emmener vos partitions plus loin.",
+    "featuresTitle": "Ce qui est inclus",
+    "features": [
+      [
+        "Tous vos appareils",
+        "Données enregistrées dans le cloud. Accédez à vos partitions depuis plusieurs navigateurs, ordinateurs et tablettes (téléphones non compris)."
+      ],
+      [
+        "Archivage",
+        "Créez des dossiers de partitions pour les garder en ordre, et faites-en glisser un sur l’éditeur pour les ouvrir toutes."
+      ],
+      [
+        "Morceaux à plusieurs voix",
+        "Choisissez le nombre de voix du morceau, de 1 à 4 : chacune a sa propre portée."
+      ],
+      [
+        "Séparer des voix",
+        "Faites passer les voix de votre choix d’une portée à une nouvelle."
+      ],
+      [
+        "Réunir des portées",
+        "Rassemblez plusieurs portées en une seule, chaque voix à sa place."
+      ],
+      [
+        "Dupliquer une voix",
+        "Copiez une voix une tierce, quarte, quinte ou sixte au-dessous avec un seul bouton."
+      ],
+      [
+        "Transposition",
+        "Faites sonner la partition plus aigu ou plus grave, de −12 à +12 demi-tons, sans la réécrire."
+      ],
+      [
+        "Intervalles et accords",
+        "Affichez la distance entre les voix et le nom de chaque accord."
+      ],
+      [
+        "Paroles",
+        "Ajoutez une ligne de paroles sous la mélodie."
+      ],
+      [
+        "Dupliquer des partitions",
+        "Dupliquez une partition pour essayer des variantes sans perdre l’original."
+      ],
+      [
+        "Fermer des onglets",
+        "Fermez les partitions que vous n’utilisez pas : elles ne sont pas supprimées et vous pouvez les rouvrir depuis le menu."
+      ],
+      [
+        "Partage",
+        "Partagez publiquement vos morceaux avec un lien."
+      ]
+    ],
+    "plansTitle": "Choisissez votre formule",
+    "monthly": "Formule mensuelle",
+    "monthlyPriceUsd": "1 $ US",
+    "yearlyPriceUsd": "9 $ US",
+    "currencyUsd": "Prix en dollars américains (USD).",
+    "monthlyPrice": "2000 ARS",
+    "monthlyPeriod": "par mois",
+    "yearly": "Formule annuelle",
+    "yearlyPrice": "16000 ARS",
+    "yearlyPeriod": "par an",
+    "currency": "Prix en pesos argentins (ARS).",
+    "choose": "Choisir cette formule",
+    "thanksTitle": "Merci de votre intérêt !",
+    "thanksBody": "Nous travaillons sur ces fonctions, mais elles ne sont pas encore disponibles.",
+    "thanksFree": "Toutes les fonctions actuelles resteront gratuites.",
+    "back": "Retour à l’éditeur"
+  },
+  "termsPath": "conditions",
+  "accountPath": "compte",
+  "share": {
+    "button": "Partager",
+    "loading": "Chargement…",
+    "private": "Cette partition est privée : vous seul pouvez la voir. Si vous créez un lien, toute personne qui le possède pourra voir et écouter la partition, mais pas la modifier.",
+    "shared": "Toute personne qui a le lien peut voir et écouter la dernière version enregistrée, mais pas la modifier. Elle n’apparaît pas dans les moteurs de recherche.",
+    "create": "Créer un lien",
+    "link": "Lien à partager",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "stop": "Ne plus partager",
+    "stopTitle": "Ne plus partager ?",
+    "stopBody": "Le lien cesse de fonctionner pour tous ceux qui l’ont déjà. Si vous partagez de nouveau la partition, le lien sera différent.",
+    "cancel": "Annuler",
+    "notSaved": "Cette partition n’est pas encore enregistrée dans votre compte. Réessayez dans un instant.",
+    "failed": "Cela n’a pas fonctionné. Vérifiez votre connexion et réessayez."
+  },
+  "sharedScore": {
+    "title": "Partition partagée",
+    "description": "Une partition partagée sur Partitura, à voir et à écouter.",
+    "missing": "Ce lien ne mène à aucune partition. Elle n’est peut-être plus partagée.",
+    "error": "La partition n’a pas pu être chargée. Vérifiez votre connexion.",
+    "retry": "Réessayer",
+    "home": "Aller à Partitura"
+  },
+  "accountPage": {
+    "metaTitle": "Votre compte · Partitura",
+    "metaDescription": "Les informations de votre compte Partitura.",
+    "h1": "Votre compte",
+    "back": "Retour à mes partitions",
+    "statsTitle": "Vos partitions",
+    "statScores": "Partitions",
+    "statRecent": "Modifiées ces 30 derniers jours",
+    "statFolders": "Dossiers",
+    "loadFailed": "Les données n’ont pas pu être chargées. Vérifiez votre connexion et rechargez la page.",
+    "signedOut": "Vous n’êtes pas connecté dans ce navigateur.",
+    "signInLink": "Aller à Partitura pour vous connecter"
+  },
+  "account": {
+    "loginNote": "Connectez-vous pour voir et écouter vos partitions. Les comptes se créent depuis un ordinateur.",
+    "loginCheckBody": "Si {email} a un compte, nous lui avons envoyé un lien. Ouvrez-le dans ce navigateur pour vous connecter ; il expire dans 15 minutes.",
+    "signIn": "Se connecter",
+    "title": "Se connecter",
+    "note": "Avec un compte, vos partitions sont enregistrées dans le cloud et s’ouvrent depuis n’importe quel navigateur. À la création du compte, les partitions enregistrées dans ce navigateur passent dans votre compte.",
+    "google": "Continuer avec Google",
+    "orLabel": "ou",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "vous@exemple.com",
+    "sendLink": "Envoyer le lien",
+    "sending": "Envoi…",
+    "checkTitle": "Consultez votre messagerie",
+    "checkBody": "Nous avons envoyé un lien à {email}. Ouvrez-le dans ce navigateur pour vous connecter ; il expire dans 15 minutes.",
+    "close": "Fermer",
+    "migrating": "Transfert de vos partitions vers votre compte…",
+    "menu": "Compte",
+    "signOut": "Se déconnecter",
+    "deleteAccount": "Supprimer le compte",
+    "deleteTitle": "Supprimer votre compte ?",
+    "deleteBody": "Votre compte et toutes les partitions enregistrées dans le cloud seront supprimés. Cette action est irréversible.",
+    "cancel": "Annuler",
+    "pendingTitle": "Des modifications ne sont pas envoyées",
+    "pendingBody": "Des modifications ne sont pas encore arrivées dans le cloud, ou des partitions ne sont enregistrées que dans ce navigateur. Si vous vous déconnectez maintenant, elles seront perdues.",
+    "pendingConfirm": "Se déconnecter quand même",
+    "deleteFailed": "Le compte n’a pas pu être supprimé. Veuillez réessayer.",
+    "errors": {
+      "no_account": "Il n’y a pas de compte avec cet e-mail. Les comptes se créent depuis un ordinateur.",
+      "rate_limited": "Trop de tentatives. Réessayez dans une minute.",
+      "email_unavailable": "La connexion par e-mail n’est pas encore disponible.",
+      "email_send_failed": "La connexion par e-mail n’est pas encore disponible.",
+      "google_unavailable": "La connexion avec Google n’est pas encore disponible.",
+      "auth_unavailable": "Les comptes ne sont pas disponibles pour le moment. Réessayez plus tard.",
+      "network": "Vous êtes hors ligne. Vérifiez votre connexion et réessayez.",
+      "invalid_email": "Vérifiez l’adresse e-mail.",
+      "link": "Le lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
+      "unknown": "Connexion impossible. Veuillez réessayer."
+    }
+  },
+  "terms": {
+    "metaTitle": "Conditions d’utilisation · Partitura",
+    "metaDescription": "Conditions d’utilisation de Partitura, l’éditeur de partitions en ligne gratuit et sans inscription : usage du service, vos partitions, propriété intellectuelle et responsabilité.",
+    "h1": "Conditions d’utilisation",
+    "updated": "Dernière mise à jour : 31 décembre 2026",
+    "back": "Retour à l’éditeur",
+    "sections": [
+      [
+        "Acceptation",
+        "En utilisant Partitura, vous acceptez ces conditions. Si vous n’êtes pas d’accord, n’utilisez pas le service."
+      ],
+      [
+        "Le service",
+        "Partitura est un éditeur de partitions gratuit qui fonctionne dans votre navigateur. Aucune inscription n’est nécessaire. Nous pouvons modifier, suspendre ou supprimer des fonctions à tout moment, avec ou sans préavis."
+      ],
+      [
+        "Vos partitions et vos données",
+        "Sans compte, les partitions que vous écrivez sont enregistrées uniquement dans votre navigateur (stockage local) et ne sont envoyées à aucun serveur. Comme nous n’en avons pas de copie, nous ne pouvons pas les récupérer : si vous effacez les données du navigateur ou changez d’appareil, elles sont perdues. Exportez votre travail (PDF, MusicXML ou MIDI) pour le conserver. Partitura est en phase bêta : nous ne sommes pas responsables des pertes de données pendant cette phase, ni si vous effacez le cache ou les données du navigateur."
+      ],
+      [
+        "Comptes",
+        "Vous pouvez utiliser Partitura sans compte. Si vous en créez un (avec Google ou avec un lien envoyé par e-mail), nous conservons votre adresse e-mail, votre nom et votre photo de profil si Google les transmet, ainsi que vos partitions, pour qu’elles soient disponibles dans tout navigateur où vous vous connectez. À la création du compte, les partitions enregistrées dans ce navigateur sont copiées dans votre compte et, une fois la copie confirmée, supprimées du navigateur ; quand vous vous déconnectez, l’éditeur enregistre de nouveau dans le navigateur. Nous ne vendons ni ne partageons ces données. Vos partitions sont privées : ce n’est que si vous créez un lien pour en partager une que toute personne qui le possède peut la voir, l’écouter et la télécharger, jusqu’à ce que vous cessiez de la partager. Vous pouvez supprimer votre compte et toutes ses partitions à tout moment depuis la page de votre compte (« Supprimer le compte »)."
+      ],
+      [
+        "Propriété intellectuelle",
+        "Vos compositions et arrangements vous appartiennent ; nous ne fournissons que l’outil pour les écrire. Il vous incombe de disposer des droits sur les contenus que vous chargez ou transcrivez, comme les œuvres protégées d’autres personnes. Le design, le code et la marque de Partitura appartiennent à leurs auteurs ; les logiciels tiers que nous utilisons conservent leurs propres licences."
+      ],
+      [
+        "Utilisation acceptable",
+        "N’utilisez pas le service pour des activités illégales, pour tenter de le compromettre ou de le surcharger, ni pour porter atteinte aux droits d’autrui."
+      ],
+      [
+        "Absence de garanties",
+        "Partitura est fourni « tel quel » et « selon disponibilité », sans garantie d’aucune sorte. Nous ne promettons pas qu’il soit exempt d’erreurs, qu’il fonctionne sans interruption ni que son résultat convienne à un usage particulier, comme la gravure ou l’impression professionnelles."
+      ],
+      [
+        "Limitation de responsabilité",
+        "Dans la mesure permise par la loi, nous ne sommes pas responsables des pertes de données, de travail ou de revenus, ni de tout autre dommage résultant de l’utilisation du service ou de l’impossibilité de l’utiliser."
+      ],
+      [
+        "Modification de ces conditions",
+        "Nous pouvons mettre à jour ces conditions. La date ci-dessus indique la dernière révision ; continuer à utiliser Partitura après une modification vaut acceptation."
+      ]
+    ]
+  },
+  "mobileLibrary": {
+    "install": "Installer l’application",
+    "installIos": "Touchez Partager, puis « Sur l’écran d’accueil ».",
+    "title": "Mes partitions",
+    "loading": "Chargement de vos partitions…",
+    "empty": "Vous n’avez pas encore de partitions. Créez la première depuis un ordinateur.",
+    "untitled": "Sans titre",
+    "error": "Vos partitions n’ont pas pu être chargées. Vérifiez votre connexion.",
+    "retry": "Réessayer"
+  },
+  "mobileGate": {
+    "title": "Sur ordinateur uniquement",
+    "scroll": "Ce que vous pouvez faire",
+    "features": [
+      [
+        "voices",
+        "Plusieurs voix",
+        "Écrivez deux voix ou plus, sur une seule portée ou sur plusieurs."
+      ],
+      [
+        "lyrics",
+        "Paroles",
+        "Ajoutez des paroles aux notes, syllabe par syllabe."
+      ],
+      [
+        "intervals",
+        "Analyse des intervalles",
+        "Comparez les voix grâce aux chiffres romains au-dessus des notes."
+      ],
+      [
+        "context",
+        "Menus contextuels",
+        "Sélectionnez des notes pour créer un triolet. Liez des notes."
+      ],
+      [
+        "barre",
+        "Barrés et tablatures pour guitare",
+        "Calcul automatique de la tablature, avec des suggestions de changement de corde pendant l’édition."
+      ],
+      [
+        "hairpin",
+        "Soufflets et nuances",
+        "Crescendo et diminuendo entre deux nuances, comme p et f, sur les notes de votre choix."
+      ],
+      [
+        "export",
+        "Téléchargez votre partition",
+        "Exportez en PDF, MusicXML ou MIDI pour l’imprimer ou l’ouvrir dans d’autres applications."
+      ]
+    ],
+    "tutorials": "Voir les tutoriels",
+    "body": "Modifier une partition sur un téléphone est très difficile à cause de la petite taille de l’écran."
+  }
+}

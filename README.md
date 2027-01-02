@@ -18,4 +18,4 @@
 - **Acordes de guitarra** con su digitación sobre el pentagrama.
 - **Todas tus partituras a mano:** pestañas para alternar entre borradores, con guardado automático en tu navegador.
 - **Llevate tu trabajo:** exportá a PDF para imprimir, o a MusicXML y MIDI para seguir en MuseScore, Finale, Sibelius o Dorico. También podés importarlos arrastrando el archivo.
-- **Aprendé con tutoriales** paso a paso, en español, inglés y portugués.
+- **Aprendé con tutoriales** paso a paso, en español, inglés, portugués y francés.

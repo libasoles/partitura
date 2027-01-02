@@ -4,8 +4,8 @@ export function highlightTutorialKeys(html) {
     if (part.startsWith('<')) return part;
     // Mark bare letter keys only in a shortcut or after an explicit keyboard instruction.
     part = part.replace(/(?<!\d)([+/]\s*)([A-Z0-9])\b/g, '$1<kbd>$2</kbd>')
-      .replace(/((?:Apretá|apretá|presioná|Presioná|Press|press|Pressione|pressione|tecla|key)\s+)([A-Z0-9])\b/g, '$1<kbd>$2</kbd>');
-    return part.replace(/\b(?:Ctrl|Cmd|Mayús|Shift|Alt|Option|Enter|Delete|Retroceso|Backspace|Escape|Esc|Tab|Spacebar|Space)\b|barra espaciadora|space bar|barra de espaço|flecha arriba|flecha abajo|(?:(?<=[+/]\s*)|(?<=(?:flechas?|teclas?|keys?|arrows?|setas?)\s))[↑↓←→]|[↑↓←→](?=\s*\/)/g, '<kbd>$&</kbd>');
+      .replace(/((?:Apretá|apretá|presioná|Presioná|Press|press|Pressione|pressione|(?:Appuyez|appuyez) sur|tecla|touche|key)\s+)([A-Z0-9])\b/g, '$1<kbd>$2</kbd>');
+    return part.replace(/\b(?:Ctrl|Cmd|Mayús|Maj|Shift|Alt|Option|Enter|Entrée|Delete|Suppr|Retroceso|Backspace|Escape|Esc|Tab|Spacebar|Space)\b|barra espaciadora|space bar|barra de espaço|barre d[’']espace|Retour arrière|Échap|flecha arriba|flecha abajo|(?:(?<=[+/]\s*)|(?<=(?:flechas?|teclas?|keys?|arrows?|setas?|flèches?|touches?)\s))[↑↓←→]|[↑↓←→](?=\s*\/)/g, '<kbd>$&</kbd>');
   });
 }
 

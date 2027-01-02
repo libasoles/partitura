@@ -10,7 +10,7 @@ async function drag(page, files) {
   }, files);
 }
 
-for (const locale of ['es', 'en', 'pt']) {
+for (const locale of ['es', 'en', 'pt', 'fr']) {
   test(`${locale}: file drop feedback and imports preserve documents and metadata`, async ({ page }) => {
     await page.goto(`/${locale}/`);
     await page.locator('#scoreStage:not([aria-busy]) g.measure').first().waitFor();

@@ -5044,21 +5044,22 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       return;
     }
     if (!event.metaKey && !event.ctrlKey && !event.altKey && !meterPopup.matches(':popover-open') && !clefPopup.matches(':popover-open') && !dynamicsPopup.matches(':popover-open') && !tuningPopup.matches(':popover-open')) {
-      // El caracter, no la tecla fisica: los parentesis cambian de lugar segun el teclado.
+      // El caracter, no la tecla fisica: los parentesis cambian de lugar segun el teclado. Si no hay nada que ligar sigue
+      // abajo: en AZERTY el «(» es la tecla 5 sin Mayus.
       if (event.key === '(' || event.key === ')') {
         const action = M.selectionActions(score, picks()).find((action) => action === 'link' || action === 'unlink');
         if (action) {
           event.preventDefault();
           if (!event.repeat) applyAction(action);
+          return;
         }
-        return;
       }
       if (event.key.toLowerCase() === 'a') {
         event.preventDefault();
         deactivateTool();
         return;
       }
-      const item = ITEMS.find((item) => item && (item.code ? item.code === event.code : item.key === event.key.toLowerCase()));
+      const item = ITEMS.find((item) => item && matchesKey(item, event));
       if (item) { event.preventDefault(); if (!event.repeat) activateTool(item); return; }
     }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
@@ -5070,6 +5071,15 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       redo();
     }
   });
+
+  // Las letras van por lo que dice la tecla (en AZERTY la Q y la W estan en otro lugar) y la tecla fisica queda para los
+  // alfabetos no latinos. Los numeros, al reves: en AZERTY la fila de arriba escribe «&é"'(-» sin Mayus.
+  function matchesKey(item, event) {
+    const key = event.key.toLowerCase();
+    if (item.key === key) return true;
+    if (/^[1-6]$/.test(item.key)) return !event.shiftKey && event.code === 'Digit' + item.key;
+    return !!item.code && item.code === event.code && !/^[a-z]$/.test(key);
+  }
 
   // Copia las figuras elegidas justo despues de la ultima, siguiendo en los compases que vengan.
   function duplicateSelected(before = false) {
