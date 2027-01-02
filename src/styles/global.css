@@ -518,6 +518,9 @@ body:has(> .site-footer) {
 
 /* ----- Account: fixed slot just left of the menu; account-ui.js shows it ----- */
 
+/* Whatever waits hidden in the header (the sidebar's download and share buttons, until score-editor.js moves them) stays
+   hidden even if its own class sets a display. */
+.site-header [hidden] { display: none; }
 .account {
   position: relative;
   display: flex;
