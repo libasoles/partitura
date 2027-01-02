@@ -2555,7 +2555,8 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-library-import button:hover, .score-library-import button:focus-visible { background: var(--surface); }
 .score-library-import button > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .score-library-count { color: var(--ink-soft); font-size: 0.75rem; }
-.score-library-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+/* El margen derecho alinea la x y el switch de cada patron con la X que cierra el drawer (cuyo icono va centrado en su boton). */
+.score-library-list { display: flex; flex-direction: column; margin: 0; padding: 0 0.78rem 0 0; list-style: none; }
 .score-pattern {
   display: grid;
   min-width: 0;

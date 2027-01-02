@@ -121,9 +121,12 @@ test('the remove button is always visible in the top right corner, above the rhy
   expect(Math.abs(box.x + box.width - item.x - item.width)).toBeLessThan(1);
   expect(box.y - item.y).toBeLessThan(8);
   expect(toggle.y).toBeGreaterThanOrEqual(box.y + box.height);
-  // The strokes of both icons end at the same right edge.
+  // The strokes of both icons and of the drawer's close button end at the same right edge.
   const inkRight = (selector) => page.locator(`${selector} svg`).evaluate((svg) => Math.max(...[...svg.children].map((el) => el.getBoundingClientRect().right)));
-  expect(Math.abs(await inkRight('.score-pattern-remove') - await inkRight('.score-pattern-rhythm'))).toBeLessThan(1);
+  const edges = [await inkRight('.score-library-close'), await inkRight('.score-pattern-remove'), await inkRight('.score-pattern-rhythm')];
+  expect(Math.max(...edges) - Math.min(...edges)).toBeLessThan(1);
+  await page.mouse.move(900, 900);
+  await page.locator('.score-library').screenshot({ path: 'test-results/pattern-align.png' });
   await remove.click();
   await expect(page.locator('.score-pattern')).toHaveCount(0);
 });
