@@ -236,8 +236,11 @@ for (const staff of ['e', 'l']) {
     await expect(cursor).toHaveAttribute('data-measure', '2');
     expect(await page.evaluate(() => window.audioStarts.length)).toBe(2);
     await button.click();
+    await expect(button).toHaveAccessibleName('Reproducir');
     const paused = Number(await cursor.getAttribute('data-time'));
     await button.click();
+    // Resuming is asynchronous: until it plays, the cursor still holds the paused time.
+    await expect(button).toHaveAccessibleName('Pausar');
     expect(Number(await cursor.getAttribute('data-time'))).toBeGreaterThanOrEqual(paused);
     await button.click();
     await page.locator(`[id="${staff}1-0"] .notehead`).click({ force: true });
