@@ -230,6 +230,7 @@
     "restructureNoJoin": "Hay un solo pentagrama: no hay nada que unir",
     "restructureSplitHint": "Solo las voces que elijas se pasarán a pentagramas nuevos.",
     "restructureNoSplit": "Ningún pentagrama tiene varias voces para separar",
+    "restructureSplitFull": "Ya hay cuatro pentagramas, el máximo: bajá la cantidad de voces o uní dos para poder separar",
     "restructureFailed": "No se pudo: las voces no entran, tocarían la misma nota a la vez o no hay lugar para otro pentagrama",
     "intervalsVoices": "Voces entre sí",
     "intervalsBass": "En relación al bajo",

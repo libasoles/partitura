@@ -53,6 +53,28 @@ test('Pro: the voices category offers join and split, asking which staves or voi
   expect(errors).toEqual([]);
 });
 
+const divisi = [{ d: 'h', n: 40, at: 0, v: 1 }, { d: 'h', n: 38, at: 0, v: 2 }];
+
+test('a third written under the melody in one of several staves can be split', async ({ page }) => {
+  const errors = await open(page, true, { parts: 2, lower2: undefined, rows: [[divisi, [], [], []]] });
+  await expect(staves(page)).toHaveCount(2);
+  await page.locator('#scoreSplit').click();
+  const popup = page.locator('#scoreSplitPopup');
+  await expect(popup.locator('.score-restructure-row')).toHaveCount(2);
+  await popup.locator('.score-restructure-row[data-voice="3"] input').check();
+  await popup.getByRole('button', { name: 'Separar', exact: true }).click();
+  await expect(staves(page)).toHaveCount(3);
+  await expect(page.locator('#e0-0')).toHaveAttribute('data-voice', '1');
+  await expect(page.locator('#l0-0')).toHaveAttribute('data-voice', '3');
+  expect(errors).toEqual([]);
+});
+
+test('with four staves the split popup says there is no room', async ({ page }) => {
+  await open(page, true, { parts: 4, rows: [[divisi, [], [], []]] });
+  await page.locator('#scoreSplit').click();
+  await expect(page.locator('#scoreSplitPopup')).toContainText('Ya hay cuatro pentagramas');
+});
+
 test('without the voices tool, or without Pro, there is no join/split button', async ({ page }) => {
   await asPro(page);
   await open(page, false, { tools: { voices: false } });
