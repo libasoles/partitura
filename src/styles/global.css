@@ -163,13 +163,15 @@ a { color: var(--blue-france); }
 }
 .menu-group-label .menu-chevron { margin-left: auto; color: var(--ink-soft); transition: transform 0.15s; }
 .menu-group-label[aria-expanded="true"] .menu-chevron { transform: rotate(180deg); }
-.menu-sublist { margin: 0; padding: 0; list-style: none; }
+/* Export formats: a light grey block marks them as children of the row above. */
+.menu-sublist { margin: 0.15rem 0 0; padding: 0.2rem; border-radius: 0.35rem; background: #eef0f4; list-style: none; }
 .menu-sublist[hidden] { display: none; }
-.menu-sublist button { padding-left: 0.7rem; }
 .menu-separator { margin: 0.3rem 0.4rem; border: 0; border-top: 1px solid var(--rule); }
 .menu-heading { display: flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0.3rem 0.7rem 0.2rem; color: var(--ink-soft); font-family: 'Special Elite', 'Courier New', monospace; font-size: 1rem; line-height: 1; letter-spacing: 0.04em; }
 .menu-scores[hidden] { display: none; }
 .menu-scores-list { max-height: 40vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+/* Scores and demos line up with the text of their heading: its padding, its icon and its gap. */
+.menu-scores-list :is(a, button) { padding-left: calc(0.7rem + 18px + 0.4rem); }
 .menu-scores-list button[aria-current] { font-weight: 600; }
 .menu-scores-list .menu-score-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-scores-list .lucide { flex: none; }
@@ -178,6 +180,7 @@ a { color: var(--blue-france); }
 .menu-list button:hover,
 .menu-list a:focus-visible,
 .menu-list button:focus-visible { background: var(--surface); }
+.menu-list .menu-sublist button:is(:hover, :focus-visible) { background: #dde1e8; }
 
 /* On wide screens the editor's document tabs share the header row, between the logo and the menu. */
 @media (min-width: 900px) {
