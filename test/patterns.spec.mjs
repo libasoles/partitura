@@ -86,9 +86,17 @@ test('Shift+S saves the selected notes as degrees and a drag writes them at the 
   expect(notes).toHaveLength(4);
   expect(notes.map((n) => n - notes[0])).toEqual([0, 4, 2, 1]);
 
-  // The rhythm section writes the same figures all at one pitch.
+  // With the rhythm switch on, the same pattern is drawn and written all at one pitch.
+  const heads = () => page.locator('.score-pattern-notes .notehead').evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().y))).size);
+  expect(await heads()).toBe(4);
+  const toggle = page.locator('.score-pattern').getByRole('switch', { name: 'Solo el patrón rítmico' });
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  expect(await heads()).toBe(1);
+  expect(await page.evaluate(() => window.scoreEditor.score.patterns[0].flat)).toBe(true);
   const third = await page.locator('#scoreStage g.measure').nth(2).boundingBox();
-  const rhythm = await page.locator('.score-pattern-rhythm').boundingBox();
+  const rhythm = await page.locator('.score-pattern-notes').boundingBox();
   await page.mouse.move(rhythm.x + rhythm.width / 2, rhythm.y + rhythm.height / 2);
   await page.mouse.down();
   await page.mouse.move(third.x + 40, third.y + third.height * 0.25, { steps: 8 });
@@ -96,6 +104,25 @@ test('Shift+S saves the selected notes as degrees and a drag writes them at the 
   const flat = await page.evaluate(() => window.scoreEditor.score.rows[0][2].map((ev) => ev.n));
   expect(flat).toHaveLength(4);
   expect(new Set(flat).size).toBe(1);
+  // Off again: the melody comes back.
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  expect(await heads()).toBe(4);
+  expect(await page.evaluate(() => 'flat' in window.scoreEditor.score.patterns[0])).toBe(false);
+});
+
+test('the remove button is always visible in the top right corner, above the rhythm switch', async ({ page }) => {
+  await open(page, { patterns: true, patternItems: [M.patternFromMeasure(source(), 0)] });
+  const remove = page.getByRole('button', { name: 'Quitar patrón' });
+  await expect(remove).toHaveCSS('opacity', '1');
+  const item = await page.locator('.score-pattern').boundingBox();
+  const box = await remove.boundingBox();
+  const toggle = await page.locator('.score-pattern-rhythm').boundingBox();
+  expect(Math.abs(box.x + box.width - item.x - item.width)).toBeLessThan(1);
+  expect(box.y - item.y).toBeLessThan(8);
+  expect(toggle.y).toBeGreaterThanOrEqual(box.y + box.height);
+  await remove.click();
+  await expect(page.locator('.score-pattern')).toHaveCount(0);
 });
 
 test('multi-measure patterns stay on one scrollable line with internal barlines', async ({ page }) => {
@@ -212,4 +239,10 @@ test('saved patterns come with a drag hint and use the site tooltip, unclipped',
   await melody.hover();
   await expect.poll(() => melody.evaluate((el) => getComputedStyle(el, '::after').opacity)).toBe('1');
   await page.screenshot({ path: 'test-results/pattern-tooltip.png' });
+  // The blank space between the drawing and the buttons does not show it.
+  const box = await melody.boundingBox();
+  const remove = await page.locator('.score-pattern-remove').boundingBox();
+  expect(remove.x - box.x - box.width).toBeGreaterThan(20);
+  await page.mouse.move((box.x + box.width + remove.x) / 2, box.y + box.height / 2);
+  await expect.poll(() => melody.evaluate((el) => getComputedStyle(el, '::after').opacity)).toBe('0');
 });

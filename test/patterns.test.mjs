@@ -102,3 +102,10 @@ test('pattern storage accepts only boolean links on pitched notes', () => {
   ] };
   assert.ok(M.cleanPattern(pattern).events.every(ev => !ev.tie && !ev.slur));
 });
+
+test('the rhythm-only switch is kept with the pattern, without losing its melody', () => {
+  const pattern = { events: [{ d: 'q', dn: 0, mi: 0, at: 0 }, { d: 'q', dn: 2, mi: 0, at: 24 }], first: 0 };
+  assert.equal('flat' in M.cleanPattern(pattern), false);
+  assert.deepEqual(M.cleanPattern({ ...pattern, flat: true }), { ...pattern, flat: true });
+  assert.equal('flat' in M.cleanPattern({ ...pattern, flat: 'yes' }), false);
+});

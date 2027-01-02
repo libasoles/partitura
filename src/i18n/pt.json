@@ -279,7 +279,7 @@
     "midiNoVoice": "Não há uma voz livre para essa nota.",
     "patternsTitle": "Padrões",
     "patternsInfo": "Como usar os padrões",
-    "patternsInfoText": "Salve as figuras selecionadas (ou o compasso escolhido) com <kbd>Shift</kbd> + <kbd>S</kbd>.",
+    "patternsInfoText": "Salve as figuras selecionadas com <kbd>Shift</kbd> + <kbd>S</kbd>.",
     "patternsTutorial": "Ver o tutorial",
     "patternsEmpty": "Nenhum padrão salvo",
     "patternsImport": "Importar de…",
@@ -287,7 +287,8 @@
     "patternNothing": "Selecione notas ou um compasso para salvar um padrão (Shift+S).",
     "patternOneStaff": "Um padrão é salvo de uma única pauta.",
     "patternRelative": "Arraste o padrão melódico",
-    "patternRhythm": "Copia as notas sem intervalos",
+    "patternRelativeFlat": "Arraste o padrão rítmico",
+    "patternRhythm": "Só o padrão rítmico",
     "patternRemove": "Remover padrão",
     "patternPickMeasure": "Selecione um compasso para aplicar o padrão, ou arraste-o para a partitura.",
     "tabToggle": "Tablatura sob cada linha",
@@ -791,10 +792,10 @@
         "steps": [
           "Em <em>Ajustes</em>, ative <em>Biblioteca de padrões</em>. O painel <em>Padrões</em> desliza a partir da esquerda. Feche-o com o X e reabra-o com o botão {{icon:drum}} na borda esquerda. Essa opção é sua e permanece ativa ao trocar de partitura.",
           "Selecione figuras de uma só pauta e pressione <kbd>Shift</kbd> + <kbd>S</kbd>. Sem figuras selecionadas, escolha um compasso com um clique e use o mesmo atalho para salvá-lo. Salvar o mesmo padrão novamente não cria uma duplicata.",
-          "Cada padrão mostra graus e figuras. Arraste a área esquerda, dos graus, para a pauta: a primeira nota recebe a altura de destino e as outras mantêm a distância em passos da escala. As figuras fantasma mostram onde ficará.",
-          "Arraste a área direita, das figuras, para aplicar apenas o ritmo: todas as notas ficam na mesma altura. Pausas, durações, pontos, grupos irregulares e ligaduras internas são mantidos.",
-          "Você também pode escolher um compasso e clicar em uma das áreas: o padrão é escrito desde o início do compasso, na linha do meio. Se passar do compasso, é escrito mesmo assim e o compasso fica marcado na lista de problemas.",
-          "Use <em>Remover padrão</em> para excluir um item da biblioteca. Ela guarda até 60 padrões por partitura. Se a biblioteca de uma partitura estiver vazia, em <em>Importar de…</em> você copia os padrões de outra."
+          "Cada padrão aparece com suas figuras. Arraste-o para a pauta: a primeira nota recebe a altura de destino e as outras mantêm a distância em passos da escala. As figuras fantasma mostram onde ficará.",
+          "Para aplicar apenas o ritmo, ligue o interruptor {{icon:toggle-left}} à direita do padrão: as notas perdem a altura e são todas escritas na mesma. Desligue-o para recuperar a melodia. Pausas, durações, pontos, grupos irregulares e ligaduras internas são mantidos.",
+          "Você também pode escolher um compasso e clicar no padrão: ele é escrito desde o início do compasso, na linha do meio. Se passar do compasso, é escrito mesmo assim e o compasso fica marcado na lista de problemas.",
+          "Use o {{icon:x}} no canto superior direito do padrão para excluí-lo da biblioteca. Ela guarda até 60 padrões por partitura. Se a biblioteca de uma partitura estiver vazia, em <em>Importar de…</em> você copia os padrões de outra."
         ],
         "tip": "Os padrões guardam relações entre notas, não a tonalidade, as alterações ou as vozes originais. Os padrões não acompanham a exportação da partitura."
       },
