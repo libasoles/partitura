@@ -2594,7 +2594,7 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   display: flex;
   grid-column: 2;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   justify-self: end;
   width: 2rem;
   min-height: 0;
@@ -2608,7 +2608,8 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-pattern .score-pattern-rhythm { grid-row: 2; align-self: start; }
 .score-pattern-rhythm svg { width: 1.5rem; height: 1.5rem; }
 .score-pattern .score-pattern-rhythm:is(:hover, [aria-checked="true"]) { color: var(--accent); }
-.score-pattern-remove svg { width: 1rem; height: 1rem; transition: transform 0.12s ease-out; }
+/* El margen compensa el aire del icono: el trazo de la x termina donde termina el del switch. */
+.score-pattern-remove svg { width: 1rem; height: 1rem; margin-right: -0.15rem; transition: transform 0.12s ease-out; }
 .score-pattern button.score-pattern-remove:hover, .score-pattern button.score-pattern-remove:focus-visible { color: #c0392b; }
 .score-pattern-remove:hover svg, .score-pattern-remove:focus-visible svg { transform: scale(1.35); }
 /* Solo ocupa lo que mide el dibujo: el espacio en blanco que le sigue no muestra el tooltip. */
@@ -2621,7 +2622,7 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
 .score-pattern .score-pattern-melody.tooltip::after { left: 0; transform: none; }
 .score-pattern .score-pattern-melody.tooltip::before { left: 1.2rem; }
 .score-dragging .score-library .tooltip::after, .score-dragging .score-library .tooltip::before { display: none; }
-.score-library-hint { margin: 0 0 0.4rem; font-size: 0.82rem; color: var(--ink-soft); }
+.score-library-hint { flex: none; margin: 0; padding: 0.7rem 1rem; border-top: 1px solid var(--rule); font-size: 0.82rem; color: var(--ink-soft); }
 .score-library-hint[hidden] { display: none; }
 .score-settings-category[data-category="voices"] { flex-wrap: wrap; }
 .score-settings-action {
@@ -2917,8 +2918,8 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   pointer-events: none;
 }
 
-/* Esquina inferior derecha, una pila: de abajo arriba, MIDI (a la altura del boton Beta, global.css), Errores si hay, el
-   autoguardado y el aviso de partituras retenidas. Lo que no esta deja su lugar al de arriba. */
+/* Esquina inferior derecha, una pila: de abajo arriba, el autoguardado (a la altura del boton Beta, global.css; reserva su
+   lugar aunque este vacio), un espacio amplio, MIDI, Errores si hay y el aviso de partituras retenidas. */
 .corner-status {
   position: fixed;
   right: 1rem;
@@ -2933,7 +2934,11 @@ body.score-moving-measure, body.score-moving-measure * { cursor: grabbing !impor
   color: var(--ink-soft);
   pointer-events: none;
 }
-.autosave-status { min-height: 1.25rem; margin: 0; }
+.autosave-status {
+  height: calc(1.45rem + 2px); /* as tall as .beta-badge */
+  margin: 4rem 0 0; /* sets the save status apart from the indicators */
+  line-height: calc(1.45rem + 2px);
+}
 .corner-button {
   display: flex;
   align-items: center;
@@ -3043,7 +3048,7 @@ html.phone-viewer .midi-status { display: none; }
 .score-problems-drawer {
   position: fixed;
   right: 1rem;
-  bottom: 6rem;
+  bottom: 10.25rem;
   z-index: 7;
   width: min(20rem, calc(100vw - 2rem));
   max-height: 50vh;

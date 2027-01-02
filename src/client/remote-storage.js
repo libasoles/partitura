@@ -98,7 +98,7 @@ export async function holdScores(userId, entries) {
   }
 }
 
-// Persistent notice while some score is held: bottom right, above the autosave status. Not dismissable (it goes away
+// Persistent notice while some score is held: bottom right, on top of the corner stack (it moves no indicator). Not dismissable (it goes away
 // when the server takes the score or the person deletes it). The icon sits first, always in the same slot.
 const CLOUD_OFF = '<svg class="lucide" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></svg>';
 
@@ -118,7 +118,7 @@ function showHeld(list) {
     box.className = 'autosave-held';
     box.setAttribute('role', 'alert');
     box.innerHTML = CLOUD_OFF + '<div><strong></strong><ul></ul></div>';
-    (status ? status.parentNode : document.body).insertBefore(box, status);
+    (status ? status.parentNode : document.body).prepend(box);
   }
   box.querySelector('strong').textContent = t.title;
   const items = box.querySelector('ul');

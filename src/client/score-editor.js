@@ -5185,7 +5185,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   problemsHead.append(problemsHeading, problemsClose);
   const problemsList = document.createElement('ul');
   problemsDrawer.append(problemsHead, problemsList);
-  // En la esquina va apilado entre el autoguardado y el MIDI, con su palabra; un sitio sin esa esquina conserva el punto solo.
+  // En la esquina va apilado sobre el MIDI, con su palabra; un sitio sin esa esquina conserva el punto solo.
   const corner = document.querySelector('.corner-status');
   if (corner) {
     problemsDot.classList.add('corner-button');
@@ -7069,9 +7069,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   const libraryHint = document.createElement('p');
   libraryHint.className = 'score-library-hint';
   libraryHint.textContent = t.patternsDragHint;
-  libraryBody.append(libraryHint, libraryEmpty, libraryList, libraryImport);
+  libraryBody.append(libraryEmpty, libraryList, libraryImport);
   // La ayuda va fuera del scroll, pegada a la cabecera: se une a su solapa (el boton de info activo).
-  libraryPanel.append(libraryHead, libraryHelp, libraryBody);
+  // La indicacion de arrastrar queda fija al pie del drawer.
+  libraryPanel.append(libraryHead, libraryHelp, libraryBody, libraryHint);
   if (patterns) {
     // Migracion: la biblioteca global anterior pasa a la partitura activa y se descarta.
     const legacy = getSetting('patternItems', null);
