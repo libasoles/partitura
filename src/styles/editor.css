@@ -385,8 +385,6 @@
   touch-action: none;
   user-select: none;
 }
-/* `display` above would win over `hidden`: the download button showed in the header until the editor moved it. */
-.score-palette-item[hidden] { display: none; }
 
 .score-palette-item:hover,
 .score-tool:hover,
