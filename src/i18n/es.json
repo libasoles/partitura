@@ -431,10 +431,9 @@
     "footerTerms": "Términos y condiciones",
     "betaLabel": "Beta",
     "betaP1": "Un software Beta sigue bajo experimentación. Está disponible para usarlo, aunque algunas cosas pueden funcionar mal.",
-    "betaP2": "No tenemos plan de cobrar por estas funcionalidades.",
-    "betaPro": "Si creás un usuario ahora, vas a tener herramientas Pro que no te vamos a quitar al terminar la fase beta.",
-    "betaP3": "Diseñamos una interfaz minimalista. No tiene todas las herramientas profesionales de otros editores, pero nos esforzamos en que sea fácil de usar.",
-    "betaP4": "Podés crear tus borradores acá, y exportarlos a software más potente para continuar."
+    "betaP2": "Diseñamos una interfaz minimalista. No tiene todas las herramientas profesionales de otros editores, pero nos esforzamos en que sea fácil de usar.",
+    "betaP3": "Podés crear tus borradores acá, y exportarlos a software más potente para continuar.",
+    "betaPro": "Si creás un usuario ahora, vas a tener herramientas Pro que no te vamos a quitar al terminar la fase beta."
   },
   "tutorials": {
     "metaTitle": "Qué es esto · Partitura, editor de partituras online gratis",
