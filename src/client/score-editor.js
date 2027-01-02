@@ -2041,7 +2041,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     clearBarSelection();
     selectedMeasure = mi;
     selectedMeasureStaff = staffAtY(layout[mi], event.clientY - origin.top);
-    rememberPlaybackMeasure(mi);
+    // The play position was already taken from the exact x of the click (movePlayback).
     markMeasureBars();
   }
 
@@ -6141,7 +6141,8 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
     if (playbackActivityDocument !== score || playbackMarkedSelection !== key) {
       playbackMarkedSelection = key;
       if (!writingMidi) previewSelectedNote(); // a key already sounded when it was pressed
-      if (mi !== null) rememberPlaybackMeasure(mi, at ?? 0);
+      // Without a figure (a chosen measure, a barline…) the exact point clicked in that measure stands.
+      if (mi !== null && (selected || playbackActivityDocument !== score || mi !== playbackActivityMeasure)) rememberPlaybackMeasure(mi, at ?? 0);
     }
   }
 

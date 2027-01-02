@@ -5,6 +5,8 @@
   "saveSaved": "Salvo",
   "saveOffline": "Sem conexão: será salvo ao reconectar",
   "saveHeld": {"title": "Salvo apenas neste navegador", "too_large": "“{title}” é grande demais para salvar na sua conta.", "too_many": "“{title}” não cabe na sua conta: você atingiu o limite de 1000 partituras.", "invalid": "Não foi possível salvar “{title}” na sua conta.", "untitled": "Sem título"},
+  "contactLink": "Contato",
+  "contactNewTab": "abre em uma nova aba",
   "toastLabel": "Notificação",
   "toastViewportLabel": "Notificações ({hotkey})",
   "toastClose": "Fechar notificação",
@@ -435,10 +437,9 @@
     "footerTerms": "Termos e condições",
     "betaLabel": "Beta",
     "betaP1": "Um software Beta continua em experimentação. Está disponível para uso, embora algumas coisas possam não funcionar bem.",
-    "betaP2": "Não temos planos de cobrar por estas funcionalidades.",
-    "betaPro": "Se você criar um usuário agora, terá ferramentas Pro que não vamos retirar quando a fase beta terminar.",
-    "betaP3": "Projetamos uma interface minimalista. Ela não tem todas as ferramentas profissionais de outros editores, mas nos esforçamos para que seja fácil de usar.",
-    "betaP4": "Você pode criar seus rascunhos aqui e exportá-los para um software mais poderoso para continuar."
+    "betaP2": "Projetamos uma interface minimalista. Ela não tem todas as ferramentas profissionais de outros editores, mas nos esforçamos para que seja fácil de usar.",
+    "betaP3": "Você pode criar seus rascunhos aqui e exportá-los para um software mais poderoso para continuar.",
+    "betaPro": "Se você criar um usuário agora, terá ferramentas Pro que não vamos retirar quando a fase beta terminar."
   },
   "tutorials": {
     "metaTitle": "Tutoriais · Partitura, editor de partituras online grátis",
