@@ -97,7 +97,7 @@
     "drawerTitle": "Scores",
     "drawerTools": "Folder tools",
     "drawerClose": "Close",
-    "drawerHint": "Drag scores into a folder to organize them, or a folder onto the editor to open all its scores.",
+    "drawerHint": "Drag scores or folders into a folder to organize them, or a folder onto the editor to open all its scores.",
     "folderDrop": "Drop the folder to open all its scores",
     "folderNew": "New folder",
     "folderDefault": "New folder",
@@ -869,8 +869,9 @@
           "With more than one score open, each tab has an <strong>X</strong> {{icon:x}}: closing does not delete the score, it only removes it from the tabs. The last one can be closed too; reopen it with + or from the menu. Deleting for real is still the trash can. Right-click a tab’s name to <em>Close all</em> or <em>Close others</em>.",
           "Under the trash can, <strong>Duplicate score</strong> {{icon:copy}} opens a copy of the active score in a new tab, with “(copy)” in the title: handy to try variations without losing the original.",
           "The <strong>☰</strong> menu lists your scores (up to 7, always including the open one); choosing one opens it in its tab. <em>See more…</em> opens the panel with all of them. The {{icon:library}} tab on the left edge opens it too.",
-          "In that panel you can create folders, rename or delete them (the scores go back to “No folder”), fold or unfold them all, and drag scores into a folder to sort them.",
-          "To open a whole folder, <strong>drag it</strong> from the panel onto the editor, folded or unfolded: each of its scores opens in its own tab and the first one is shown.",
+          "In that panel you can create folders, rename or delete them (what they hold moves up one level: to the folder around it or to “No folder”), fold or unfold them all, and drag scores into a folder to sort them.",
+          "Folders can have <strong>subfolders</strong>: click a folder (it stays marked) and use “New folder” {{icon:folder-plus}} to create one inside it, or drag a folder into another. To take it out, drag it to “No folder”.",
+          "To open a whole folder, <strong>drag it</strong> from the panel onto the editor, folded or unfolded: each of its scores (those in its subfolders too) opens in its own tab and the first one is shown.",
           "Each score has its own link (<code>?score=…</code>): reloading the page or opening that address in the same browser brings the same score back."
         ],
         "tip": "Everything is still stored in your browser: closing a tab deletes nothing and folders only organize."

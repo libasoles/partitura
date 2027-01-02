@@ -14,6 +14,7 @@ import { allIntervals, intervalBlocks, lookupNames, noteInfo, noteLabel, rankByC
 import { applyUrlDefaults } from './url-defaults.js';
 import { HANDOFF_MEASURES, handoffUrl } from './score-handoff.js';
 import { createScoresDrawer } from './score-drawer.js';
+import { cleanParents } from './folder-tree.js';
 import { createMidiKeyboard, harmonize, heldSize, writeHeld } from './midi-keyboard.js';
 import { drawerButton, drawerHandle, drawerHead } from './drawer-template.js';
 import { createTabLayout } from './score-tab-layout.js';
@@ -50,7 +51,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   const editorSection = tabsBar.closest('.score-editor');
   const stored = loadAll();
   const docs = stored.scores; // una partitura por pestana
-  const folders = stored.folders; // carpetas de la lista de partituras (Pro): { id, name, collapsed? }
+  const folders = stored.folders; // carpetas de la lista de partituras (Pro): { id, name, collapsed?, parent? }
   // Demos are never stored, but the tempo chosen for each one is remembered in localStorage (`demoTempos`: id → tempo,
   // null for "no indication") and comes back the next time it opens. `demoBaseTempo` keeps its own tempo to compare.
   const demoBaseTempo = new WeakMap();
@@ -155,7 +156,7 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
       if (data && Array.isArray(data.scores)) data.scores = data.scores.filter((one) => !(one && one.demo === true));
       if (data && Array.isArray(data.scores) && data.scores.length) {
         // `closed` marks a score taken off the tab strip (Pro); it stays stored and listed in the site menu.
-        const folders = Array.isArray(data.folders) ? data.folders.filter((f) => f && typeof f.id === 'string' && /^[\w-]{4,32}$/.test(f.id) && typeof f.name === 'string' && f.name.trim()).slice(0, 100).map((f) => Object.assign({ id: f.id, name: f.name.slice(0, 60) }, f.collapsed === true ? { collapsed: true } : {})) : [];
+        const folders = cleanParents(Array.isArray(data.folders) ? data.folders.filter((f) => f && typeof f.id === 'string' && /^[\w-]{4,32}$/.test(f.id) && typeof f.name === 'string' && f.name.trim()).slice(0, 100).map((f) => Object.assign({ id: f.id, name: f.name.slice(0, 60) }, f.collapsed === true ? { collapsed: true } : {}, typeof f.parent === 'string' ? { parent: f.parent } : {})) : []);
         const scores = data.scores.map((one) => Object.assign(M.sanitize(one), one && one.closed === true ? { closed: true } : {}, one && typeof one.folder === 'string' && folders.some((f) => f.id === one.folder) ? { folder: one.folder } : {}, one && Number.isFinite(one.updated) ? { updated: one.updated } : {}, one && typeof one.uid === 'string' && /^[\w-]{4,32}$/.test(one.uid) ? { uid: one.uid } : {}, one && one.demo === true ? { demo: true, demoId: one.demoId } : {}));
         const active = Math.min(Math.max(data.active | 0, 0), scores.length - 1);
         delete scores[active].closed;

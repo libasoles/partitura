@@ -24,6 +24,11 @@ test('Pro: the menu lists 7 scores and a drawer holds them all, in folders moved
   const drawer = page.locator('.scores-drawer');
   await expect(drawer).toBeVisible();
   await expect(drawer.locator('.scores-drawer-score')).toHaveCount(9);
+  // The hint sits at the foot of the drawer, below the list.
+  await expect.poll(() => drawer.locator('.scores-drawer-hint').evaluate((node) => {
+    const box = node.getBoundingClientRect(), panel = node.parentElement.getBoundingClientRect();
+    return Math.round(panel.bottom - box.bottom) === 0 && box.top >= node.previousElementSibling.getBoundingClientRect().bottom;
+  })).toBe(true);
 
   // New folder: starts in rename mode.
   await drawer.getByRole('button', { name: 'Nueva carpeta' }).click();
@@ -117,7 +122,14 @@ test('Pro: a folder dragged onto the editor opens all its scores, collapsed or n
   const head = folder.locator('.scores-drawer-folder-head');
   const zone = drawer.locator('.scores-drawer-dropzone');
   const tabs = page.locator('.score-doc-tab');
-  await expect(head).not.toHaveAttribute('draggable', 'true'); // empty: nothing to open
+  // Empty: it can be dragged (into another folder), but there is nothing to open.
+  await head.hover();
+  await page.mouse.down();
+  await page.mouse.move(700, 400, { steps: 5 });
+  await expect(head).toHaveClass(/is-dragging/);
+  await expect(zone).toBeHidden();
+  await page.mouse.up();
+  await expect(head).not.toHaveClass(/is-dragging/);
   for (const name of ['S2', 'S3']) await drawer.locator('.scores-drawer-score', { hasText: name }).dragTo(folder);
   await expect(folder.locator('.scores-drawer-score')).toHaveText(['S2', 'S3']);
 
@@ -179,5 +191,105 @@ test('Pro: a folder dragged onto the editor opens all its scores, collapsed or n
   await head.dragTo(drawer.locator('.scores-drawer-root'));
   await expect(zone).toBeHidden();
   await expect(tabs).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test('Pro: folders nest, with the button on the chosen folder or by dragging one into another', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await asPro(page);
+  await open(page, '/es/');
+  await page.locator('#scoreTitle').fill('S1');
+  for (let n = 2; n <= 3; n += 1) {
+    await page.locator('#scoreNewTab').click();
+    await page.locator('#scoreTitle').fill(`S${n}`);
+  }
+  const handle = page.getByRole('button', { name: 'Partituras', exact: true });
+  await handle.click();
+  const drawer = page.locator('.scores-drawer');
+  const create = async (name) => {
+    await drawer.getByRole('button', { name: 'Nueva carpeta', exact: true }).click();
+    await page.keyboard.type(name);
+    await page.keyboard.press('Enter');
+  };
+  const folder = (name) => drawer.locator('.scores-drawer-folder').filter({ has: page.locator(`xpath=./div//span[text()="${name}"]`) });
+  const head = (name) => folder(name).locator('> .scores-drawer-folder-head');
+  const inside = (name) => folder(name).locator('> .scores-drawer-list > .scores-drawer-folder > .scores-drawer-folder-head .scores-drawer-folder-name');
+  const top = drawer.locator('.scores-drawer-tree > .scores-drawer-folder > .scores-drawer-folder-head .scores-drawer-folder-name');
+
+  // Nothing chosen: both at the top. An empty one shows the ghost before its text.
+  await create('Coros');
+  await create('Bach');
+  await expect(top).toHaveText(['Bach', 'Coros']);
+  const empty = folder('Bach').locator('.scores-drawer-empty');
+  await expect(empty).toHaveText('Arrastrá partituras acá');
+  expect(await empty.evaluate((node) => node.firstChild.nodeName.toLowerCase())).toBe('svg');
+
+  // The chosen folder (folded by that same click) takes the new ones, side by side, and unfolds.
+  await head('Coros').locator('.scores-drawer-folder-toggle').click();
+  await expect(folder('Coros')).toHaveClass(/is-current/);
+  await create('Renacimiento');
+  await create('Barroco');
+  await expect(inside('Coros')).toHaveText(['Barroco', 'Renacimiento']);
+  await expect(top).toHaveText(['Bach', 'Coros']);
+
+  // Dragged into another one, two levels down; only the innermost folder is marked.
+  await head('Bach').hover();
+  await page.mouse.down();
+  await head('Coros').hover();
+  await head('Barroco').hover();
+  await head('Barroco').hover();
+  await expect(drawer.locator('.is-over')).toHaveCount(1);
+  await expect(folder('Barroco')).toHaveClass(/is-over/);
+  await page.mouse.up();
+  await expect(inside('Barroco')).toHaveText(['Bach']);
+  await expect(top).toHaveText(['Coros']);
+
+  // Not into its own subfolder.
+  await head('Coros').dragTo(head('Bach'));
+  await expect(top).toHaveText(['Coros']);
+  await expect(inside('Barroco')).toHaveText(['Bach']);
+
+  // A score dropped on a nested folder stays there, and the folders around count it.
+  await drawer.locator('.scores-drawer-score', { hasText: 'S2' }).dragTo(head('Bach'));
+  await expect(folder('Bach').locator('.scores-drawer-score')).toHaveText(['S2']);
+  await expect(head('Coros').locator('.scores-drawer-count')).toHaveText('1');
+
+  // It survives a reload.
+  await page.waitForTimeout(500);
+  await page.reload();
+  await page.waitForFunction(() => window.scoreEditor && document.querySelector('.score-doc-tab-input'));
+  await handle.click();
+  await expect(inside('Barroco')).toHaveText(['Bach']);
+
+  // Deleting a folder moves what it held up one level.
+  await head('Bach').hover();
+  await head('Bach').getByRole('button', { name: /Eliminar carpeta/ }).click();
+  await expect(folder('Barroco').locator('> .scores-drawer-list > .scores-drawer-score')).toHaveText(['S2']);
+  await head('Barroco').hover();
+  await head('Barroco').getByRole('button', { name: /Eliminar carpeta/ }).click();
+  await expect(folder('Coros').locator('> .scores-drawer-list > .scores-drawer-score')).toHaveText(['S2']);
+
+  // Back to the top: dragged to the root area. Nothing is chosen after reopening, so a new one goes there too.
+  await head('Renacimiento').dragTo(drawer.locator('.scores-drawer-root'));
+  await expect(top).toHaveText(['Renacimiento', 'Coros']);
+  await create('Suelta');
+  await expect(top).toHaveText(['Suelta', 'Renacimiento', 'Coros']);
+
+  // A folder dropped on the editor also opens the scores of its subfolders.
+  await head('Coros').dragTo(head('Suelta'));
+  await expect(inside('Suelta')).toHaveText(['Coros']);
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  const tabs = page.locator('.score-doc-tab');
+  while (await tabs.count() > 1) await page.locator('.score-doc-tab-close').nth(1).click();
+  await handle.click();
+  await head('Suelta').hover();
+  await page.mouse.down();
+  await page.mouse.move(700, 400, { steps: 5 });
+  await page.mouse.move(900, 500, { steps: 5 });
+  await expect(drawer.locator('.scores-drawer-dropzone')).toHaveClass(/is-over/);
+  await page.mouse.up();
+  await expect(page.locator('#scoreTitle')).toHaveValue('S2');
   expect(errors).toEqual([]);
 });
