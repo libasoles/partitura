@@ -7068,9 +7068,10 @@ export default function start({ vendorBase = '/vendor/', bindActions = () => {},
   const libraryHint = document.createElement('p');
   libraryHint.className = 'score-library-hint';
   libraryHint.textContent = t.patternsDragHint;
-  libraryBody.append(libraryHint, libraryEmpty, libraryList, libraryImport);
+  libraryBody.append(libraryEmpty, libraryList, libraryImport);
   // La ayuda va fuera del scroll, pegada a la cabecera: se une a su solapa (el boton de info activo).
-  libraryPanel.append(libraryHead, libraryHelp, libraryBody);
+  // La indicacion de arrastrar queda fija al pie del drawer.
+  libraryPanel.append(libraryHead, libraryHelp, libraryBody, libraryHint);
   if (patterns) {
     // Migracion: la biblioteca global anterior pasa a la partitura activa y se descarta.
     const legacy = getSetting('patternItems', null);
